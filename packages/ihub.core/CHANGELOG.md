@@ -6,6 +6,23 @@
 
 ## 0.13.0 (2026-12)
 
+### 変更 (TM の再帰の線の形を変えた版を取り込む。yanqirenshi/iHub#256)
+
+- `dependencies` の `@yanqirenshi/d3.ter` を `^0.5.0`、`@yanqirenshi/model.tm` を `^0.1.5` に上げた。(Foolsgolds/Assholes#277) 2 つの依存の範囲は、変わっていない。
+- d3.ter 0.5.0 は、再帰表 (RECURSION) を `mapping` に持つ自己結線を、「エンティティから再帰表の辺までの直線 + 直線の上の○ + ○から直角に折れて `to` のポートに戻る折れ線」で描く。(0.4.8 までは「箱の外を回るループ + 中点の○ + 再帰表への垂下線」) DOM は、再帰の線が `path.connector-recursion`・`path.connector-recursion-hit`、○が `circle.recursion-junction`。再帰では、`path.connector-loop`・`circle.mapping-junction`・`line.mapping-drop` は出なくなる。iHub の `src/` には、これらのクラス名を探している所は無いので、コードの変更は無い。
+- model.tm 0.1.5 は、説明の文だけの変更。(スキーマの `description`・コメント・README) データの形・検査・インスペクタの項目は、変わらない。
+- `manegers/tmAddForms.js` の `LOOP_POSITIONS` (`{ from: 340, to: 20 }`) のコメントを、d3.ter 0.5.0 の README に合う言い方に直した。(値は変えない。「Relationship の追加」のフォームは `mapping` を書かないので、できる線は、再帰表の無い自己結線 (ループのまま)) README の「Relationship の追加」と、インスペクタの節にも書いた。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.13.0` にした。
+- **利用側から見える違い**:
+  - TM の、再帰表を `mapping` に持つ自己結線の、線の形と記号の場所が変わる。`from` の記号 (鳥の足・○・棒) は直線のエンティティの側、`to` の記号は直線の再帰表の側に描かれる。`to` のポートの所には、記号を描かない。
+  - データは、変えなくてよい。(データの形は変わらない。データの移行は無い)
+  - 形を整えるには、両端の接続位置 (`from.position`・`to.position`) を、再帰表のある側の辺に来る角度にする。(TM のタブのインスペクタの「接続元の位置」「接続先の位置」で直せる。0 が真下・90 が左・180 が真上・270 が右) d3.ter は、辺を自動では選ばない。
+  - `from` の辺が再帰表に向いていないと、直線が箱を横切ることがある。(たとえば、再帰表がエンティティの上にあるのに、`from` を下の辺 (0) にすると、直線が、エンティティと再帰表の箱を縦に貫く)
+  - 再帰表の無い自己結線と、対応表・対照表を `mapping` に持つ自己結線は、0.12.1 と同じループのまま。(`style().relationship.loop.distance` は、再帰表の無い自己結線にだけ効く)
+  - 再帰の線の上でも、Ctrl + クリック (直線の所・折れ線の所・ラベル)・ポインタを乗せたときの色の変わり方・エンティティと再帰表のドラッグは、ほかの結線と同じに動く。
+  - 自己結線でない結線・対応表・対照表・サブセットの見た目と動きは、変わらない。参照アプリと雛形のデータには、再帰表は無い。(描かれ方が変わる線は無い)
+  - **0.12.1 までを使っているアプリには、自動では入らない。** (d3.ter の範囲が `^0.4.x` で、0.5.0 を受けないため) 新しい形にするには、0.13.0 に上げる。
+
 ### 変更 (WBS の表の Description 列で、配列の説明は、はじめの段落だけを出す。yanqirenshi/iHub#258)
 
 - `components/assemblies/WBSTable.js` の既定の列 (`defaultColumns`) の Description を、WBS の説明 (`description`) のはじめの段落だけを出すようにした。(`value` と `contents` の両方。`@yanqirenshi/table.wbs` の `supporter.cellDescription` は使わず、`supporter.valueOrEmpty` に、はじめの段落を渡す) table.wbs は変えていない。
