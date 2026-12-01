@@ -13,7 +13,9 @@
 ## 0.13.1 (2026-12)
 
 - `@yanqirenshi/ihub.core`: 図のライブラリが描けずに例外を投げても、アプリ全体が真っ白にならないようにした。(yanqirenshi/iHub#265) 図を描く 8 つの所 (7 つの図と、「Entity の追加」のイメージ) を、エラーの受け皿で囲んだ。図の所に「〜を描けませんでした。」と例外のメッセージが出て、ヘッダー・左のナビ・ページのタブは残る。データを直すと、読み込み直さなくても描き直される。公開している `ErrorBoundary` の props と動きは、変えていない。
-- `@yanqirenshi/ihub.core`: d3.ter を `^0.5.2` に上げた。TM のエンティティに `identifiers`・`attributes` が無くても、描ける。(0.13.0 までは、真っ白になっていた) lock を持っているアプリは、0.13.1 に上げると d3.ter 0.5.2 が入る。
+- `@yanqirenshi/ihub.core`: d3.ter を `^0.5.2` に上げた。TM のエンティティに `identifiers`・`attributes` が無くても、描ける。(0.13.0 までは、真っ白になっていた)
+- `@yanqirenshi/ihub.core`: d3.er を `^0.6.8` に上げた。ER 図で、カラムが 1 つも無いエンティティが、名前だけの箱で描かれる。(0.13.0 までは、真っ白になっていた) ただし、そのエンティティを結線の端にすると描けない。(`ihub-srv check` は通る。図の所に、d3.er のメッセージが出る)
+- `@yanqirenshi/ihub.core`: lock を持っているアプリは、0.13.1 に上げると、d3.ter 0.5.2 と d3.er 0.6.8 が入る。
 - `@yanqirenshi/ihub.core`: TM で、`position`・`size` の無いエンティティに、d3.ter に渡す前に既定値 (0, 0) を補うようにした。(model.tm の `entityWithDefaults`) (0, 0) に描かれ、ドラッグすると、動かした先の位置が数で保存される。(0.13.0 までは、移動量が `NaN` になり、保存できなかった) 保存してあるデータは変えない。
 - `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.1` にそろえた。
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
