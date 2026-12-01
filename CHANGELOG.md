@@ -10,6 +10,12 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.13.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: TM の再帰の線の形を変えた版 (d3.ter 0.5.0・model.tm 0.1.5) を取り込んだ。(yanqirenshi/iHub#256) 再帰表 (RECURSION) を `mapping` に持つ自己結線が、ループと垂下線ではなく、エンティティから再帰表の辺までの直線と、直線の上の○から直角に折れて戻る線で描かれる。記号の場所も変わる。(`from` は直線のエンティティの側、`to` は直線の再帰表の側) データは変えなくてよい。形を整えるには、両端の接続位置を、再帰表のある側の辺に来る角度にする。(インスペクタで直せる) 再帰表の無い自己結線と、対応表・対照表の自己結線は、ループのまま。d3.ter の範囲が `^0.4.x` だったので、0.12.1 までを使っているアプリには、自動では入らない。iHub のコードの変更は、コメントだけ。データの形・設定の形は変わらない。
+- `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.0` にそろえた。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。`tm/relationships` のスキーマの説明を、model.tm 0.1.5 にそろえた。(検査は変わらない)
+
 ## 0.12.1 (2026-11)
 
 - `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: 艦橋の Overview の線を、破線・点線で描ける版 (d3.unchi 0.10.4・model.unchi 0.1.3) を取り込んだ。(yanqirenshi/iHub#252) 線のインスペクタに「線の種類」(`stroke.type`。`solid`・`dashed`・`dotted`) が増え、データにも書ける。空や知らない文字で適用すると、誤りを出して書かない。(空にしても、項目は消えない) いままで線の `stroke.type` に何か書いていたデータは、描かれ方が変わる。範囲が `^` なので、0.12.0 を新しく `npm install` したアプリにも入っている。iHub のコードの変更は無い。データの形・設定の形は変わらない。
