@@ -8,12 +8,18 @@
 
 ### 修正 (図が描けないデータで、アプリ全体が真っ白にならないようにする。yanqirenshi/iHub#265)
 
-- `dependencies` の `@yanqirenshi/d3.ter` を `^0.5.2` に上げた。依存の範囲は、変わっていない。
+- `dependencies` の `@yanqirenshi/d3.ter` を `^0.5.3` に上げた。依存の範囲は、変わっていない。(yanqirenshi/iHub#265・#269)
   - 0.5.1: 同じ rectum に `data()` を呼び直すと、描き直される。(iHub は、データが変わるたびに rectum を作り直しているので、動きは変わらない)
   - 0.5.2: エンティティに `identifiers`・`attributes` が無い (`undefined`・`null`) とき、`data()` が例外にならない。空の配列のときと同じに描く。(Foolsgolds/Assholes#288) 渡した入力に `_obj` を書き足さなくなった。(Foolsgolds/Assholes#285。iHub の `src/` には、`_obj` を読んでいる所は無い)
-- `dependencies` の `@yanqirenshi/d3.er` を `^0.6.8` に上げた。依存の範囲は、変わっていない。(Foolsgolds/Assholes#289)
+  - 0.5.3: エンティティの `position` が無い・`null` のときは (0, 0)、`x` だけ・`y` だけのときは無い側を 0 として描く。(Foolsgolds/Assholes#294。既定は model.tm の `ENTITY_DEFAULTS`) データの `relationships` が無い・`null` でも、`data()` が例外にならない。(Foolsgolds/Assholes#293。iHub の API は、いつも配列を返す) 型定義で、`position`・`size` などを省けるようにした。
+- `manegers/tm.js` に `entityMovePatch` を足し、TM のエンティティをドラッグしたときの保存に使うようにした。(`panels/TM.js` の `onMove`。yanqirenshi/iHub#269) 描くときと同じ既定値 (`entityWithDefaults`) を補ってから、動かした量を足す。テストを足した。
+  - これまでは、保存してあるレコードをそのまま model.tm の `movePatch` に渡していたので、`position` に `x` だけがあるエンティティをドラッグすると、`y` が `NaN` になり、JSON の `null` で消えて、保存されなかった。(図の上では動いて見え、読み込み直すと戻っていた)
+  - ER 図・ほかの図の保存は、変えていない。
+- `dependencies` の `@yanqirenshi/d3.er` を `^0.6.9` に上げた。依存の範囲は、変わっていない。(0.6.8: Foolsgolds/Assholes#289。0.6.9: yanqirenshi/iHub#269)
   - カラムが 1 つも無いエンティティ (`identifiers`・`attributes` が、無い・`null`・`[]` のどの組み合わせでも) を、名前だけの箱 (カラム 1 行ぶんの高さ) で描く。(0.6.7 までは、図の全体が例外になっていた。両方が空の配列でも)
   - 結線の端のエンティティにカラムが無いときは、これまでどおり例外。(`TerInput: relationship endpoint entity has no instances. entity=<id> name=<名前>. …`) このデータは `ihub-srv check` を通る (`details` を書いていなければ) ので、「検査は通るが、描けない」データとして残る。受け皿が受け止めて、図の所にこのメッセージが出る。
+  - 0.6.9: 結線の `details` が、エンティティに無いカラムの id を指すと、`TerInput: relationship details refer to a column that does not exist. relationship=<id> end=from|to entity=<id> id=<id>. …` の例外になる。(Foolsgolds/Assholes#296。0.6.8 までは `TypeError: Cannot read properties of undefined (reading '_table')`)
+  - 0.6.9: 同じ rectum に `data()` を呼び直すと、入力から描き直す。(Foolsgolds/Assholes#298) `<D3Er>` を置いてから `data()` を呼んでも、落ちない。(Foolsgolds/Assholes#299) iHub の ER 図 (`panels/ER.js`) は、データが変わるたびに rectum を作り直し、`data()` を呼んでから `<D3Er>` を置いているので、動きは変わらない。(ドラッグで保存した位置は、図が作り直されても、そのまま)
 - 図を描く 8 つの所を、エラーの受け皿 (`components/panels/DiagramBoundary.js`。公開しない) で囲んだ。図のライブラリが描くときに例外を投げても、消えるのは図の所だけになる。
   - 対象: `panels/TM.js`・`panels/ER.js`・`panels/Classes.js`・`panels/std/ScreenTransitionDiagram.js`・`panels/scd/SystemConfigurationDiagram.js`・`panels/bridge/components/Overview.js`・`panels/bridge/components/Schedule.js`・`panels/tm/AddTmEntity.js` の左のイメージ (`EntityImage`)
   - 囲むのは、図を描く部品だけ。(インスペクタ・追加のフォーム・表のタブは、囲みの外)
@@ -29,7 +35,9 @@
   - TM のエンティティに `identifiers`・`attributes` が無くても、TM のタブが描ける。(0.13.0 までは、真っ白になっていた)
   - ER 図で、カラムが 1 つも無いエンティティが、名前だけの箱で描かれる。ドラッグ・Ctrl + クリックも、ほかの箱と同じ。(0.13.0 までは、真っ白になっていた) ただし、そのエンティティを結線の端にすると、ER 図は描けない。(図の所に、上のメッセージが出る。カラムを 1 つ足すと描ける)
   - `position`・`size` の無いエンティティは、(0, 0) に、内容に合わせた大きさで描かれる。ドラッグすると、動かした先の位置が、数で `position` に保存される。(`size` は書かない)
-  - lock を持っているアプリは、0.13.1 に上げると、d3.ter 0.5.2 と d3.er 0.6.8 が入る。(範囲は `^0.5.0` から `^0.5.2`、`^0.6.7` から `^0.6.8` に上がった)
+  - `position` が `{ x: null, y: null }` のエンティティも (0, 0) に、`x` だけ・`y` だけのエンティティは、無い側を 0 として描かれる。ドラッグすると、x・y とも数で保存される。(どちらも `ihub-srv check` が誤りにする形で、ファイルを手で書いたときにだけ、ありうる)
+  - ER 図の結線の `details` が、無いカラムを指すデータでは、図の所に出る文が、`TerInput: relationship details refer to a column that does not exist. relationship=<id> end=from|to entity=<id> id=<id>. …` になる。(どのエンティティの、どの id かが分かる。このデータは、`ihub-srv check` が誤りにする)
+  - lock を持っているアプリは、0.13.1 に上げると、d3.ter 0.5.3 と d3.er 0.6.9 が入る。(範囲は `^0.5.0` から `^0.5.3`、`^0.6.7` から `^0.6.9` に上がった)
   - 図が描けるデータでは、見た目と動きは変わらない。データの形・設定の形・公開している部品の props は、変わらない。
 
 ### 変更 (WBS の表の Description 列を、はじめは出さない。yanqirenshi/iHub#267)
