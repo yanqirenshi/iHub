@@ -1,4 +1,4 @@
-import { entityWithDefaults } from '@yanqirenshi/model.tm';
+import { entityWithDefaults, movePatch } from '@yanqirenshi/model.tm';
 
 // TM (d3.ter) に使うコレクション。
 export const TM_COLLECTIONS = [
@@ -24,4 +24,12 @@ export function buildTmData (collections) {
         data.entities = data.entities.map(entityWithDefaults);
 
     return data;
+}
+
+// エンティティをドラッグしたときに保存する変更 ({ collection, id, patch })。
+// 描くときと同じ既定値 (model.tm の entityWithDefaults。buildTmData) を補ってから、動かした量を足す。(「描いた位置 + 動かした量」を保存する)
+// 保存してあるレコードをそのまま movePatch に渡すと、position に x だけ・y だけがあるとき、無い側が NaN になり、JSON の null で消えてしまうため。(yanqirenshi/iHub#269)
+// 渡したレコードは、書き換えない。
+export function entityMovePatch (entity, move) {
+    return movePatch(entityWithDefaults(entity), move);
 }

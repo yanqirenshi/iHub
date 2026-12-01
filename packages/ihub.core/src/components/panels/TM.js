@@ -5,12 +5,12 @@ import Box from '@mui/material/Box';
 
 import D3Ter, { Rectum } from '@yanqirenshi/d3.ter';
 import { ModelInspector } from '@yanqirenshi/colonoscope';
-import { ModelError, applyPatch, fieldsOf, findById, movePatch, titleOf, withDefaults } from '@yanqirenshi/model.tm';
+import { ModelError, applyPatch, fieldsOf, findById, titleOf, withDefaults } from '@yanqirenshi/model.tm';
 
 import { useConfig } from '../../config.js';
 import { useDiagramData, useDiagramView } from '../../manegers/diagram.js';
 import { inspectClick } from '../../manegers/inspectClick.js';
-import { TM_COLLECTIONS, buildTmData } from '../../manegers/tm.js';
+import { TM_COLLECTIONS, buildTmData, entityMovePatch } from '../../manegers/tm.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../redux/api/dataApi.js';
 import DiagramBoundary from './DiagramBoundary.js';
 
@@ -52,6 +52,7 @@ export default function TM () {
     const save = (change)=> patchRecord({ name: collectionName(change.collection), id: change.id, patch: change.patch }).unwrap();
 
     // ドラッグの終わり: 動かした位置を保存する。(図は動かし終えているので、作り直さない)
+    // 描くときと同じ既定値を補ってから、動かした量を足す。(entityMovePatch。x だけ・y だけの位置でも、数で保存する。#269)
     const onMove = async (core, move)=> {
         const entity = recordOf({ collection: 'entities', id: core.id });
 
@@ -59,7 +60,7 @@ export default function TM () {
             return;
 
         try {
-            await save(movePatch(entity, move));
+            await save(entityMovePatch(entity, move));
         } catch (e) {
             setError(errorMessage(e, '動かした位置を保存できません。'));
         }
