@@ -10,6 +10,7 @@ import WBSTable from '../../assemblies/WBSTable.js';
 import AddWbsNode from '../../assemblies/AddWbsNode.js';
 
 import { useWbs } from '../../../manegers/wbs.js';
+import WbsTableGutter from '../WbsTableGutter.js';
 
 // props:
 //   maxWidth     … 追加のフォームと WBS の表の幅。(省略したときは "lg")
@@ -35,14 +36,21 @@ export default function FrameWbsNode (props) {
 
             {children}
 
-            <Container maxWidth={maxWidth} sx={{pt:11, mb:33}}>
+            {/* 追加のフォームは、これまでどおりの枠に置く。(表の余白 (#267) の分は、動かさない) */}
+            <Container maxWidth={maxWidth} sx={{pt:11, mb: showWbsTable ? 0 : 33}}>
               <AddWbsNode parent={wbs_node}/>
-
-              {showWbsTable &&
-               <Box>
-                 <WBSTable start_id={wbs_node._id}/>
-               </Box>}
             </Container>
+
+            {/* 窓が狭いときに、表がサイドメニューとドックの下にならないように、枠の外側に余白を取る (#267)
+                枠の幅 (maxWidth) と、上下の空き (フォームとのあいだは 0、下は 33) は、これまでと同じ */}
+            {showWbsTable &&
+             <WbsTableGutter>
+               <Container maxWidth={maxWidth} sx={{mb:33}}>
+                 <Box>
+                   <WBSTable start_id={wbs_node._id}/>
+                 </Box>
+               </Container>
+             </WbsTableGutter>}
           </Box>
         </Frame>
     );

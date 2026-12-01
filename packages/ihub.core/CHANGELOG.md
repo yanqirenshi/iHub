@@ -32,6 +32,28 @@
   - lock を持っているアプリは、0.13.1 に上げると、d3.ter 0.5.2 と d3.er 0.6.8 が入る。(範囲は `^0.5.0` から `^0.5.2`、`^0.6.7` から `^0.6.8` に上がった)
   - 図が描けるデータでは、見た目と動きは変わらない。データの形・設定の形・公開している部品の props は、変わらない。
 
+### 変更 (WBS の表の Description 列を、はじめは出さない。yanqirenshi/iHub#267)
+
+- `components/assemblies/WBSTable.js` の既定の列 (`defaultColumns`) の Description に、`visible: false` を足した。(`@yanqirenshi/table.wbs` 0.0.22 の列の定義。table.wbs は変えていない)
+- **利用側から見える違い**:
+  - `columns` を渡していない `WBSTable` の全部 (`/wbs`・WBS のノードのページ・各ページの「WBS」のタブ・設計のページの 4 つのタブ) で、表が、はじめは Code・Name の 2 列で出る。(0.13.0 までは、Description も出ていた)
+  - Description は、表の上の「Columns」のボタンを押して出る一覧の、Description の行の「表示」のボタンで出せる。もう一度押すと、消える。出したときの中身は、0.13.0 と同じ。(配列の説明は、はじめの段落だけ) Code・Name は、これまでどおり消せない。
+  - 出す・出さないは、覚えない。WBS のデータが変わったとき (表が作り直されたとき) と、ほかのページやタブに移って戻ったときは、出さない状態に戻る。WBS のノードのページから、別のノードのページに移ったときは、出したまま。(同じ表のまま)
+  - Description を出していないあいだは、CSV の「階層」「フラット」に、Description の列が入らない。(出している列だけを書き出す。出すと入る)
+  - `columns` を渡して列を決めている表は、変わらない。
+  - WBS の表の左右に、余白が入る。(下の「表の左右の余白」)
+
+### 変更 (WBS の表の左右に余白を取り、サイドメニューの下にならないようにする。yanqirenshi/iHub#267)
+
+- WBS の表 (`WBSTable`) を置いている 8 つの所 (`pages/Wbs.js`・`panels/Wbs.js`・`panels/design/` の 4 つ・`FrameWbsNode`・`FrameWbsNodeTabs`) で、表の枠 (`Container`) の外側に、左右 111px の余白を取るようにした。(`components/assemblies/WbsTableGutter.js`。公開しない) 余白は、艦橋の Monitor・Schedule と同じ 111px。
+- `FrameWbsNode` は、追加のフォーム (`AddWbsNode`) と表を 1 つの枠に入れていたので、表だけを別の枠に分けた。(フォームの位置は変えない。枠の幅 `maxWidth` と、上下の空きは、これまでと同じ) `FrameWbsNode`・`FrameWbsNodeTabs` の props は、変えていない。
+- **利用側から見える違い (表の左右の余白)**:
+  - 窓が狭いとき (幅 1422px 未満。枠 1200px と左右の余白 111px ずつを足した幅より狭いとき) は、表が、左右 111px ずつ内側に寄る。表の「Wp」のボタン・Code の列・「Columns」の一覧 (「表示」のボタン) が、左のサイドメニュー (左から 8〜73px) の下にならない。(0.13.0 までは、窓の幅 1024px で、表が左から 24px から始まり、これらがサイドメニューの下になっていた)
+  - 窓が広いとき (1440px・1920px で確かめた) は、表の位置と幅は変わらない。
+  - hub など、利用側のアプリの画面でも、同じに変わる。
+  - `maxWidth` を `false` (幅の上限なし) にした `FrameWbsNode`・`FrameWbsNodeTabs` では、窓が広くても、表の幅が左右 111px ずつ狭くなる。
+  - WBS のノードのページの見出し (`HeadWbsPage`)・追加のフォーム (`AddWbsNode`)・`FrameWbsNodeTabs` のタブは、置き方を変えていない。窓が狭いときは、これまでどおり、左の端がサイドメニューの下になる。
+
 ## 0.13.0 (2026-12)
 
 ### 変更 (TM の再帰の線の形を変えた版を取り込む。yanqirenshi/iHub#256)
