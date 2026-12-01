@@ -18,6 +18,7 @@
 - `@yanqirenshi/ihub.core`: lock を持っているアプリは、0.13.1 に上げると、d3.ter 0.5.2 と d3.er 0.6.8 が入る。
 - `@yanqirenshi/ihub.core`: TM で、`position`・`size` の無いエンティティに、d3.ter に渡す前に既定値 (0, 0) を補うようにした。(model.tm の `entityWithDefaults`) (0, 0) に描かれ、ドラッグすると、動かした先の位置が数で保存される。(0.13.0 までは、移動量が `NaN` になり、保存できなかった) 保存してあるデータは変えない。
 - `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.1` にそろえた。
+- `@yanqirenshi/ihub.core`: WBS の表 (`WBSTable`) の Description 列を、はじめは出さないようにした。(yanqirenshi/iHub#267) 表の上の「Columns」のボタンで出せる。出す・出さないは覚えず、WBS のデータが変わったとき・ページを移って戻ったときは、出さない状態に戻る。出していないあいだは、CSV の「階層」「フラット」に Description の列が入らない。`columns` を渡している表は変わらない。
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
 - データの形・設定の形は変わらない。
 
