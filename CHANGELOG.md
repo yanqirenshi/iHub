@@ -16,6 +16,7 @@
 - `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.0` にそろえた。
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。`tm/relationships` のスキーマの説明を、model.tm 0.1.5 にそろえた。(検査は変わらない)
 - `@yanqirenshi/ihub.core`: WBS の表 (`WBSTable`) の Description 列で、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出すようにした。(yanqirenshi/iHub#258) これまでは、全部の要素が続けて 1 つのセルに出ていた。文字列のときは、これまでどおり。空の配列・無いときは、空。`columns` を渡していない `WBSTable` の全部 (`/wbs`・WBS のノードのページ・各ページの「WBS」のタブ・設計のページの 4 つのタブ) に効く。データの形・設定の形は変わらない。
+- `@yanqirenshi/ihub.core`: WBS のノードのページの見出し (`HeadWbsPage`) で、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、要素ごとに段落を分けて、全部を出すようにした。(yanqirenshi/iHub#260) 段落の間は 8px 空ける。これまでは、全部の要素が、区切り無しで 1 行に続けて出ていた。配列の中の空の文字列は、段落にしない。空の配列は、説明が無いときと同じ。文字列・無いときは、これまでどおり。(DOM も変わらない) 見出しの寄せ (`headAlign`) は、全部の段落に効く。表 (WBSTable) は、#258 のとおり、第 1 要素だけ。
 
 ## 0.12.1 (2026-11)
 
