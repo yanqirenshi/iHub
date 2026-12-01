@@ -12,6 +12,7 @@ import { inspectClick } from '../../../manegers/inspectClick.js';
 import { useConfig } from '../../../config.js';
 import { DEPLOYMENT_COLLECTIONS, buildDeploymentData } from '../../../manegers/deployment.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../../redux/api/dataApi.js';
+import DiagramBoundary from '../DiagramBoundary.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 0.3, x: 1800.0, y: 700.0 };
@@ -92,7 +93,9 @@ export default function SystemConfigurationDiagram () {
     return (
         <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
           {/* ほかからデータが変わったときと、名称などを変えたときは、図を作り直す */}
-          <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget}/>
+          <DiagramBoundary name="システム構成図" resetKey={data}>
+            <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget}/>
+          </DiagramBoundary>
 
           {/* 項目は model (fieldsOf) が決める。コンテンツエリアの右端に、上から下まで */}
           <ModelInspector target={current}

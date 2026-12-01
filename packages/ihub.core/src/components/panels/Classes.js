@@ -12,6 +12,7 @@ import { useDiagramData, useDiagramView } from '../../manegers/diagram.js';
 import { inspectClick } from '../../manegers/inspectClick.js';
 import { CLASSES_COLLECTIONS, buildClassesData } from '../../manegers/classes.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../redux/api/dataApi.js';
+import DiagramBoundary from './DiagramBoundary.js';
 
 // 'classes' / 'relationships' を、data/ のコレクション名にする。
 const collectionName = (collection)=> `classes/${collection}`;
@@ -97,7 +98,9 @@ export default function Classes () {
     return (
         <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
           {/* ほかからデータが変わったときと、名前などを変えたときは、図を作り直す */}
-          <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget} onError={setError}/>
+          <DiagramBoundary name="クラス図" resetKey={data}>
+            <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget} onError={setError}/>
+          </DiagramBoundary>
 
           {data.classes.length===0 &&
            <Box sx={{ position: 'absolute', top: '50%', left: 0, right: 0, textAlign: 'center', color: '#999', pointerEvents: 'none' }}>

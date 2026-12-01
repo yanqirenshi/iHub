@@ -16,6 +16,7 @@ import { errorMessage, useCollections, usePatchRecordMutation } from '../../../.
 import { useDockOperator } from '../../../assemblies/frames/dockOperators.js';
 
 import AddOverviewNode, { useAddOverviewNode } from './AddOverviewNode.js';
+import DiagramBoundary from '../../DiagramBoundary.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 1.0, x: 120, y: 120 };
@@ -149,7 +150,9 @@ export default function Overview () {
     return (
         <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
           {/* ほかからデータが変わったときと、サイズを変えたときは、図を作り直す */}
-          <Diagram key={version} data={data} rectum={rectum} onMove={onMove} onInspect={onInspect}/>
+          <DiagramBoundary name="Overview の図" resetKey={data}>
+            <Diagram key={version} data={data} rectum={rectum} onMove={onMove} onInspect={onInspect}/>
+          </DiagramBoundary>
 
           {/* 項目は model (fieldsOf) が決める。コンテンツエリアの右端に、上から下まで */}
           <ModelInspector target={current}

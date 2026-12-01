@@ -4,6 +4,30 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.13.1 (2026-12)
+
+### 修正 (図が描けないデータで、アプリ全体が真っ白にならないようにする。yanqirenshi/iHub#265)
+
+- `dependencies` の `@yanqirenshi/d3.ter` を `^0.5.2` に上げた。依存の範囲は、変わっていない。
+  - 0.5.1: 同じ rectum に `data()` を呼び直すと、描き直される。(iHub は、データが変わるたびに rectum を作り直しているので、動きは変わらない)
+  - 0.5.2: エンティティに `identifiers`・`attributes` が無い (`undefined`・`null`) とき、`data()` が例外にならない。空の配列のときと同じに描く。(Foolsgolds/Assholes#288) 渡した入力に `_obj` を書き足さなくなった。(Foolsgolds/Assholes#285。iHub の `src/` には、`_obj` を読んでいる所は無い)
+- 図を描く 8 つの所を、エラーの受け皿 (`components/panels/DiagramBoundary.js`。公開しない) で囲んだ。図のライブラリが描くときに例外を投げても、消えるのは図の所だけになる。
+  - 対象: `panels/TM.js`・`panels/ER.js`・`panels/Classes.js`・`panels/std/ScreenTransitionDiagram.js`・`panels/scd/SystemConfigurationDiagram.js`・`panels/bridge/components/Overview.js`・`panels/bridge/components/Schedule.js`・`panels/tm/AddTmEntity.js` の左のイメージ (`EntityImage`)
+  - 囲むのは、図を描く部品だけ。(インスペクタ・追加のフォーム・表のタブは、囲みの外)
+  - 図に渡すデータが変わると、エラーを消して、もう一度描く。(受け皿が、エラーのまま固まらない)
+  - 受け止めるのは、render と `useEffect` の中の例外。(`r.data(data)` は `useEffect` の中で呼んでいて、受け止められることを、参照アプリで確かめた) d3 のイベント (ドラッグ・クリック) の中と、非同期の中の例外は、React の受け皿には届かない。
+  - 公開している `ErrorBoundary` (`parts/ErrorBoundary`) は、props も動きも変えていない。
+- `manegers/tm.js` の `buildTmData` で、エンティティごとに model.tm の `entityWithDefaults` を通して、位置と大きさの既定値 (無ければ 0, 0) を補うようにした。補うのは、d3.ter に渡す複製だけ。保存してあるデータは変えない。テストを足した。(`test/tm.test.mjs`)
+  - これまでは、`position` の無いエンティティをドラッグすると、移動量が `NaN` になり、`{ "position": { "x": null, "y": null } }` を送って、API に断られていた。(400。何も保存されず、図の所に誤りが出て、箱は描かれなくなっていた)
+  - 「Entity の追加」のイメージ (`manegers/tmEntityForm.js` の `previewEntityData`) は、これまでも位置と大きさを作っているので、変えていない。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.13.1` にした。
+- **利用側から見える違い**:
+  - 図が描けないデータのときは、アプリ全体が真っ白にならず、図の所に「〜を描けませんでした。」と、例外のメッセージが出る。ヘッダー・左のナビ・ページのタブは残り、ほかのタブ・ページに押して移れる。データを直すと、ページを読み込み直さなくても、描き直される。(0.13.0 までは、真っ白になり、ビジネスのページは、既定のタブが TM なので、開くたびに真っ白になっていた)
+  - TM のエンティティに `identifiers`・`attributes` が無くても、TM のタブが描ける。(0.13.0 までは、真っ白になっていた)
+  - `position`・`size` の無いエンティティは、(0, 0) に、内容に合わせた大きさで描かれる。ドラッグすると、動かした先の位置が、数で `position` に保存される。(`size` は書かない)
+  - lock を持っているアプリは、0.13.1 に上げると、d3.ter 0.5.2 が入る。(範囲は `^0.5.0` から `^0.5.2` に上がった)
+  - 図が描けるデータでは、見た目と動きは変わらない。データの形・設定の形・公開している部品の props は、変わらない。
+
 ## 0.13.0 (2026-12)
 
 ### 変更 (TM の再帰の線の形を変えた版を取り込む。yanqirenshi/iHub#256)

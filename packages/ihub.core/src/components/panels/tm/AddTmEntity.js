@@ -33,6 +33,7 @@ import {
 import { TM_TABLE_COLLECTIONS } from '../../../manegers/tmTables.js';
 
 import { TM_DIALOG_MENU_Z_INDEX, TM_DIALOG_Z_INDEX } from './tmDialog.js';
+import DiagramBoundary from '../DiagramBoundary.js';
 
 // ビジネスのページの Entities のタブの「Entity の追加」。(0.12.0 から。叩き台)
 // ボタンを押すと、モーダル (MUI の Dialog) のフォームを出し、POST /api/tm/entities で、エンティティを 1 件足す。(id は API サーバーが振る)
@@ -130,7 +131,9 @@ function EntityDialog ({ onClose }) {
             <Box sx={{ display: 'flex', gap: 2, alignItems: 'stretch' }}>
               {/* 左: エンティティのイメージ */}
               <Paper variant="outlined" sx={{ flex: '0 0 40%', height: PANE_HEIGHT, overflow: 'hidden' }}>
-                <EntityImage values={values} collections={collections}/>
+                <DiagramBoundary name="エンティティのイメージ" resetKey={[values, collections]} gutter={2}>
+                  <EntityImage values={values} collections={collections}/>
+                </DiagramBoundary>
               </Paper>
 
               {/* 右: タブと、その中身 */}
