@@ -33,7 +33,7 @@ import { WBSTable } from '@yanqirenshi/ihub.core';
 |---|---|
 | Code | ノードの id。ノードのページ (`/wbs/{id}`) へのリンクにします ([Link](#/components/assemblies/Link)) |
 | Name | ノードの名前。階層の深さに合わせて、字下げします |
-| Description | ノードの説明 |
+| Description | ノードの説明 (`description`)。段落ごとの文字列の配列のときは、第 1 要素だけを出します (0.13.0 以降) |
 
 `columns` の 1 つの列は、次の形です。(`@yanqirenshi/table.wbs` の列の定義を、そのまま渡します)
 
@@ -62,4 +62,10 @@ import { WBSTable } from '@yanqirenshi/ihub.core';
 ## 注意
 
 - `<IHub>` の中で使ってください。
+- 既定の Description 列は、説明が配列のとき、第 1 要素だけを出します。(0.13.0 以降。0.12.x までは、全部の要素を続けて 1 つのセルに出していました)
+CSV の書き出しの値も、同じです。
+第 1 要素が空の文字列なら、空で出ます。(2 つ目からは見ません)
+文字列のときはそのまま、空の配列・説明が無いときは空です。
+ノードのページの見出し ([HeadWbsPage](#/components/parts/HeadWbsPage)) には、全部の要素を、段落に分けて出します。
+`columns` を渡して列を決めている表は、変わりません。
   API サーバーから読み込んだ WBS のデータ (redux の store) と、リンクのための react-router を使うためです。
