@@ -9,6 +9,7 @@ import WBSTable from '../../assemblies/WBSTable.js';
 import TabsSearchParam from '../../assemblies/TabsSearchParam.js';
 
 import { useWbs } from '../../../manegers/wbs.js';
+import WbsTableGutter from '../WbsTableGutter.js';
 
 // props:
 //   tabs・tab・onChangeTab … タブ (TabsSearchParam に渡す。tab が選んでいるタブの code)
@@ -47,12 +48,15 @@ export default function FrameWbsNodeTabs (props) {
 
             {children}
 
+            {/* 窓が狭いときに、表がサイドメニューとドックの下にならないように、枠の外側に余白を取る (#267) */}
             {showWbsTable &&
-             <Container maxWidth={maxWidth} sx={{pt:11, mb:33}}>
-               <Box>
-                 <WBSTable start_id={wbs_node._id ?? wbs_node.id}/>
-               </Box>
-             </Container>}
+             <WbsTableGutter>
+               <Container maxWidth={maxWidth} sx={{pt:11, mb:33}}>
+                 <Box>
+                   <WBSTable start_id={wbs_node._id ?? wbs_node.id}/>
+                 </Box>
+               </Container>
+             </WbsTableGutter>}
           </Box>
         </Frame>
     );

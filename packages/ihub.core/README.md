@@ -145,7 +145,7 @@ tabs: {
 設定を渡さないときは、いままでどおりのタブとパネルです。
 
 設計のページ (`PAGE_DESIGN`) の 4 つのパネル (`ui-panels`・`ui-assemblies`・`ui-parts`・`ui-events`) は、WBS の表を出します。
-WBS の表 (`WBSTable`。`/wbs`・WBS のノードのページ・各ページの「WBS」のタブでも使います) の列は、Code・Name・Description です。Description は、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出します。(0.13.0 以降。yanqirenshi/iHub#258) 文字列のときは、そのまま出します。空の配列・無いときは、空です。
+WBS の表 (`WBSTable`。`/wbs`・WBS のノードのページ・各ページの「WBS」のタブでも使います) の列は、Code・Name・Description です。Description は、はじめは出しません。(0.13.1 以降。yanqirenshi/iHub#267) 表の上の「Columns」のボタンを押して出る一覧の、Description の行の「表示」で出せます。出す・出さないは覚えないので、WBS のデータが変わったときや、ページを移って戻ったときは、出さない状態に戻ります。出していないあいだは、CSV の「階層」「フラット」に Description の列は入りません。表の枠の外側には、左右 111px の余白を取ります。(0.13.1 以降) 窓が狭いときも、表が左のサイドメニューの下になりません。Description は、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出します。(0.13.0 以降。yanqirenshi/iHub#258) 文字列のときは、そのまま出します。空の配列・無いときは、空です。
 WBS のノードのページの見出し (`HeadWbsPage`。`FrameWbsNode`・`FrameWbsNodeTabs` が出します) は、説明が配列のときは、要素ごとに段落を分けて、全部を出します。(0.13.0 以降。yanqirenshi/iHub#260) 段落の間は、8px 空けます。空の文字列の要素は、段落にしません。(空の配列は、説明が無いときと同じです) 文字列・無いときは、これまでどおりです。見出しの寄せ (`headAlign`) は、全部の段落に効きます。
 `panels.DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` は、`start_id` (この id のノードから下だけを出す。無いときは `"1"`) を受け取れます。(0.2.2 以降)
 
