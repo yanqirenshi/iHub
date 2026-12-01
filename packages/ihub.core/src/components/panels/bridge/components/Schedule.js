@@ -22,6 +22,7 @@ import {
     viewForWidth, writeCycle, writeWidth,
 } from '../../../../manegers/schedule.js';
 import { inspectClick } from '../../../../manegers/inspectClick.js';
+import DiagramBoundary from '../../DiagramBoundary.js';
 
 // 図のスタイル (d3.yabane のスタイル)。stage.w は、時間の目盛りの全体の幅。(表示する期間に比例させる)
 // row.w は、名前を測れなかった列の幅。(d3.yabane 0.5.0 は、名前の列の幅を、描いた名前の幅に合わせる。manegers/schedule.js の rowColumnWidth)
@@ -206,7 +207,9 @@ export default function Schedule () {
     // ほかからデータが変わったとき・サイクルや幅を変えたときは、図を作り直す。(位置と拡大は、サイクルごとに保管した値で戻る)
     return (
         <Box ref={box} sx={{ position: 'relative', width: '100%', height: '100%' }}>
-          <Diagram key={`${version}:${cycle}:${width}`} data={data} cycle={cycle} width={width} current={rectum} onInspect={inspect}/>
+          <DiagramBoundary name="予定の図" resetKey={`${version}:${cycle}:${width}`}>
+            <Diagram key={`${version}:${cycle}:${width}`} data={data} cycle={cycle} width={width} current={rectum} onInspect={inspect}/>
+          </DiagramBoundary>
 
           {/* 図の右上。(図にかぶらないように、背景を付ける。左はサイドメニューがあるので、右に置く)
               インスペクタを開いているあいだは、その左へずらす。(インスペクタに隠れずに、押せるように) */}

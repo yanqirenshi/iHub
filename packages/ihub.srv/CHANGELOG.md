@@ -4,6 +4,12 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.13.1 (2026-12)
+
+- ihub.core 0.13.1 と、版をそろえる。(yanqirenshi/iHub#265) コードの変更は無い。
+  - `tm/entities` のスキーマは、これまでどおり、`identifiers`・`attributes`・`position`・`size` を任意として受ける。(必須にはしない)
+- `init --app` で作る `package.json` の iHub の版は、`^0.13.1` になる。
+
 ## 0.13.0 (2026-12)
 
 - ihub.core 0.13.0 と、版をそろえる。(yanqirenshi/iHub#256)

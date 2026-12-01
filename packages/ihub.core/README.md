@@ -664,6 +664,17 @@ rectum.data(data);
 
 使い方と、覚えた位置を消す方法は、[図の編集](https://github.com/yanqirenshi/iHub/blob/main/docs/src/content/diagrams.md) と [カスタマイズ](https://github.com/yanqirenshi/iHub/blob/main/docs/src/content/customize.md) を見てください。
 
+## 図が描けないとき
+
+d3.* で描く 7 つの図 (ER 図・TM・クラス図・画面遷移図・システム構成図・艦橋の Overview・艦橋の Schedule) と、「Entity の追加」のエンティティのイメージは、図のライブラリがデータを描けずに例外を投げても、**消えるのは図の所だけです。** (0.13.1 以降。yanqirenshi/iHub#265。0.13.0 までは、アプリ全体が真っ白になりました)
+
+- 図の所に「〜を描けませんでした。」と、例外のメッセージ (例: `Error: mapping に指定されたエンティティが見つかりません。relationship id=7, entity id=30010`) が出ます。原因のデータを探す手がかりにしてください。
+- ヘッダー・左のナビ・ページのタブは残り、ほかのタブ・ほかのページに移れます。インスペクタ・表のタブ・追加のフォームも、図とは別に使えます。
+- データを直すと (表のタブ・ファイル・別のタブから)、ページを読み込み直さなくても、もう一度描きます。
+- 受け止めるのは、描くときの例外です。図の上の操作 (ドラッグ・クリック) の中で起きた例外は、受け止めません。
+- TM のエンティティは、`identifiers`・`attributes` が無くても描けます。(d3.ter 0.5.2 以降。無いときは、空の配列と同じ) 位置 (`position`)・大きさ (`size`) が無いエンティティは、(0, 0) に、内容に合わせた大きさで描きます。ドラッグすると、動かした先の位置が、そこではじめて `position` に保存されます。(大きさは書きません。`data/tm/` のファイルは、ドラッグするまで変わりません)
+- ER 図のエンティティは、カラム (`identifiers`・`attributes`) が 1 つも無くても、名前だけの箱で描けます。(d3.er 0.6.8 以降) ただし、カラムの無いエンティティを結線の端にすると、ER 図は描けません。(`ihub-srv check` は通ります) 図の所に `TerInput: relationship endpoint entity has no instances. entity=<id> …` が出るので、そのエンティティにカラムを 1 つ足してください。
+
 ## GitHub との接続
 
 画面は、GitHub (Scrum・艦橋・Issue の追加) に、次のどちらかのトークンで接続します。

@@ -12,6 +12,7 @@ import { useDiagramData, useDiagramView } from '../../manegers/diagram.js';
 import { inspectClick } from '../../manegers/inspectClick.js';
 import { ER_COLLECTIONS, buildErData } from '../../manegers/er.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../redux/api/dataApi.js';
+import DiagramBoundary from './DiagramBoundary.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 0.7, x: 1000.0, y: 100.0 };
@@ -92,7 +93,9 @@ export default function ER () {
     return (
         <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
           {/* ほかからデータが変わったときと、名前などを変えたときは、図を作り直す */}
-          <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget}/>
+          <DiagramBoundary name="ER 図" resetKey={data}>
+            <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget}/>
+          </DiagramBoundary>
 
           {/* 項目は model (fieldsOf) が決める。マスタは collection を添える。コンテンツエリアの右端に、上から下まで */}
           {/* エンティティの「NOT NULL: 属性の名前」の欄の名前に、マスタの名前を出すため、属性のマスタの一覧も渡す。(yanqirenshi/iHub#246) */}

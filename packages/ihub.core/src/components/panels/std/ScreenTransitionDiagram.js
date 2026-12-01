@@ -12,6 +12,7 @@ import { inspectClick } from '../../../manegers/inspectClick.js';
 import { useConfig } from '../../../config.js';
 import { SITEMAP_COLLECTIONS, buildSitemapData } from '../../../manegers/sitemap.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../../redux/api/dataApi.js';
+import DiagramBoundary from '../DiagramBoundary.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 1.0, x: 0.0, y: 0.0 };
@@ -99,7 +100,9 @@ export default function ScreenTransitionDiagram () {
     return (
         <Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
           {/* ほかからデータが変わったときと、名称などを変えたときは、図を作り直す */}
-          <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget}/>
+          <DiagramBoundary name="画面遷移図" resetKey={data}>
+            <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget}/>
+          </DiagramBoundary>
 
           {/* 項目は model (fieldsOf) が決める。コンテンツエリアの右端に、上から下まで */}
           <ModelInspector target={current}
