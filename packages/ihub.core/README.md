@@ -146,6 +146,7 @@ tabs: {
 
 設計のページ (`PAGE_DESIGN`) の 4 つのパネル (`ui-panels`・`ui-assemblies`・`ui-parts`・`ui-events`) は、WBS の表を出します。
 WBS の表 (`WBSTable`。`/wbs`・WBS のノードのページ・各ページの「WBS」のタブでも使います) の列は、Code・Name・Description です。Description は、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出します。(0.13.0 以降。yanqirenshi/iHub#258) 文字列のときは、そのまま出します。空の配列・無いときは、空です。
+WBS のノードのページの見出し (`HeadWbsPage`。`FrameWbsNode`・`FrameWbsNodeTabs` が出します) は、説明が配列のときは、要素ごとに段落を分けて、全部を出します。(0.13.0 以降。yanqirenshi/iHub#260) 段落の間は、8px 空けます。空の文字列の要素は、段落にしません。(空の配列は、説明が無いときと同じです) 文字列・無いときは、これまでどおりです。見出しの寄せ (`headAlign`) は、全部の段落に効きます。
 `panels.DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` は、`start_id` (この id のノードから下だけを出す。無いときは `"1"`) を受け取れます。(0.2.2 以降)
 
 ```jsx
