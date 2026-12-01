@@ -19,6 +19,7 @@
 - `@yanqirenshi/ihub.core`: TM で、`position`・`size` の無いエンティティに、d3.ter に渡す前に既定値 (0, 0) を補うようにした。(model.tm の `entityWithDefaults`) (0, 0) に描かれ、ドラッグすると、動かした先の位置が数で保存される。(0.13.0 までは、移動量が `NaN` になり、保存できなかった) 保存してあるデータは変えない。
 - `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.1` にそろえた。
 - `@yanqirenshi/ihub.core`: WBS の表 (`WBSTable`) の Description 列を、はじめは出さないようにした。(yanqirenshi/iHub#267) 表の上の「Columns」のボタンで出せる。出す・出さないは覚えず、WBS のデータが変わったとき・ページを移って戻ったときは、出さない状態に戻る。出していないあいだは、CSV の「階層」「フラット」に Description の列が入らない。`columns` を渡している表は変わらない。
+- `@yanqirenshi/ihub.core`: WBS の表を置いている 8 つの所で、表の枠の外側に、左右 111px の余白を取るようにした。(yanqirenshi/iHub#267) 窓が狭いときに、表 (「Wp」のボタン・Code の列・「Columns」の一覧) が、左のサイドメニューの下にならない。窓が広いとき (1440px 以上) は、表の位置と幅は変わらない。hub の画面でも、同じに変わる。
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
 - データの形・設定の形は変わらない。
 
