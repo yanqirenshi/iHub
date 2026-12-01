@@ -10,6 +10,10 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.13.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`: WBS の表 (`WBSTable`) の Description 列で、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出すようにした。(yanqirenshi/iHub#258) これまでは、全部の要素が続けて 1 つのセルに出ていた。文字列のときは、これまでどおり。空の配列・無いときは、空。`/wbs`・WBS のノードのページ・設計のページのタブの表に効く。データの形・設定の形は変わらない。
+
 ## 0.12.1 (2026-11)
 
 - `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: 艦橋の Overview の線を、破線・点線で描ける版 (d3.unchi 0.10.4・model.unchi 0.1.3) を取り込んだ。(yanqirenshi/iHub#252) 線のインスペクタに「線の種類」(`stroke.type`。`solid`・`dashed`・`dotted`) が増え、データにも書ける。空や知らない文字で適用すると、誤りを出して書かない。(空にしても、項目は消えない) いままで線の `stroke.type` に何か書いていたデータは、描かれ方が変わる。範囲が `^` なので、0.12.0 を新しく `npm install` したアプリにも入っている。iHub のコードの変更は無い。データの形・設定の形は変わらない。

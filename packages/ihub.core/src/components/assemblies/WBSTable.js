@@ -4,12 +4,13 @@ import WbsTable, { Supporter } from '@yanqirenshi/table.wbs';
 
 import Link from '../assemblies/Link.js';
 import { useWbs } from '../../manegers/wbs.js';
+import { firstParagraph } from '../../manegers/wbsDescription.js';
 
 // WBS の表 (@yanqirenshi/table.wbs) に、iHub の WBS のデータ (manegers/wbs.js) を渡す。
 // 表の見た目は bulma (IHub.js で読み込む) に任せる。
 //
 //   start_id: この id のノードから下だけを出す。(無ければプロジェクト全体)
-//   columns:  列の定義。(無ければ Code・Name・Description)
+//   columns:  列の定義。(無ければ Code・Name・Description。Description は、説明のはじめの段落だけ)
 
 // 列のセルの定型。Code は /wbs/{id} へのリンクにする。
 const supporter = new Supporter({
@@ -62,10 +63,12 @@ function defaultColumns () {
             value: (d)=> d.label,
             contents: supporter.cellLabel,
         },
+        // description が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出す。(0.13.0 から。yanqirenshi/iHub#258)
+        // 文字列は、そのまま。空の配列・無いときは、空。(table.wbs の supporter.cellDescription は、配列をそのまま出すので使わない)
         {
             label: 'Description',
-            value: (d)=> d.description,
-            contents: supporter.cellDescription,
+            value: (d)=> firstParagraph(d.description),
+            contents: (column, data)=> supporter.valueOrEmpty(firstParagraph(data.description)),
         },
     ];
 }
