@@ -4,6 +4,14 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.13.0 (2026-12)
+
+- ihub.core 0.13.0 と、版をそろえる。(yanqirenshi/iHub#256)
+- `dependencies` の `@yanqirenshi/model.tm` を `^0.1.5` に上げた。(説明の文だけの変更。データの形・検査は変わらない) コードの変更は無い。
+  - `schemas/tm/relationships.schema.json` の説明 (`description`) を、model.tm 0.1.5 の `SCHEMAS.relationships` にそろえた。(再帰表を `mapping` に持つ自己結線は、直線と直角の折れ線で描かれる、という文) スキーマの形・検査は、変わらない。
+  - `tm/entities` のスキーマは、これまでどおり `RECURSION` を受ける。自己結線でない結線の `mapping` に再帰表を書いたデータは、これまでどおり、`POST`・`PATCH` は 400、`ihub-srv check` は誤りになる。
+- `init --app` で作る `package.json` の iHub の版は、`^0.13.0` になる。
+
 ## 0.12.1 (2026-11)
 
 - ihub.core 0.12.1 と、版をそろえる。(yanqirenshi/iHub#252)
