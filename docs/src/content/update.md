@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.12.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.12.0` は 0.12.x だけを指します。minor (0.13.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.13.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.13.0` は 0.13.x だけを指します。minor (0.14.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.12.0 @yanqirenshi/ihub.srv@^0.12.0
+npm install @yanqirenshi/ihub.core@^0.13.0 @yanqirenshi/ihub.srv@^0.13.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.12.0
-`-- @yanqirenshi/ihub.srv@0.12.0
++-- @yanqirenshi/ihub.core@0.13.0
+`-- @yanqirenshi/ihub.srv@0.13.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.12.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.13.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.12.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.13.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.12.0 --package=@yanqirenshi/ihub.srv@0.12.0 -- ihub-srv init --app ../ihub-template-0.12.0
+npx --yes --package=@yanqirenshi/ihub.core@0.13.0 --package=@yanqirenshi/ihub.srv@0.13.0 -- ihub-srv init --app ../ihub-template-0.13.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -121,7 +121,7 @@ npx ihub-srv init --app --only src/operators --only src/wbs
 2. 個人用アクセストークンを使っている人は、トークンに `read:user` の権限を足します。(権限は、`repo`・`project`・`read:org`・`read:user` の 4 つです)
 
 詳しくは、[GitHub との連携](#/github) にあります。
-このあとの「0.6.x から 0.7.0 以降に上げるとき」「0.8.x から 0.9.x に上げるとき」「0.9.x から 0.10.x に上げるとき」「0.10.x から 0.11.x・0.12.x に上げるとき」も、順に見てください。
+このあとの「0.6.x から 0.7.0 以降に上げるとき」「0.8.x から 0.9.x に上げるとき」「0.9.x から 0.10.x に上げるとき」「0.10.x から 0.11.x・0.12.x に上げるとき」「0.12.x から 0.13.x に上げるとき」も、順に見てください。
 
 ## 0.6.x から 0.7.0 以降に上げるとき
 
@@ -225,3 +225,19 @@ d3.* で描く 7 つの図は、0.7.0 から、既定ではグリッド線を描
 ### 雛形に増えたもの (直さなくてよいもの)
 
 - 0.11.0 から、`init --app` で作るアプリに `src/manegers/` (自分で作るデータのマネージャを置くフォルダ。中身は `README.md` だけ) が入ります。0.10.x までの `init --app` で作ったアプリには、ありません。無くても、動きは変わりません。(自分でマネージャを作るときに、作ります)
+
+## 0.12.x から 0.13.x に上げるとき
+
+0.13.0 では、データのフォーマットと設定の形は、0.12.x から変わっていません。
+`package.json` の 2 つのパッケージの範囲を `^0.13.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.12.0` は、0.13.x を入れません。`npm update` だけでは、0.12.x のままです)
+
+### 見え方が変わるところ (直さなくてよいもの)
+
+- TM の、再帰表 (`RECURSION`) を `mapping` に持つ自己結線は、箱の外を回るループではなく、エンティティから再帰表までの直線と、直角の折れ線で描きます。(0.13.0) 結線の記号の場所も変わります。([図の編集](#/diagrams) の「TM で名前・種別・結線の記号を変える」) 再帰表の無い自己結線と、対応表・対照表を `mapping` に持つ自己結線は、これまでどおりのループです。0.12.x のままでは、`npm update` しても、この形にはなりません。(0.12.x が使う d3.ter の範囲が、0.4.x のため)
+- WBS の表の Description 列は、説明 (`description`) が段落ごとの文字列の配列のとき、第 1 要素だけを出します。(0.13.0。0.12.x までは、全部の要素を続けて出していました) CSV の書き出しも同じです。`columns` を渡して列を決めている表は、変わりません。([WBSTable](#/components/assemblies/WBSTable))
+- WBS のノードのページの見出しは、説明が配列のとき、要素ごとに段落に分けて、全部を出します。(0.13.0。0.12.x までは、区切り無しで 1 行に続けて出していました) ([HeadWbsPage](#/components/parts/HeadWbsPage))
+
+### 手で直すとよいところ
+
+- TM の、再帰表を持つ自己結線の形がよくないとき (直線が箱を横切るなど) は、TM のインスペクタの「接続元の位置」「接続先の位置」を、再帰表のある側の辺に来る角度に直します。(0 が真下・90 が左・180 が真上・270 が右) d3.ter は、辺を自動では選びません。
