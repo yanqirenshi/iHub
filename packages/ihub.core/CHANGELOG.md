@@ -23,6 +23,17 @@
   - 自己結線でない結線・対応表・対照表・サブセットの見た目と動きは、変わらない。参照アプリと雛形のデータには、再帰表は無い。(描かれ方が変わる線は無い)
   - **0.12.1 までを使っているアプリには、自動では入らない。** (d3.ter の範囲が `^0.4.x` で、0.5.0 を受けないため) 新しい形にするには、0.13.0 に上げる。
 
+### 変更 (WBS の表の Description 列で、配列の説明は、はじめの段落だけを出す。yanqirenshi/iHub#258)
+
+- `components/assemblies/WBSTable.js` の既定の列 (`defaultColumns`) の Description を、WBS の説明 (`description`) のはじめの段落だけを出すようにした。(`value` と `contents` の両方。`@yanqirenshi/table.wbs` の `supporter.cellDescription` は使わず、`supporter.valueOrEmpty` に、はじめの段落を渡す) table.wbs は変えていない。
+- はじめの段落を取り出す関数 `firstParagraph` を、`manegers/wbsDescription.js` に置いた。(ただの関数) テストを足した。(`test/wbsDescription.test.mjs`)
+- **利用側から見える違い**:
+  - `description` が段落ごとの文字列の配列 (例: `["1 文目。", "2 文目。"]`) のときは、表のセルに、第 1 要素だけが出る。(0.12.1 までは、全部の要素が続けて出ていた)
+  - 文字列のときは、これまでどおり、そのまま出る。空の配列・`description` が無いときは、空で出る。
+  - `columns` を渡していない `WBSTable` の全部に効く。(`/wbs`・WBS のノードのページ (`FrameWbsNode`・`FrameWbsNodeTabs`)・各ページの「WBS」のタブ (`panels/Wbs.js`。市場・ビジネス・データ・画面・クラスなど 13 のページ)・設計のページの 4 つのタブ) `columns` を渡して列を決めているアプリの表は、変わらない。
+  - WBS のノードのページの見出し (`HeadWbsPage`) は、変えていない。(配列のときは、これまでどおり、全部の要素が続けて出る)
+  - データの形・設定の形は、変わらない。(スキーマは、これまでも「文字列、または段落ごとの文字列の配列」を許している)
+
 ## 0.12.1 (2026-11)
 
 ### 変更 (艦橋の Overview の線を、破線・点線で描ける版を取り込む。yanqirenshi/iHub#252)

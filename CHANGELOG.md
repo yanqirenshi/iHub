@@ -15,6 +15,7 @@
 - `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: TM の再帰の線の形を変えた版 (d3.ter 0.5.0・model.tm 0.1.5) を取り込んだ。(yanqirenshi/iHub#256) 再帰表 (RECURSION) を `mapping` に持つ自己結線が、ループと垂下線ではなく、エンティティから再帰表の辺までの直線と、直線の上の○から直角に折れて戻る線で描かれる。記号の場所も変わる。(`from` は直線のエンティティの側、`to` は直線の再帰表の側) データは変えなくてよい。形を整えるには、両端の接続位置を、再帰表のある側の辺に来る角度にする。(インスペクタで直せる) 再帰表の無い自己結線と、対応表・対照表の自己結線は、ループのまま。d3.ter の範囲が `^0.4.x` だったので、0.12.1 までを使っているアプリには、自動では入らない。iHub のコードの変更は、コメントだけ。データの形・設定の形は変わらない。
 - `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.0` にそろえた。
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。`tm/relationships` のスキーマの説明を、model.tm 0.1.5 にそろえた。(検査は変わらない)
+- `@yanqirenshi/ihub.core`: WBS の表 (`WBSTable`) の Description 列で、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出すようにした。(yanqirenshi/iHub#258) これまでは、全部の要素が続けて 1 つのセルに出ていた。文字列のときは、これまでどおり。空の配列・無いときは、空。`columns` を渡していない `WBSTable` の全部 (`/wbs`・WBS のノードのページ・各ページの「WBS」のタブ・設計のページの 4 つのタブ) に効く。データの形・設定の形は変わらない。
 
 ## 0.12.1 (2026-11)
 
