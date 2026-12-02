@@ -56,6 +56,8 @@ function MyAddForm () {
 
 ## 注意
 
+- [FrameWbsNode](#/components/assemblies/FrameWbsNode) の中の追加のフォームは、枠の側で、左右 111px の余白の中に置きます。(0.13.2 以降)
+この部品を単体で使うときは、余白は付きません。
 - `<IHub>` の中で使ってください。
   redux の store (API サーバーへの書き込み) と、react-router (追加したノードへのリンク) を使うためです。
 - API サーバー (`@yanqirenshi/ihub.srv`) が動いている必要があります。

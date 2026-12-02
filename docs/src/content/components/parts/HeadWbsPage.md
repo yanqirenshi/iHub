@@ -45,6 +45,8 @@ function MyWbsHead () {
 
 ## 注意
 
+- [FrameWbsNode](#/components/assemblies/FrameWbsNode)・[FrameWbsNodeTabs](#/components/assemblies/FrameWbsNodeTabs) の中の見出しは、枠の側で、左右 111px の余白の中に置きます。(0.13.2 以降)
+この部品を単体で使うときは、余白は付きません。
 - `value` には、`useWbs().get(id)` で引いたノードを渡します。
   `data/wbs/` の JSON のレコードそのものには、`_class` がありません。
 - `value` が無いとエラーになります。

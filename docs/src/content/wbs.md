@@ -82,6 +82,9 @@ export default function P1000 (props) {
 
 - `FrameWbsNode` で囲むと、ノードの見出しと、配下の WBS の表が付きます。
 見出しや表が要らないときは、`Frame` (`import { Frame } from '@yanqirenshi/ihub.core'`) で囲みます。
+- `FrameWbsNode` の見出し・追加のフォーム・WBS の表は、左右 111px の余白の中に置きます。(表は 0.13.1 以降、見出しと追加のフォームは 0.13.2 以降)
+上の `Container` のような `children` は、余白の外に置きます。
+窓が狭いとき (幅 1422px 未満) に、左のサイドメニューの下にならないようにするには、`children` の側で余白を取ります。
 - `props.wbs_node` で、ノードのデータを受け取れます。
 - ページのファイルを足したり消したりしたときは、画面を読み直してください。
 

@@ -73,6 +73,8 @@ function MyTabs () {
 
 ## 注意
 
+- [FrameWbsNodeTabs](#/components/assemblies/FrameWbsNodeTabs) の中のタブは、枠の側で、左右 111px の余白の中に置きます。(0.13.2 以降)
+この部品を単体で使うときは、余白は付きません。
 - react-router の中 (`<IHub>` の中) で使ってください。
   `useSearchParams()` を使うためです。
 - `value` が無いときは、初めのタブを、次の順で決めます。([TabbedPage](#/components/assemblies/TabbedPage) の `usePageTabs` と同じ動きです)
