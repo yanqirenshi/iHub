@@ -483,6 +483,139 @@ test('ER で、参照の見つからないものを見つける', ()=> {
     ]);
 });
 
+// ER: 結線の端のエンティティに、カラムがあること。(0.13.2 から。yanqirenshi/iHub#276)
+// d3.er で描くための検査で、iHub が持つ。(model.er の check には無い)
+const NO_COLUMNS = (from, to)=> `er/relationships: ${from}.entity のエンティティにカラム (identifiers・attributes) がありません。ER 図は、結線をカラムに付けるので、描けません。(id=${to.id}, ${from}.entity=${to.entity})`;
+
+function erData ({ entities, relationships }) {
+    const entity = ({ id, identifiers, attributes })=> ({
+        id, name: `E${id}`, position: { x: 0, y: 0 }, size: { w: 0, h: 0 },
+        ...(identifiers===undefined ? {} : { identifiers }),
+        ...(attributes===undefined ? {} : { attributes }),
+    });
+
+    return {
+        schemas:       [],
+        identifiers:   [{ id: 10000, name: { logical: 'ID', physical: 'id' } }],
+        attributes:    [{ id: 20000, name: { logical: '名前', physical: 'name' } }],
+        entities:      entities.map(entity),
+        relationships,
+    };
+}
+
+test('ER: カラムの無いエンティティを端にした結線 (details 無し) を、誤りにする', ()=> {
+    const errors = RULES.er(erData({
+        entities: [
+            { id: 1, identifiers: [{ id: 100, identifier: 10000 }], attributes: [] },
+            { id: 2, identifiers: [], attributes: [] },
+        ],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 2 } }],
+    }));
+
+    assert.deepEqual(errors, [NO_COLUMNS('to', { id: 10, entity: 2 })]);
+});
+
+test('ER: identifiers・attributes が無い (書いていない) エンティティも、空と同じに数える', ()=> {
+    const errors = RULES.er(erData({
+        entities: [
+            { id: 1 },
+            { id: 2, attributes: [{ id: 200, attribute: 20000 }] },
+        ],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 2 } }],
+    }));
+
+    assert.deepEqual(errors, [NO_COLUMNS('from', { id: 10, entity: 1 })]);
+});
+
+test('ER: 結線の両方の端にカラムが無いときは、端ごとに 1 つずつ出す', ()=> {
+    const errors = RULES.er(erData({
+        entities: [{ id: 1, identifiers: [], attributes: [] }, { id: 2 }],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 2 } }],
+    }));
+
+    assert.deepEqual(errors, [
+        NO_COLUMNS('from', { id: 10, entity: 1 }),
+        NO_COLUMNS('to',   { id: 10, entity: 2 }),
+    ]);
+});
+
+test('ER: 自分を端にした結線 (両方の端が同じ、カラムの無いエンティティ) も、端ごとに出す', ()=> {
+    const errors = RULES.er(erData({
+        entities: [{ id: 1 }],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 1 } }],
+    }));
+
+    assert.deepEqual(errors, [
+        NO_COLUMNS('from', { id: 10, entity: 1 }),
+        NO_COLUMNS('to',   { id: 10, entity: 1 }),
+    ]);
+});
+
+test('ER: details があるときは、model.er の「details の … 見つかりません」と、両方が出る', ()=> {
+    const errors = RULES.er(erData({
+        entities: [
+            { id: 1, identifiers: [{ id: 100, identifier: 10000 }] },
+            { id: 2 },
+        ],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 2 }, details: [{ from: { id: 100 }, to: { id: 100 } }] }],
+    }));
+
+    assert.deepEqual(errors, [
+        'er/relationships: details の to.id が to.entity のインスタンスに見つかりません。(id=10, entity=2, to.id=100)',
+        NO_COLUMNS('to', { id: 10, entity: 2 }),
+    ]);
+});
+
+test('ER: 結線の端でない、カラムの無いエンティティは、誤りにしない (名前だけの箱で描ける)', ()=> {
+    const errors = RULES.er(erData({
+        entities: [
+            { id: 1, identifiers: [{ id: 100, identifier: 10000 }] },
+            { id: 2, attributes: [{ id: 200, attribute: 20000 }] },
+            { id: 3 },
+            { id: 4, identifiers: [], attributes: [] },
+        ],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 2 } }],
+    }));
+
+    assert.deepEqual(errors, []);
+});
+
+test('ER: カラムのあるエンティティどうしの結線は、誤りにしない (identifiers だけ・attributes だけでもよい)', ()=> {
+    const errors = RULES.er(erData({
+        entities: [
+            { id: 1, identifiers: [{ id: 100, identifier: 10000 }], attributes: [] },
+            { id: 2, identifiers: [], attributes: [{ id: 200, attribute: 20000 }] },
+        ],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 2 } }],
+    }));
+
+    assert.deepEqual(errors, []);
+});
+
+test('ER: 端のエンティティが無いときは、この検査の文は出さない (model.er の文だけ)', ()=> {
+    const errors = RULES.er(erData({
+        entities: [{ id: 2 }],
+        relationships: [{ id: 10, from: { entity: 1 }, to: { entity: 3 } }],
+    }));
+
+    assert.deepEqual(errors, [
+        'er/relationships: from.entity のエンティティが見つかりません。(id=10, from.entity=1)',
+        'er/relationships: to.entity のエンティティが見つかりません。(id=10, to.entity=3)',
+    ]);
+});
+
+test('ER: ihub-srv check (validateData) でも、カラムの無いエンティティを端にした結線を誤りにする', ()=> {
+    const data = loadDataDir(join(ROOT, 'packages/ihub.core/examples/data'));
+    const target = data['er/relationships'][0].to.entity;
+    const entity = data['er/entities'].find(e=> e.id===target);
+
+    entity.identifiers = [];
+    entity.attributes = [];
+    delete data['er/relationships'][0].details;
+
+    assert.deepEqual(validateData(data), [NO_COLUMNS('to', { id: data['er/relationships'][0].id, entity: target })]);
+});
+
 test('図の線で、ノードの見つからないものを見つける', ()=> {
     const errors = RULES.deployment({
         nodes: [{ id: 1, children: [{ id: 2, children: [] }] }],

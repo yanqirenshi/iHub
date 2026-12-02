@@ -14,7 +14,7 @@
 
 - `@yanqirenshi/ihub.core`: WBS のノードのページ (`FrameWbsNode`・`FrameWbsNodeTabs`) で、見出し (`HeadWbsPage`)・追加のフォーム (`AddWbsNode`)・タブ (`TabsSearchParam`) も、WBS の表と同じに、枠の外側に左右 111px の余白を取るようにした。(yanqirenshi/iHub#275) 窓が狭いとき (幅 1422px 未満) に、3 つの左の端が、サイドメニューの下にならない。窓が広いとき (1422px 以上) は、位置も幅も変わらない。`HeadWbsPage`・`AddWbsNode`・`TabsSearchParam` そのものと、frame の props は変えていない。frame の `children` は、余白の外のまま。hub の画面でも、同じに変わる。
 - `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.2` にそろえた。
-- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
+- `@yanqirenshi/ihub.srv`: ER で、カラム (`identifiers`・`attributes`) の無いエンティティを端にした結線を、`ihub-srv check` が誤りにするようにした。(yanqirenshi/iHub#276) 0.13.1 までは検査を通り、ER 図の所に「ER 図を描けませんでした。」が出ていたデータ。(d3.er は結線をカラムに付けるので、描けない) 直し方は、そのエンティティにカラムを 1 つ足すか、その結線を消すか。API サーバーは、この誤りを新しく作る書き込みを断る。(もとからこの誤りがあるデータでも、ほかの書き込みは止めない) 結線の端でない、カラムの無いエンティティは、これまでどおり誤りにしない。検査は ihub.srv の `src/validation/rules.mjs` に置いた。(model.er の `check` ではなく。Foolsgolds/Assholes#289) 図が描けるデータでは、何も変わらない。CI などで `ihub-srv check` を回しているアプリは、当たるデータがあると、落ちるようになる。(そのデータは、もとから ER 図が描けていない)
 - データの形・設定の形は変わらない。
 
 ## 0.13.1 (2026-12)

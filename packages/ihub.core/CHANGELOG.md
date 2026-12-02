@@ -23,6 +23,12 @@
   - `maxWidth` に `"lg"` より広い値 (`"xl"`) を渡した `FrameWbsNode`・`FrameWbsNodeTabs` では、窓の幅が 1758px (1536 + 222) 未満のとき、追加のフォーム・タブの幅が、左右 111px ずつ狭くなる。(表は、0.13.1 から同じ) `maxWidth` に `false` を渡したときは、これまでどおり `"lg"` として扱う。
   - hub など、利用側のアプリの画面でも、同じに変わる。
 
+### ER 図が描けないデータを、`ihub-srv check` が誤りにする (yanqirenshi/iHub#276)
+
+- ihub.core のコードは、変えていない。(検査は ihub.srv に足した。ihub.srv の CHANGELOG を参照)
+- カラムの無いエンティティを結線の端にしたデータは、0.13.1 までは `ihub-srv check` を通り、ER 図の所に、d3.er の `TerInput: relationship endpoint entity has no instances. …` が出ていた。0.13.2 からは、`ihub-srv check` が誤りにし、API サーバーも、この誤りを新しく作る書き込みを断る。
+- README の「図が描けないとき」の、ER 図の項を直した。
+
 ## 0.13.1 (2026-12)
 
 ### 修正 (図が描けないデータで、アプリ全体が真っ白にならないようにする。yanqirenshi/iHub#265)
@@ -78,7 +84,7 @@
   - 窓が狭いとき (幅 1422px 未満。枠 1200px と左右の余白 111px ずつを足した幅より狭いとき) は、表が、左右 111px ずつ内側に寄る。表の「Wp」のボタン・Code の列・「Columns」の一覧 (「表示」のボタン) が、左のサイドメニュー (左から 8〜73px) の下にならない。(0.13.0 までは、窓の幅 1024px で、表が左から 24px から始まり、これらがサイドメニューの下になっていた)
   - 窓が広いとき (1440px・1920px で確かめた) は、表の位置と幅は変わらない。
   - hub など、利用側のアプリの画面でも、同じに変わる。
-  - `maxWidth` を `false` (幅の上限なし) にした `FrameWbsNode`・`FrameWbsNodeTabs` では、窓が広くても、表の幅が左右 111px ずつ狭くなる。
+  - `maxWidth` に `"lg"` より広い値 (`"xl"`) を渡した `FrameWbsNode`・`FrameWbsNodeTabs` では、窓の幅が 1758px (1536 + 222) 未満のとき、表の幅が、左右 111px ずつ狭くなる。`maxWidth` に `false` を渡したときは、`"lg"` として扱う。(0.13.1 を出したときは、「`false` (幅の上限なし) では、窓が広くても狭くなる」と書いていたが、`false` は `"lg"` になるので、当たらなかった。0.13.2 で直した。yanqirenshi/iHub#275・#276)
   - WBS のノードのページの見出し (`HeadWbsPage`)・追加のフォーム (`AddWbsNode`)・`FrameWbsNodeTabs` のタブは、置き方を変えていない。窓が狭いときは、これまでどおり、左の端がサイドメニューの下になる。
 
 ### 変更 (d3.* を最新の版にする。yanqirenshi/iHub#271)

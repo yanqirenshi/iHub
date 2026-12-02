@@ -62,6 +62,16 @@ ihub-srv check data packages/ihub.core/examples/data
 問題があれば、場所と理由を表示して、1 で終わります。
 `--schemas` には、アプリが足したスキーマのフォルダ (`createApp` の `extensions.schemas_dir`) を指定します。
 
+図のルールは、図ごとの `@yanqirenshi/model.*` の `check` です。
+ER には、そのあとに、iHub が ER 図を d3.er で描くための検査を 1 つ足しています。(0.13.2 以降。yanqirenshi/iHub#276)
+
+- 結線の端 (`from.entity`・`to.entity`) のエンティティに、カラム (`identifiers`・`attributes` の行) が 1 つ以上あること。d3.er は結線をカラムに付けるので、カラムの無いエンティティを端にすると、ER 図の全体が描けません。
+  - 誤りの文: `er/relationships: to.entity のエンティティにカラム (identifiers・attributes) がありません。ER 図は、結線をカラムに付けるので、描けません。(id=<結線の id>, to.entity=<エンティティの id>)` (`from` の端も同じ。両方の端が当たるときは、2 つ出ます)
+  - 直し方は、そのエンティティにカラムを 1 つ足すか、その結線を消すかです。
+  - 結線の端でない、カラムの無いエンティティは、誤りにしません。(名前だけの箱で描けます)
+  - API サーバーは、この誤りを新しく作る書き込みを、断ります。(400) もとからこの誤りがあるデータでも、ほかの書き込み (エンティティのドラッグなど) は止めません。
+  - model.er の `check` には、ありません。(model の決まりではなく、d3.er の描き方の都合なので。Foolsgolds/Assholes#289)
+
 ### init
 
 ```

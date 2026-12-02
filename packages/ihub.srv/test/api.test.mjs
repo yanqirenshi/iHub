@@ -530,3 +530,54 @@ test('Overview のノード: 説明とリンクを空にしたときの patch ({
     // url を消したあとの link は、空のオブジェクトで残る (JSON Merge Patch のとおり)
     assert.deepEqual(get().link, {});
 });
+
+// ER: 結線の端のエンティティにカラムが無いデータ (d3.er で描けない) は、書き込みで新しく作れない。(0.13.2 から。yanqirenshi/iHub#276)
+// もとからこの誤りがあるデータでは、ほかの書き込み (エンティティのドラッグなど) は止めない。(DataService は、増えた誤りだけを見る)
+const NO_COLUMNS = (end, id, entity)=> `er/relationships: ${end}.entity のエンティティにカラム (identifiers・attributes) がありません。ER 図は、結線をカラムに付けるので、描けません。(id=${id}, ${end}.entity=${entity})`;
+
+test('ER: 結線の端のエンティティのカラムを、すべて消す書き込みは、400 で断る', async ()=> {
+    // 雛形の結線 10000000 は、エンティティ 2 → 3。details を消してから、3 のカラムを消す
+    assert.equal((await request('/api/er/relationships/10000000', { method: 'PATCH', body: { details: null } })).status, 200);
+
+    const before = readData('er/entities');
+    const res = await request('/api/er/entities/3', { method: 'PATCH', body: { identifiers: [], attributes: [] } });
+
+    assert.equal(res.status, 400);
+    assert.deepEqual((await res.json()).errors, [NO_COLUMNS('to', 10000000, 3)]);
+    assert.deepEqual(readData('er/entities'), before);
+});
+
+test('ER: カラムの無いエンティティを端にした結線を足す書き込みは、400 で断る。端でなければ、カラムの無いエンティティは足せる', async ()=> {
+    const table = await request('/api/er/entities', {
+        method: 'POST',
+        body: { code: 'TABLE-C', name: 'Table C', position: { x: 0, y: 0 }, size: { w: 100, h: 100 } },
+    });
+
+    assert.equal(table.status, 201);
+    const id = (await table.json()).record.id;
+
+    const res = await request('/api/er/relationships', {
+        method: 'POST',
+        body: { type: 'FK', from: { entity: 2, cardinality: 1, optionality: 0, position: 0 }, to: { entity: id, cardinality: 1, optionality: 0, position: 180 } },
+    });
+
+    // 結線の id は、いまの最大 + 1 (10000000 + 1) を振られた上で、検査で断られる
+    assert.equal(res.status, 400);
+    assert.deepEqual((await res.json()).errors, [NO_COLUMNS('to', 10000001, id)]);
+    assert.equal(readData('er/relationships').length, 1);
+});
+
+test('ER: もとから結線の端のエンティティにカラムが無いデータでも、エンティティのドラッグ (位置の書き込み) は止めない', async ()=> {
+    const entities = readData('er/entities').map(e=> e.id===3 ? { ...e, identifiers: [], attributes: [] } : e);
+    const relationships = readData('er/relationships').map(({ details, ...r })=> r);
+
+    writeFileSync(join(dir, 'er/entities.json'), JSON.stringify(entities, null, 4) + '\n');
+    writeFileSync(join(dir, 'er/relationships.json'), JSON.stringify(relationships, null, 4) + '\n');
+
+    for (const id of [2, 3]) {
+        const res = await request(`/api/er/entities/${id}`, { method: 'PATCH', body: { position: { x: 10 * id, y: 20 } } });
+
+        assert.equal(res.status, 200, `entity ${id}`);
+        assert.deepEqual(readData('er/entities').find(e=> e.id===id).position, { x: 10 * id, y: 20, z: 0 });
+    }
+});

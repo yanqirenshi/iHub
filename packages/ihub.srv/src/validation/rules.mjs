@@ -3,6 +3,8 @@
 // スキーマに合っているデータだけを渡す。
 // 2 つ目の引数 (all) は、データ全体 ({ 'wbs/projects': [...], ... })。ドメインをまたぐ検査に使う。
 // データ全体の検証 (validateData・ihub-srv check) のときだけ渡る。(API サーバーがドメインごとに検証するときは、渡らないので、またぐ検査は飛ばす)
+// 図の検査は、図ごとの model.* パッケージが持つ。ただし、ER の「結線の端のエンティティにカラムがあること」だけは、iHub が持つ。
+// (model の決まりではなく、ER 図を描く d3.er の都合なので。Foolsgolds/Assholes#289。下の checkErEndpointColumns)
 
 import { check as checkClasses } from '@yanqirenshi/model.classes';
 import { check as checkEr } from '@yanqirenshi/model.er';
@@ -162,12 +164,38 @@ function checkMasterSchedule ({ projects, wbs, workpackages, milestones = [] }, 
     return errors;
 }
 
+// ER: 結線の端 (from.entity・to.entity) のエンティティに、カラム (identifiers[]・attributes[] の行) が 1 つ以上あること。(0.13.2 から。yanqirenshi/iHub#276)
+// これは、model の決まりではなく、ER 図を描く d3.er の都合。(d3.er は結線をカラムに付けるので、カラムの無いエンティティを端にすると、図の全体が描けない)
+// 同じ model.er を使う pixi.er は、このデータでも描けるので、model.er の check には置かない。(Foolsgolds/Assholes#289 で、そう決めた)
+// iHub は ER 図を d3.er で描くので、iHub の側に置く。(図の検査のうち、これだけは model.* ではなく iHub が持つ)
+//   - identifiers・attributes が無いエンティティは、空と同じに数える。
+//   - 端のエンティティが見つからないときは、何も出さない。(model.er の check が、もう誤りにしている)
+//   - details があっても無くても出す。(details があるときは、model.er の「details の … 見つかりません」と、両方が出る)
+//   - 結線の端でない、カラムの無いエンティティは、誤りにしない。(d3.er 0.6.8 から、名前だけの箱で描ける)
+//   - 同じ結線の両方の端が当たるときは、端ごとに 1 つずつ出す。
+export function checkErEndpointColumns ({ entities = [], relationships = [] }, prefix = 'er/') {
+    const errors = [];
+
+    const column_count = new Map(entities.map(e=> [e.id, (e.identifiers || []).length + (e.attributes || []).length]));
+
+    for (const r of relationships)
+        for (const end of ['from', 'to']) {
+            const entity = r[end]?.entity;
+
+            if (column_count.get(entity)===0)
+                errors.push(`${prefix}relationships: ${end}.entity のエンティティにカラム (identifiers・attributes) がありません。ER 図は、結線をカラムに付けるので、描けません。(id=${String(r.id)}, ${end}.entity=${String(entity)})`);
+        }
+
+    return errors;
+}
+
 export const RULES = {
     wbs:        checkWbs,
     master_schedule: checkMasterSchedule,
     // 図の検査は、図ごとの model.* パッケージが持つ。(文言は、もとここにあった検査と同じ)
+    // ER だけは、そのあとに、d3.er で描くための検査 (checkErEndpointColumns) を足す。
     classes:    (data)=> checkClasses(data, 'classes/'),
-    er:         (data)=> checkEr(data, 'er/'),
+    er:         (data)=> [...checkEr(data, 'er/'), ...checkErEndpointColumns(data, 'er/')],
     tm:         (data)=> checkTm(data, 'tm/'),
     sitemap:    (data)=> checkSitemap(data, 'sitemap/'),
     deployment: (data)=> checkDeployment(data, 'deployment/'),

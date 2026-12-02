@@ -1,6 +1,6 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -129,4 +129,22 @@ test('app_name で、書き込んだ画面の id を受け取るヘッダー名�
     const changed = text.split('\n').filter(l=> l.startsWith('data: ')).map(l=> JSON.parse(l.slice(6))).find(e=> e.type==='changed');
 
     assert.equal(changed.client, 'tab-1');
+});
+
+test('rules で er に足した検査は、パッケージの ER の検査 (結線の端のカラム。0.13.2 から) と、両方が動く', ()=> {
+    // エンティティ 3 (結線 10000000 の to の端) のカラムを消し、details も消す
+    const file = (name)=> join(data_dir, 'er', `${name}.json`);
+    const entities = JSON.parse(readFileSync(file('entities'), 'utf8')).map(e=> e.id===3 ? { ...e, identifiers: [], attributes: [] } : e);
+    const relationships = JSON.parse(readFileSync(file('relationships'), 'utf8')).map(({ details, ...r })=> r);
+
+    writeFileSync(file('entities'), JSON.stringify(entities));
+    writeFileSync(file('relationships'), JSON.stringify(relationships));
+
+    const er = ({ entities })=> entities.filter(e=> e.code==='TABLE-B').map(e=> `er/entities: TABLE-B は使えません。(id=${e.id})`);
+    const validation = createValidation({ schemas_dir: schemas, rules: { er } });
+
+    assert.deepEqual(validation.validateDataDir(data_dir), [
+        'er/relationships: to.entity のエンティティにカラム (identifiers・attributes) がありません。ER 図は、結線をカラムに付けるので、描けません。(id=10000000, to.entity=3)',
+        'er/entities: TABLE-B は使えません。(id=3)',
+    ]);
 });
