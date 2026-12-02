@@ -675,6 +675,20 @@ d3.* で描く 7 つの図 (ER 図・TM・クラス図・画面遷移図・シ�
 - TM のエンティティは、`identifiers`・`attributes` が無くても描けます。(d3.ter 0.5.2 以降。無いときは、空の配列と同じ) 位置 (`position`)・大きさ (`size`) が無いエンティティは、(0, 0) に、内容に合わせた大きさで描きます。`position` の `x`・`y` が無い・`null` のときも、その側を 0 として描きます。(d3.ter 0.5.3 以降)ドラッグすると、動かした先の位置が、そこではじめて `position` に保存されます。(x・y とも数で保存します)(大きさは書きません。`data/tm/` のファイルは、ドラッグするまで変わりません)
 - ER 図のエンティティは、カラム (`identifiers`・`attributes`) が 1 つも無くても、名前だけの箱で描けます。(d3.er 0.6.8 以降) ただし、カラムの無いエンティティを結線の端にすると、ER 図は描けません。(`ihub-srv check` は通ります) 図の所に `TerInput: relationship endpoint entity has no instances. entity=<id> …` が出るので、そのエンティティにカラムを 1 つ足してください。結線の `details` が、エンティティに無いカラムの id を指すときは、`TerInput: relationship details refer to a column that does not exist. relationship=<id> end=from|to entity=<id> id=<id>. …` が出ます。(d3.er 0.6.9 以降。`ihub-srv check` も誤りにします)
 
+## 図のライブラリ
+
+画面ごとに、次の `@yanqirenshi/d3.*` で描きます。(0.13.1 の範囲。どれも基盤に `@yanqirenshi/assh0le` `^0.5.12` を使います)
+
+| 画面 (パネル) | ライブラリ | 範囲 |
+|---|---|---|
+| 画面遷移図 (`panels/std/ScreenTransitionDiagram.js`) | d3.sitemap | `^0.9.5` |
+| システム構成図 (`panels/scd/SystemConfigurationDiagram.js`) | d3.deployment | `^0.11.6` |
+| 艦橋の Overview (`panels/bridge/components/Overview.js`) | d3.unchi | `^0.10.5` |
+| 艦橋の Schedule (`panels/bridge/components/Schedule.js`) | d3.yabane | `^0.9.1` |
+| クラス図 (`panels/Classes.js`) | d3.classes | `^0.14.2` |
+| TM・「Entity の追加」のイメージ (`panels/TM.js`・`panels/tm/AddTmEntity.js`) | d3.ter | `^0.5.3` |
+| ER 図 (`panels/ER.js`) | d3.er | `^0.6.9` |
+
 ## GitHub との接続
 
 画面は、GitHub (Scrum・艦橋・Issue の追加) に、次のどちらかのトークンで接続します。
