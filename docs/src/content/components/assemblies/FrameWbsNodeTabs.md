@@ -36,7 +36,7 @@ import { FrameWbsNodeTabs } from '@yanqirenshi/ihub.core';
 | `tab` | string | - | 選んでいるタブの `code` |
 | `onChangeTab` | function | `tabs` を渡すとき | タブが変わったときに呼ぶ関数。引数は、選んだタブの `code` |
 | `children` | node | - | ページの内容。タブの並びと、WBS の表の間に描きます |
-| `maxWidth` | string | - | タブの並びと WBS の表の幅。MUI の `Container` の `maxWidth` の値 (`'md'` など)。既定は `'lg'` |
+| `maxWidth` | string | - | タブの並びと WBS の表の幅。MUI の `Container` の `maxWidth` の値 (`'md'` など)。既定は `'lg'`。`false` を渡すと、`'lg'` として扱います |
 | `centered` | boolean | - | `true` のとき、タブを中央に寄せます。既定は左寄せ。(0.5.0 以降) |
 | `tabsProps` | object | - | タブ (MUI の `Tabs`) に渡す props。([TabsSearchParam](#/components/assemblies/TabsSearchParam) の `tabsProps` と同じ) (0.5.0 以降) |
 | `showWbsTable` | boolean | - | `false` のとき、WBS の表を出しません。既定は `true` (出す)。0.12.0 以降 |
@@ -137,10 +137,13 @@ WBS の表を出さないときは、`showWbsTable={false}` を付けます。
   0.12.0 から、既定が中央寄せに変わります。(`headAlign`・`showWbsTable` も、0.12.0 から渡せます)
   (専用のページが無いノードを描く雛形の `src/wbs/NotFoundWbsNodeComponent.js` は、`FrameWbsNode` を使うので、そちらも中央寄せになります)
   左寄せのままにするときは、`headAlign="left"` を付けてください。
-- WBS の表は、枠の外側に、左右 111px の余白を取ります。(0.13.1 以降)
-窓が狭いとき (幅 1422px 未満) は、表が、左右 111px ずつ内側に寄ります。
-`maxWidth` を `false` にしたときは、窓が広くても、表の幅が、左右 111px ずつ狭くなります。
-見出しとタブの置き方は、変わりません。(窓が狭いときは、これまでどおり、左の端がサイドメニューの下になります)
+- 見出し・タブ・WBS の表は、枠の外側に、左右 111px の余白を取った中に置きます。(表は 0.13.1 以降、見出しとタブは 0.13.2 以降)
+窓が狭いとき (幅 1422px 未満) は、3 つとも、左右 111px ずつ内側に寄ります。
+左のサイドメニューの下になりません。
+窓が広いとき (1422px 以上) は、位置も幅も変わりません。
+`maxWidth` に `'lg'` より広い値 (`'xl'`) を渡したときは、窓の幅が 1758px 未満のとき、タブと表の幅が、左右 111px ずつ狭くなります。
+- `children` は、この余白の外に置きます。
+窓が狭いときにサイドメニューの下にならないようにするには、`children` の側で余白を取ります。
 - WBS の表の Description 列は、はじめは出しません。(0.13.1 以降。[WBSTable](#/components/assemblies/WBSTable))
 - `maxWidth` は、タブの並びと WBS の表にだけ効きます。
   見出しの幅は `'lg'` のままです。

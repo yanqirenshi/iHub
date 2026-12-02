@@ -30,7 +30,7 @@ import { FrameWbsNode } from '@yanqirenshi/ihub.core';
 | 名前 | 型 | 必須 | 内容 |
 |---|---|---|---|
 | `children` | node | - | ページの内容。見出しと、追加のフォームの間に描きます |
-| `maxWidth` | string | - | 追加のフォームと WBS の表の幅。MUI の `Container` の `maxWidth` の値 (`'md'` など)。既定は `'lg'` |
+| `maxWidth` | string | - | 追加のフォームと WBS の表の幅。MUI の `Container` の `maxWidth` の値 (`'md'` など)。既定は `'lg'`。`false` を渡すと、`'lg'` として扱います |
 | `showWbsTable` | boolean | - | `false` のとき、WBS の表を出しません。既定は `true` (出す)。0.12.0 以降 |
 | `headAlign` | string | - | 見出し (種類・名前・説明) の寄せ。`'left'` (左寄せ)・`'center'` (中央寄せ)・`'right'` (右寄せ) のどれか。既定は `'center'`。0.12.0 以降 |
 
@@ -81,10 +81,14 @@ WBS の表を出さないときは、`showWbsTable={false}` を付けます。
   2. API サーバーから読み込んだ WBS のデータ (見出しと WBS の表)
 - URL に `:wbs_id` がある `Route` (`/wbs/:wbs_id`) の中で使ってください。
   `wbs_id` が無いと、ノードが見つからず、何も描きません。
-- WBS の表は、枠の外側に、左右 111px の余白を取ります。(0.13.1 以降)
-窓が狭いとき (幅 1422px 未満) は、表が、左右 111px ずつ内側に寄ります。
-`maxWidth` を `false` にしたときは、窓が広くても、表の幅が、左右 111px ずつ狭くなります。
-見出しと追加のフォームの置き方は、変わりません。(窓が狭いときは、これまでどおり、左の端がサイドメニューの下になります)
+- 見出し・追加のフォーム・WBS の表は、枠の外側に、左右 111px の余白を取った中に置きます。(表は 0.13.1 以降、見出しと追加のフォームは 0.13.2 以降)
+窓が狭いとき (幅 1422px 未満) は、3 つとも、左右 111px ずつ内側に寄ります。
+左のサイドメニューの下になりません。
+窓が広いとき (1422px 以上) は、位置も幅も変わりません。
+`maxWidth` に `'lg'` より広い値 (`'xl'`) を渡したときは、窓の幅が 1758px 未満のとき、追加のフォームと表の幅が、左右 111px ずつ狭くなります。
+- `children` は、この余白の外に置きます。
+窓が狭いときにサイドメニューの下にならないようにするには、`children` の側で余白を取ります。
+(雛形の `src/wbs/NotFoundWbsNodeComponent.js` の「Not Found WBS Node Component.」の文も `children` なので、窓が狭いときは、左から 24px で始まります)
 - WBS の表の Description 列は、はじめは出しません。(0.13.1 以降。[WBSTable](#/components/assemblies/WBSTable))
 - `maxWidth` は、追加のフォームと WBS の表にだけ効きます。
   見出しの幅は `'lg'` のままです。
