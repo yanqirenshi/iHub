@@ -25,7 +25,7 @@ import { WBSTable } from '@yanqirenshi/ihub.core';
 | 名前 | 型 | 必須 | 内容 |
 |---|---|---|---|
 | `start_id` | string | - | この id のノードから下だけを出します。無いときは、プロジェクト全体を出します |
-| `columns` | array | - | 列の定義の配列。無いときは、既定の 3 つの列 (下の表) を出します |
+| `columns` | array | - | 列の定義の配列。無いときは、既定の 3 つの列 (下の表) を使います。(0.13.1 以降、Description は、はじめは出しません) |
 
 既定の列:
 
@@ -33,7 +33,7 @@ import { WBSTable } from '@yanqirenshi/ihub.core';
 |---|---|
 | Code | ノードの id。ノードのページ (`/wbs/{id}`) へのリンクにします ([Link](#/components/assemblies/Link)) |
 | Name | ノードの名前。階層の深さに合わせて、字下げします |
-| Description | ノードの説明 (`description`)。段落ごとの文字列の配列のときは、第 1 要素だけを出します (0.13.0 以降) |
+| Description | ノードの説明 (`description`)。段落ごとの文字列の配列のときは、第 1 要素だけを出します (0.13.0 以降)。はじめは出しません (0.13.1 以降。「Columns」で出せます) |
 
 `columns` の 1 つの列は、次の形です。(`@yanqirenshi/table.wbs` の列の定義を、そのまま渡します)
 
@@ -44,6 +44,7 @@ import { WBSTable } from '@yanqirenshi/ihub.core';
 | `value` | ノードから、CSV に書く値を取り出す関数。`(d)=> d.label` など |
 | `required` | `true` のとき、隠せない列にします |
 | `leveling` | `true` のとき、階層の深さに合わせて字下げします |
+| `visible` | `false` のとき、はじめは出さない列にします。表の上の「Columns」で出せます (`@yanqirenshi/table.wbs` 0.0.22 の列の定義) |
 
 表の上の操作 (列の表示と非表示や、CSV のダウンロード) は、`@yanqirenshi/table.wbs` のものです。
 
@@ -62,6 +63,22 @@ import { WBSTable } from '@yanqirenshi/ihub.core';
 ## 注意
 
 - `<IHub>` の中で使ってください。
+- 既定の Description 列は、はじめは出しません。(0.13.1 以降。0.13.0 までは、はじめから出していました)
+表の上の「Columns」のボタンを押して出る一覧で、Description の行の「表示」のボタンを押すと出ます。
+もう一度押すと、消えます。
+(出しているあいだも、ボタンの文字は「表示」のままで、色が変わります)
+Code・Name は、消せません。
+- 出す・出さないは、覚えません。
+WBS のデータが変わったとき (表が作り直されたとき) と、ほかのページやタブに移って戻ったときは、出さない状態に戻ります。
+WBS のノードのページから、別のノードのページに移ったときは、出したままです。(同じ表のままのため)
+- CSV の「階層」「フラット」には、出している列だけを書き出します。
+Description を出していないあいだは、Description の列は入りません。
+- Description をいつも出したいときは、`columns` を渡して、列を決めます。(`visible: false` を書かなければ、はじめから出ます)
+- iHub が WBS の表を置いている 8 つの所 (`/wbs`・各ページの「WBS」のタブ・設計のページの 4 つのタブ・[FrameWbsNode](#/components/assemblies/FrameWbsNode)・[FrameWbsNodeTabs](#/components/assemblies/FrameWbsNodeTabs)) では、表の枠の外側に、左右 111px の余白を取ります。(0.13.1 以降。艦橋の Monitor・Schedule と同じ幅)
+窓が狭いとき (幅 1422px 未満) は、表が、左右 111px ずつ内側に寄ります。
+表の「Wp」のボタン・Code の列・「Columns」の一覧が、左のサイドメニューの下になりません。
+窓が広いときは、表の位置と幅は変わりません。
+この余白は、`WBSTable` の外側に付けているので、`WBSTable` を自分で置いたときには付きません。
 - 既定の Description 列は、説明が配列のとき、第 1 要素だけを出します。(0.13.0 以降。0.12.x までは、全部の要素を続けて 1 つのセルに出していました)
 CSV の書き出しの値も、同じです。
 第 1 要素が空の文字列なら、空で出ます。(2 つ目からは見ません)

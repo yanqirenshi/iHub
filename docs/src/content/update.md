@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.13.0
-`-- @yanqirenshi/ihub.srv@0.13.0
++-- @yanqirenshi/ihub.core@0.13.1
+`-- @yanqirenshi/ihub.srv@0.13.1
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.13.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.13.1 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.13.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.13.1 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.13.0 --package=@yanqirenshi/ihub.srv@0.13.0 -- ihub-srv init --app ../ihub-template-0.13.0
+npx --yes --package=@yanqirenshi/ihub.core@0.13.1 --package=@yanqirenshi/ihub.srv@0.13.1 -- ihub-srv init --app ../ihub-template-0.13.1
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -228,16 +228,36 @@ d3.* で描く 7 つの図は、0.7.0 から、既定ではグリッド線を描
 
 ## 0.12.x から 0.13.x に上げるとき
 
-0.13.0 では、データのフォーマットと設定の形は、0.12.x から変わっていません。
+0.13.0・0.13.1 では、データのフォーマットと設定の形は、0.12.x から変わっていません。
 `package.json` の 2 つのパッケージの範囲を `^0.13.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
 (0.x の `^0.12.0` は、0.13.x を入れません。`npm update` だけでは、0.12.x のままです)
+0.13.0 から 0.13.1 へは、範囲を書き換えずに、`npm update` で上がります。
+
+`package-lock.json` を持っているアプリは、0.13.1 に上げると、図のライブラリも、次の版が入ります。
+d3.* を上げたことによる、見た目と動きの違いはありません。
+
+| パッケージ | 0.13.0 の範囲 | 0.13.1 の範囲 |
+|---|---|---|
+| `@yanqirenshi/d3.ter` | `^0.5.0` | `^0.5.3` |
+| `@yanqirenshi/d3.er` | `^0.6.7` | `^0.6.9` |
+| `@yanqirenshi/d3.classes` | `^0.14.1` | `^0.14.2` |
+| `@yanqirenshi/d3.deployment` | `^0.11.5` | `^0.11.6` |
+| `@yanqirenshi/d3.sitemap` | `^0.9.4` | `^0.9.5` |
+| `@yanqirenshi/d3.unchi` | `^0.10.4` | `^0.10.5` |
+| `@yanqirenshi/d3.yabane` | `^0.9.0` | `^0.9.1` |
+| `@yanqirenshi/assh0le` | `^0.5.9` | `^0.5.12` |
 
 ### 見え方が変わるところ (直さなくてよいもの)
 
 - TM の、再帰表 (`RECURSION`) を `mapping` に持つ自己結線は、箱の外を回るループではなく、エンティティから再帰表までの直線と、直角の折れ線で描きます。(0.13.0) 結線の記号の場所も変わります。([図の編集](#/diagrams) の「TM で名前・種別・結線の記号を変える」) 再帰表の無い自己結線と、対応表・対照表を `mapping` に持つ自己結線は、これまでどおりのループです。0.12.x のままでは、`npm update` しても、この形にはなりません。(0.12.x が使う d3.ter の範囲が、0.4.x のため)
 - WBS の表の Description 列は、説明 (`description`) が段落ごとの文字列の配列のとき、第 1 要素だけを出します。(0.13.0。0.12.x までは、全部の要素を続けて出していました) CSV の書き出しも同じです。`columns` を渡して列を決めている表は、変わりません。([WBSTable](#/components/assemblies/WBSTable))
 - WBS のノードのページの見出しは、説明が配列のとき、要素ごとに段落に分けて、全部を出します。(0.13.0。0.12.x までは、区切り無しで 1 行に続けて出していました) ([HeadWbsPage](#/components/parts/HeadWbsPage))
+- 図が描けないデータのときは、アプリ全体が真っ白にならず、図の所に「〜を描けませんでした。」と、理由を出します。(0.13.1) ヘッダー・左のナビ・ページのタブは残ります。([図の編集](#/diagrams) の「図が描けないとき」)
+- TM で、`identifiers`・`attributes`・`position`・`size` の無いエンティティも描けます。ER 図で、カラムの無いエンティティを、名前だけの箱で描きます。(0.13.1)
+- WBS の表は、はじめは Code・Name の 2 列で出ます。Description は、表の上の「Columns」で出せます。出す・出さないは、覚えません。Description を出していないあいだは、CSV にも入りません。(0.13.1。0.13.0 までは、はじめから出ていました) `columns` を渡して列を決めている表は、変わりません。([WBSTable](#/components/assemblies/WBSTable))
+- WBS の表の左右に、111px の余白が入ります。窓が狭いとき (幅 1422px 未満) は、表が内側に寄り、左のサイドメニューの下になりません。窓が広いときは、変わりません。`maxWidth` を `false` にした `FrameWbsNode`・`FrameWbsNodeTabs` では、表の幅が左右 111px ずつ狭くなります。(0.13.1)
 
 ### 手で直すとよいところ
 
 - TM の、再帰表を持つ自己結線の形がよくないとき (直線が箱を横切るなど) は、TM のインスペクタの「接続元の位置」「接続先の位置」を、再帰表のある側の辺に来る角度に直します。(0 が真下・90 が左・180 が真上・270 が右) d3.ter は、辺を自動では選びません。
+- WBS の表の Description 列を、いつも出したいときは、`WBSTable` に `columns` を渡して、列を決めます。(`visible: false` を書かなければ、はじめから出ます) ([WBSTable](#/components/assemblies/WBSTable))

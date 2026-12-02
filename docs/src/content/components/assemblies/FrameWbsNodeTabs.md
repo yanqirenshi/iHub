@@ -137,6 +137,11 @@ WBS の表を出さないときは、`showWbsTable={false}` を付けます。
   0.12.0 から、既定が中央寄せに変わります。(`headAlign`・`showWbsTable` も、0.12.0 から渡せます)
   (専用のページが無いノードを描く雛形の `src/wbs/NotFoundWbsNodeComponent.js` は、`FrameWbsNode` を使うので、そちらも中央寄せになります)
   左寄せのままにするときは、`headAlign="left"` を付けてください。
+- WBS の表は、枠の外側に、左右 111px の余白を取ります。(0.13.1 以降)
+窓が狭いとき (幅 1422px 未満) は、表が、左右 111px ずつ内側に寄ります。
+`maxWidth` を `false` にしたときは、窓が広くても、表の幅が、左右 111px ずつ狭くなります。
+見出しとタブの置き方は、変わりません。(窓が狭いときは、これまでどおり、左の端がサイドメニューの下になります)
+- WBS の表の Description 列は、はじめは出しません。(0.13.1 以降。[WBSTable](#/components/assemblies/WBSTable))
 - `maxWidth` は、タブの並びと WBS の表にだけ効きます。
   見出しの幅は `'lg'` のままです。
   `children` の幅は、`children` の側で決めてください。
