@@ -62,6 +62,24 @@
   - `maxWidth` を `false` (幅の上限なし) にした `FrameWbsNode`・`FrameWbsNodeTabs` では、窓が広くても、表の幅が左右 111px ずつ狭くなる。
   - WBS のノードのページの見出し (`HeadWbsPage`)・追加のフォーム (`AddWbsNode`)・`FrameWbsNodeTabs` のタブは、置き方を変えていない。窓が狭いときは、これまでどおり、左の端がサイドメニューの下になる。
 
+### 変更 (d3.* を最新の版にする。yanqirenshi/iHub#271)
+
+- `dependencies` の範囲を上げた。(d3.er `^0.6.9`・d3.ter `^0.5.3` は、もう最新なので、変えていない)
+
+| パッケージ | 前 | 後 | 変わったこと |
+|---|---|---|---|
+| `@yanqirenshi/assh0le` | `^0.5.9` | `^0.5.12` | 0.5.12: データがまだ無いときは `draw()` を呼ばない。(Foolsgolds/Assholes#305) 0.5.10: ESM の Node・TypeScript の nodenext から読めるように、名前つきでも出す。0.5.11: Babel の patch の更新 |
+| `@yanqirenshi/d3.classes` | `^0.14.1` | `^0.14.2` | lint のスクリプトと eslint の依存を外した整理。(Foolsgolds/Assholes#226・#227) |
+| `@yanqirenshi/d3.deployment` | `^0.11.5` | `^0.11.6` | 部品 (`<D3Deployment>`) を置いてから `data()` を呼んでも、落ちない。(#305) |
+| `@yanqirenshi/d3.sitemap` | `^0.9.4` | `^0.9.5` | 部品を置いてから `data()` を呼んでも、落ちない。(#305) |
+| `@yanqirenshi/d3.unchi` | `^0.10.4` | `^0.10.5` | 部品を置いてから `data()` を呼んでも、落ちない。(#305) |
+| `@yanqirenshi/d3.yabane` | `^0.9.0` | `^0.9.1` | ESM の Node・TypeScript の nodenext から読めるように、名前つきでも出す。Babel の patch の更新。(Foolsgolds/Assholes#247) |
+
+- assh0le は、ihub.core の `src/` からは直接読んでいない。(7 つの d3.* の基盤として使う) lock の中で 0.5.12 の 1 つにまとまった。
+- iHub のコードの変更は無い。どの図も、`r.data(data)` を先に呼んでから部品を置いているので、#305 で直った落ち方には、もともと当たっていない。d3.yabane・assh0le の読み方 (既定の import) も、変えていない。
+- **利用側から見える違い**: 無い。(参照アプリの 7 つの図で、上げる前と後の SVG の中身が、同じだった)
+- lock を持っているアプリは、0.13.1 に上げると、上の版が入る。
+
 ## 0.13.0 (2026-12)
 
 ### 変更 (TM の再帰の線の形を変えた版を取り込む。yanqirenshi/iHub#256)

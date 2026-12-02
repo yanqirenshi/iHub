@@ -20,6 +20,8 @@
 - `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.1` にそろえた。
 - `@yanqirenshi/ihub.core`: WBS の表 (`WBSTable`) の Description 列を、はじめは出さないようにした。(yanqirenshi/iHub#267) 表の上の「Columns」のボタンで出せる。出す・出さないは覚えず、WBS のデータが変わったとき・ページを移って戻ったときは、出さない状態に戻る。出していないあいだは、CSV の「階層」「フラット」に Description の列が入らない。`columns` を渡している表は変わらない。
 - `@yanqirenshi/ihub.core`: WBS の表を置いている 8 つの所で、表の枠の外側に、左右 111px の余白を取るようにした。(yanqirenshi/iHub#267) 窓が狭いときに、表 (「Wp」のボタン・Code の列・「Columns」の一覧) が、左のサイドメニューの下にならない。窓が広いとき (1440px 以上) は、表の位置と幅は変わらない。hub の画面でも、同じに変わる。
+- `@yanqirenshi/ihub.core`: d3.* を最新の版にした。(yanqirenshi/iHub#271) d3.classes `^0.14.2`・d3.deployment `^0.11.6`・d3.sitemap `^0.9.5`・d3.unchi `^0.10.5`・d3.yabane `^0.9.1`。基盤の assh0le も `^0.5.12` にした。(lock の中で 1 つにまとまる) d3.er・d3.ter は、もう最新なので、変えていない。iHub のコードの変更と、見た目・動きの違いは無い。
+- 参照アプリ (ルートの `package.json`) の `@yanqirenshi/d3.network` も、`^0.11.4` にした。(参照アプリの `src/` では使っていない。依存から外すかは、別の話)
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
 - データの形・設定の形は変わらない。
 
