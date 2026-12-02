@@ -9,7 +9,7 @@ import WBSTable from '../../assemblies/WBSTable.js';
 import TabsSearchParam from '../../assemblies/TabsSearchParam.js';
 
 import { useWbs } from '../../../manegers/wbs.js';
-import WbsTableGutter from '../WbsTableGutter.js';
+import WbsGutter from '../WbsGutter.js';
 
 // props:
 //   tabs・tab・onChangeTab … タブ (TabsSearchParam に渡す。tab が選んでいるタブの code)
@@ -18,6 +18,8 @@ import WbsTableGutter from '../WbsTableGutter.js';
 //   maxWidth   … 内容の幅。(省略したときは "lg")
 //   showWbsTable … false のとき、WBS の表 (WBSTable) を出さない。(省略したときは、出す)
 //   headAlign    … 見出し (HeadWbsPage) の寄せ。'left'・'center'・'right' のどれか。(省略したときと、ほかの値のときは 'center')
+// 見出し・タブ・WBS の表は、枠の外側に、左右 111px の余白 (WbsGutter) を取る。(表は 0.13.1、見出しとタブは 0.13.2 から)
+// children は、余白の外に置く。
 export default function FrameWbsNodeTabs (props) {
     const tabs = props.tabs;
     const tab  = props.tab;
@@ -39,24 +41,28 @@ export default function FrameWbsNodeTabs (props) {
     return (
         <Frame>
           <Box sx={{height:'100%', overflow:'auto'}}>
-            <HeadWbsPage value={wbs_node} align={headAlign}/>
+            {/* 窓が狭いときに、見出しとタブがサイドメニューとドックの下にならないように、枠の外側に余白を取る (#275) */}
+            <WbsGutter>
+              <HeadWbsPage value={wbs_node} align={headAlign}/>
 
-            <Container maxWidth={maxWidth}>
-              <TabsSearchParam tabs={tabs} value={tab} onChange={onChangeTab}
-                               centered={props.centered} tabsProps={props.tabsProps}/>
-            </Container>
+              <Container maxWidth={maxWidth}>
+                <TabsSearchParam tabs={tabs} value={tab} onChange={onChangeTab}
+                                 centered={props.centered} tabsProps={props.tabsProps}/>
+              </Container>
+            </WbsGutter>
 
+            {/* 利用側が渡す中身は、包まない。(窓いっぱいに使う中身があるため。余白は、利用側が決める) */}
             {children}
 
             {/* 窓が狭いときに、表がサイドメニューとドックの下にならないように、枠の外側に余白を取る (#267) */}
             {showWbsTable &&
-             <WbsTableGutter>
+             <WbsGutter>
                <Container maxWidth={maxWidth} sx={{pt:11, mb:33}}>
                  <Box>
                    <WBSTable start_id={wbs_node._id ?? wbs_node.id}/>
                  </Box>
                </Container>
-             </WbsTableGutter>}
+             </WbsGutter>}
           </Box>
         </Frame>
     );

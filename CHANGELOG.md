@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.13.2 (2026-12)
+
+- `@yanqirenshi/ihub.core`: WBS のノードのページ (`FrameWbsNode`・`FrameWbsNodeTabs`) で、見出し (`HeadWbsPage`)・追加のフォーム (`AddWbsNode`)・タブ (`TabsSearchParam`) も、WBS の表と同じに、枠の外側に左右 111px の余白を取るようにした。(yanqirenshi/iHub#275) 窓が狭いとき (幅 1422px 未満) に、3 つの左の端が、サイドメニューの下にならない。窓が広いとき (1422px 以上) は、位置も幅も変わらない。`HeadWbsPage`・`AddWbsNode`・`TabsSearchParam` そのものと、frame の props は変えていない。frame の `children` は、余白の外のまま。hub の画面でも、同じに変わる。
+- `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.13.2` にそろえた。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
+- データの形・設定の形は変わらない。
+
 ## 0.13.1 (2026-12)
 
 - `@yanqirenshi/ihub.core`: 図のライブラリが描けずに例外を投げても、アプリ全体が真っ白にならないようにした。(yanqirenshi/iHub#265) 図を描く 8 つの所 (7 つの図と、「Entity の追加」のイメージ) を、エラーの受け皿で囲んだ。図の所に「〜を描けませんでした。」と例外のメッセージが出て、ヘッダー・左のナビ・ページのタブは残る。データを直すと、読み込み直さなくても描き直される。公開している `ErrorBoundary` の props と動きは、変えていない。
