@@ -4,6 +4,25 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.13.2 (2026-12)
+
+### 修正 (WBS のノードのページで、窓が狭いとき、見出し・追加のフォーム・タブがサイドメニューの下になる。yanqirenshi/iHub#275)
+
+- `FrameWbsNode`・`FrameWbsNodeTabs` で、次の 3 つも、WBS の表と同じ余白 (枠の外側に、左右 111px) の中に置くようにした。
+  1. 見出し (`HeadWbsPage`)
+  2. 追加のフォーム (`AddWbsNode` を入れている `Container`。`FrameWbsNode`)
+  3. タブ (`TabsSearchParam` を入れている `Container`。`FrameWbsNodeTabs`)
+- 余白は、frame の側で取る。`HeadWbsPage`・`AddWbsNode`・`TabsSearchParam` そのもの (公開している部品) は、変えていない。単体で使っているアプリの見た目は、変わらない。
+- frame の `children` (利用側が渡す中身) は、包まない。(窓いっぱいに使う中身があるため。余白は、利用側が決める)
+- 上下の空き (`pt`・`mb`) と、frame の props は、変えていない。
+- 余白の部品 `WbsTableGutter` (公開しない) を、表だけのものではなくなったので、`WbsGutter` に名前を変えた。(`components/assemblies/WbsGutter.js`。定数も `WBS_GUTTER`) 使っている 8 つの所の import も直した。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.13.2` にした。
+- **利用側から見える違い**:
+  - 窓が狭いとき (幅 1422px 未満)、WBS のノードのページの見出し・追加のフォーム・タブが、左右 111px ずつ内側に寄る。サイドメニュー (左から 8〜73px) とドックの下にならない。(窓の幅 1024px で、3 つの左の端は、24px から 135px になる。表と同じ)
+  - 窓が広いとき (1422px 以上) は、位置も幅も変わらない。
+  - `maxWidth` に `"lg"` より広い値 (`"xl"`) を渡した `FrameWbsNode`・`FrameWbsNodeTabs` では、窓の幅が 1758px (1536 + 222) 未満のとき、追加のフォーム・タブの幅が、左右 111px ずつ狭くなる。(表は、0.13.1 から同じ) `maxWidth` に `false` を渡したときは、これまでどおり `"lg"` として扱う。
+  - hub など、利用側のアプリの画面でも、同じに変わる。
+
 ## 0.13.1 (2026-12)
 
 ### 修正 (図が描けないデータで、アプリ全体が真っ白にならないようにする。yanqirenshi/iHub#265)
