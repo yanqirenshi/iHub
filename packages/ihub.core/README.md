@@ -674,7 +674,7 @@ d3.* で描く 7 つの図 (ER 図・TM・クラス図・画面遷移図・シ�
 - データを直すと (表のタブ・ファイル・別のタブから)、ページを読み込み直さなくても、もう一度描きます。
 - 受け止めるのは、描くときの例外です。図の上の操作 (ドラッグ・クリック) の中で起きた例外は、受け止めません。
 - TM のエンティティは、`identifiers`・`attributes` が無くても描けます。(d3.ter 0.5.2 以降。無いときは、空の配列と同じ) 位置 (`position`)・大きさ (`size`) が無いエンティティは、(0, 0) に、内容に合わせた大きさで描きます。`position` の `x`・`y` が無い・`null` のときも、その側を 0 として描きます。(d3.ter 0.5.3 以降)ドラッグすると、動かした先の位置が、そこではじめて `position` に保存されます。(x・y とも数で保存します)(大きさは書きません。`data/tm/` のファイルは、ドラッグするまで変わりません)
-- ER 図のエンティティは、カラム (`identifiers`・`attributes`) が 1 つも無くても、名前だけの箱で描けます。(d3.er 0.6.8 以降) ただし、カラムの無いエンティティを結線の端にすると、ER 図は描けません。(`ihub-srv check` は通ります) 図の所に `TerInput: relationship endpoint entity has no instances. entity=<id> …` が出るので、そのエンティティにカラムを 1 つ足してください。結線の `details` が、エンティティに無いカラムの id を指すときは、`TerInput: relationship details refer to a column that does not exist. relationship=<id> end=from|to entity=<id> id=<id>. …` が出ます。(d3.er 0.6.9 以降。`ihub-srv check` も誤りにします)
+- ER 図のエンティティは、カラム (`identifiers`・`attributes`) が 1 つも無くても、名前だけの箱で描けます。(d3.er 0.6.8 以降) ただし、カラムの無いエンティティを結線の端にすると、ER 図は描けません。(`ihub-srv check` は、0.13.2 から、このデータを誤りにします。0.13.1 までは通りました。yanqirenshi/iHub#276) 図の所に `TerInput: relationship endpoint entity has no instances. entity=<id> …` が出るので、そのエンティティにカラムを 1 つ足してください。結線の `details` が、エンティティに無いカラムの id を指すときは、`TerInput: relationship details refer to a column that does not exist. relationship=<id> end=from|to entity=<id> id=<id>. …` が出ます。(d3.er 0.6.9 以降。`ihub-srv check` も誤りにします)
 
 ## 図のライブラリ
 

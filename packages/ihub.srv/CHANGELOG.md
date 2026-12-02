@@ -6,8 +6,21 @@
 
 ## 0.13.2 (2026-12)
 
-- ihub.core 0.13.2 と、版をそろえる。(yanqirenshi/iHub#275) コードの変更は無い。
+- ihub.core 0.13.2 と、版をそろえる。(yanqirenshi/iHub#275)
 - `init --app` で作る `package.json` の iHub の版は、`^0.13.2` になる。
+- ER のルールに、結線の端のエンティティにカラム (`identifiers[]`・`attributes[]` の行) があることの検査を足した。(yanqirenshi/iHub#276) `src/validation/rules.mjs` の `checkErEndpointColumns` を、`RULES.er` で model.er の `check` のあとに呼ぶ。
+  - 誤りの文: `er/relationships: <from|to>.entity のエンティティにカラム (identifiers・attributes) がありません。ER 図は、結線をカラムに付けるので、描けません。(id=<結線の id>, <from|to>.entity=<エンティティの id>)`
+  - `identifiers`・`attributes` が無いエンティティは、空と同じに数える。
+  - 同じ結線の両方の端が当たるときは、端ごとに 1 つずつ出す。
+  - `details` があっても無くても出す。(`details` があるときは、model.er の「details の … 見つかりません」と、両方が出る)
+  - 端のエンティティが見つからないときは、出さない。(model.er の「〜のエンティティが見つかりません」だけ)
+  - 結線の端でない、カラムの無いエンティティは、誤りにしない。(d3.er 0.6.8 から、名前だけの箱で描ける)
+  - model.er の `check` には置かない。(model の決まりではなく、ER 図を描く d3.er の都合。同じ model.er を使う pixi.er は描ける。Foolsgolds/Assholes#289) 図の検査のうち、これだけは iHub が持つ。
+  - `ihub-srv check` と、API サーバーの書き込みのときの検証 (ER のドメイン) の、両方で効く。API サーバーは、この誤りを新しく作る書き込みを断る。(400) もとからこの誤りがあるデータでも、ほかの書き込み (エンティティのドラッグなど) は止めない。(増えた誤りだけを見る、これまでの作り)
+  - `createApp` の `extensions.rules` で er に足した検査は、これまでどおり、パッケージの検査と両方が動く。
+  - `ihub-srv migrate-er` は、変えていない。(変換のあとに、model.er の `check` だけを呼ぶ。フラット形式の結線は、カラムのインスタンスどうしを結ぶので、変換した結線の端のエンティティには、いつもカラムがある)
+  - テストを足した。(`test/data.test.mjs`・`test/api.test.mjs`・`test/extensions.test.mjs`)
+- **利用側から見える違い**: カラムの無いエンティティを端にした結線があるデータは、`ihub-srv check` が誤りにする。(0.13.1 までは通って、ER 図の所に「ER 図を描けませんでした。」が出ていた) 直し方は、そのエンティティにカラムを 1 つ足すか、その結線を消すか。図が描けるデータでは、何も変わらない。CI などで `ihub-srv check` を回しているアプリは、当たるデータがあると、落ちるようになる。
 
 ## 0.13.1 (2026-12)
 
