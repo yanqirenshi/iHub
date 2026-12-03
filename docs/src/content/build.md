@@ -26,7 +26,7 @@ npm run serve
 `package.json` の `scripts` が、これを呼んでいます。
 
 ```
-ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>]
+ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>] [--schemas <dir>]
 ```
 
 | オプション | 内容 | 既定 |
@@ -35,6 +35,7 @@ ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>]
 | `--static <dir>` | ビルドした画面のフォルダ。指定すると、画面も配信します | 無し (API だけ) |
 | `--port <n>` | 待ち受けるポート | 環境変数 `IHUB_API_PORT`、無ければ 4000 |
 | `--app-name <name>` | 画面の設定の `app.name` と同じ名前 | `iHub` |
+| `--schemas <dir>` | アプリが足したスキーマのフォルダ。(足したコレクションの `*.schema.json` と、WBS に足す項目の `*.extension.json`。[API サーバー](#/api)・[WBS](#/wbs)) 0.14.0 以降。フォルダが無いとき・拡張が決まりに合わないときは、理由を出して 1 で終わります | 無し |
 
 作業フォルダの `.env.local` があれば、環境変数として読み込みます。
 そのほかのコマンド (`check`・`init`・`convert-legacy`・`migrate-er`) は、[API サーバー](#/api) と [データの管理](#/data) にあります。

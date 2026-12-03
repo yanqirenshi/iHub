@@ -70,5 +70,6 @@ export default function MyPage () {
 - `<IHub>` の中で使います。
 API サーバーから読み込んだ WBS のデータを使うためと、Code の列のリンクが react-router を使うためです。
 - `start_id` に、どのノードにも無い id を渡すと、表に行が出ません。(エラーにはなりません)
+- アプリが WBS に足した項目 (0.14.0 以降。[WBS](#/wbs) の「ノードに項目を足す」) は、表に出ません。
 - `start_id` は、[DesignPanels](#/components/panels/DesignPanels) などと違い、既定の `"1"` がありません。
 - タブのパネルにしたとき、[TabbedPage](#/components/assemblies/TabbedPage) が渡す `tab` は使いません。

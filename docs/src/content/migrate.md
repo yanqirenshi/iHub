@@ -262,6 +262,7 @@ echo "[]" > data/overview/edges.json
 
 `git diff data` で、変換の前後のデータを比べて、確かめてください。
 (コピー版で、`server/schemas/` を直して、項目を足していたときは、その項目が、iHub 本体のスキーマに合うかも、確かめてください)
+(WBS の 3 つのコレクションに足していた項目は、0.14.0 以降、`wbs/{collection}.extension.json` に書いて、足せます。[WBS](#/wbs) の「ノードに項目を足す」)
 
 ### 6. コアの中を直していたところを、設定に移す
 
@@ -288,7 +289,8 @@ diff -r <iHub の clone>/src/ihub <アプリ>/src/ihub
 | 設計のページの 4 つのパネルの `start_id` を変えていた (`panels/design/*.js`) | 設定の `panels` で、`panels.DesignPanels` などに `start_id` を渡す (下の例。0.2.2 以降) |
 | Help を書き換えていた (`pages/Help/Section*.js`) | 設定の `help.sections` (下の例。0.2.4 以降は、`Slide` を `HelpSlide` で使える) |
 | GitHub の OAuth を足していた (`server/github.mjs` など) | 不要。(iHub 本体に入っています。[GitHub との連携](#/github)) |
-| サーバーに、アプリ固有のコレクションを足していた (`server/schemas/`・`validation/rules.mjs`) | `createApp` の `extensions` ([API サーバー](#/api)) |
+| サーバーに、アプリ固有のコレクションを足していた (`server/schemas/`・`validation/rules.mjs`) | `createApp` の `extensions` ([API サーバー](#/api))。スキーマだけのときは、`ihub-srv` の `--schemas` でもよい (0.14.0 以降) |
+| WBS のデータに、項目を足していた (`server/schemas/wbs/*.schema.json`) | `wbs/{collection}.extension.json` に、足した項目だけを書く (0.14.0 以降。[WBS](#/wbs) の「ノードに項目を足す」) |
 | ER のテーブルの色分けを、描いたあとに塗り直していた (`panels/ER.js` の `paintTableColors` など)。`server/schemas/er/entities.schema.json` に `color` を足していた | 不要。(iHub 本体が、テーブルの `color` (`{ base, inner }`) で描くようになりました。スキーマにも入っています。手順 5 の `migrate-er` が、`color` をそのまま写します) |
 | ER 図・TM 図のグリッド線を消していた (`panels/ER.js`・`TM.js` で、`new Rectum({ ... })` に `grid: { draw: false }` を渡していた) | 0.7.0 以降は、何もしなくても、グリッド線を描きません。(0.2.5〜0.6.x では、設定の `diagrams` に `{ grid: { draw: false } }` を書いていました。書いたままでも構いません。[カスタマイズ](#/customize) の「図のグリッド線を描く」) |
 | コピー版の `server/index.mjs` の、起動のログに、アプリの名前を入れていた (例: `bokasafn の API サーバーを起動しました`) | 移せない。(`ihub-srv` の起動のログは、iHub の表記のままで、変えられません。動きには関係しません。画面の名前 (`app.name`) と、書き込んだ画面の id を送るヘッダー (`--app-name`) は、別です) |
