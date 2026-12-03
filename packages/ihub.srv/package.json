@@ -1,6 +1,6 @@
 {
   "name": "@yanqirenshi/ihub.srv",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "iHub の API サーバー。data/ の JSON を、スキーマとルールで検証しながら読み書きする。",
   "keywords": [
     "ihub",
@@ -52,6 +52,7 @@
     "@yanqirenshi/model.tm": "^0.1.5",
     "@yanqirenshi/model.unchi": "^0.1.3",
     "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "ajv-i18n": "^4.2.0",
     "hono": "^4.13.13"
   }

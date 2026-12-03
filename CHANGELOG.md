@@ -10,6 +10,15 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.14.0 (2026-12)
+
+- `@yanqirenshi/ihub.srv`: WBS の 3 つのコレクション (`wbs/projects`・`wbs/wbs`・`wbs/workpackages`) に、利用側のアプリが項目を足せるようにした。(yanqirenshi/iHub#281) `extensions.schemas_dir` (CLI では `--schemas`) のフォルダに `wbs/{projects,wbs,workpackages}.extension.json` を置き、足す項目だけを `properties` (と `$defs`) に書く。iHub が、基本形のスキーマに重ねて検査する。(`ihub-srv check`・API サーバーの書き込みの検証の、どちらも) 基本形にある名前・`_` で始まる名前・`order` は足せない。`required` などは書けない。
+- `@yanqirenshi/ihub.srv`: `ihub-srv` の起動 (`ihub-srv --data data`) でも、`--schemas` を読むようにした。(0.13.2 までは、`check` だけ) CLI で起動している hub は、これで拡張を渡せる。
+- `@yanqirenshi/ihub.srv`: スキーマで `format` (`date`・`date-time` など) を使えるようにした。(`ajv-formats` を依存に足した) パッケージのスキーマは変えていない。利用側が足したコレクションのスキーマ (`*.schema.json`) でも使える。
+- `@yanqirenshi/ihub.core`: 版だけ上げた。(コードの変更は無い) 足した項目は、画面 (WBS の表の列・追加のフォーム) には出ない。利用側のページで、`wbs.get(id)._core` から読む。
+- `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.14.0` にそろえた。
+- 拡張を置いていないアプリでは、何も変わらない。
+
 ## 0.13.2 (2026-12)
 
 - `@yanqirenshi/ihub.core`: WBS のノードのページ (`FrameWbsNode`・`FrameWbsNodeTabs`) で、見出し (`HeadWbsPage`)・追加のフォーム (`AddWbsNode`)・タブ (`TabsSearchParam`) も、WBS の表と同じに、枠の外側に左右 111px の余白を取るようにした。(yanqirenshi/iHub#275) 窓が狭いとき (幅 1422px 未満) に、3 つの左の端が、サイドメニューの下にならない。窓が広いとき (1422px 以上) は、位置も幅も変わらない。`HeadWbsPage`・`AddWbsNode`・`TabsSearchParam` そのものと、frame の props は変えていない。frame の `children` は、余白の外のまま。hub の画面でも、同じに変わる。

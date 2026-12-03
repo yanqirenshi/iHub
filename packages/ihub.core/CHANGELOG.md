@@ -4,6 +4,14 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.14.0 (2026-12)
+
+- ihub.srv 0.14.0 と、版をそろえる。(yanqirenshi/iHub#281) ihub.core のコードの変更は無い。
+- ihub.srv 0.14.0 から、WBS の 3 つのコレクション (`wbs/projects`・`wbs/wbs`・`wbs/workpackages`) に、利用側のアプリが項目を足せる。(ihub.srv の CHANGELOG と README の「WBS のノードに項目を足す」を参照)
+  - 足した項目は、画面には出ない。`WBSTable` (表の列)・`AddWbsNode` (追加のフォーム)・`FrameWbsNode`・`FrameWbsNodeTabs` は、変えていない。
+  - 足した項目は、これまでどおり落とさずに持つ。利用側のページで、`useWbs()` の `wbs.get(id)._core`、または `wbs_node` (ページに渡すもの) から読む。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.14.0` にした。
+
 ## 0.13.2 (2026-12)
 
 ### 修正 (WBS のノードのページで、窓が狭いとき、見出し・追加のフォーム・タブがサイドメニューの下になる。yanqirenshi/iHub#275)

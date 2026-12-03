@@ -26,7 +26,7 @@ iHub の画面 (`@yanqirenshi/ihub.core`) は、起動時にこの API サーバ
 ## CLI
 
 ```
-ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>]
+ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>] [--schemas <dir>]
 ihub-srv check <dir>... [--schemas <dir>]
 ihub-srv init [dir]
 ihub-srv init --app [dir] [--force | --skip-existing | --only <path>...]
@@ -46,6 +46,7 @@ ihub-srv --data data
 | `--static <dir>` | ビルドした画面のフォルダ。指定すると、API と画面を一緒に出す | 無し (API だけ) |
 | `--port <n>`     | 待ち受けるポート | 環境変数 `IHUB_API_PORT`、無ければ 4000 |
 | `--app-name <name>` | `createApp` の `app_name`。画面の設定の `app.name` と同じ名前にする | `iHub` |
+| `--schemas <dir>` | `createApp` の `extensions.schemas_dir`。アプリが足したスキーマのフォルダ (足したコレクションの `*.schema.json` と、[WBS のノードに足す項目](#wbs-のノードに項目を足す) の `*.extension.json`)。(0.14.0 以降) フォルダが無いとき・拡張が決まりに合わないときは、理由を出して 1 で終わる | 無し |
 
 127.0.0.1 で待ち受けます。
 作業フォルダの `.env.local` があれば、環境変数として読み込みます。(すでにある環境変数は上書きしません)
@@ -60,7 +61,7 @@ ihub-srv check data packages/ihub.core/examples/data
 
 指定したデータのフォルダを、スキーマとルールで検証します。
 問題があれば、場所と理由を表示して、1 で終わります。
-`--schemas` には、アプリが足したスキーマのフォルダ (`createApp` の `extensions.schemas_dir`) を指定します。
+`--schemas` には、アプリが足したスキーマのフォルダ (`createApp` の `extensions.schemas_dir`) を指定します。(起動と同じもの)
 
 図のルールは、図ごとの `@yanqirenshi/model.*` の `check` です。
 ER には、そのあとに、iHub が ER 図を d3.er で描くための検査を 1 つ足しています。(0.13.2 以降。yanqirenshi/iHub#276)
@@ -155,7 +156,7 @@ serve(app, { port: 4000, app_name: 'iHub' });
 | `static_dir` | ビルドした画面のフォルダ。指定したときだけ配信する | `null` |
 | `watch`      | `data_dir` の変更を見張って、画面へ知らせるか | `false` |
 | `app_name`   | ログの名前と、書き込んだ画面の id を送るヘッダー名 (`X-{app_name}-Client`) | `iHub` |
-| `extensions.schemas_dir` | アプリが足すスキーマのフォルダ (`{domain}/{collection}.schema.json`)。パッケージのスキーマと同じ名前のコレクションは足せない | 無し |
+| `extensions.schemas_dir` | アプリが足すスキーマのフォルダ (`{domain}/{collection}.schema.json`)。パッケージのスキーマと同じ名前のコレクションは足せない。WBS の 3 つのコレクションに足す項目 (`wbs/{projects,wbs,workpackages}.extension.json`) も、ここに置く (0.14.0 以降。[WBS のノードに項目を足す](#wbs-のノードに項目を足す)) | 無し |
 | `extensions.rules`       | アプリが足す整合性ルール。`{ ドメイン: (そのドメインのコレクション)=> エラーのメッセージの配列 }`。パッケージのルールと同じドメインのときは、両方を検査する | 無し |
 | `github`     | GitHub の OAuth の設定 `{ client_id, client_secret }`。省略すると、環境変数 `GITHUB_OAUTH_CLIENT_ID`・`GITHUB_OAUTH_CLIENT_SECRET` から読む。どちらも無いときは、`/api/github/token` が `configured: false` を返すだけ | 環境変数 |
 | `extensions.routes`      | 追加のルート。`(app)=> {}` で Hono のアプリを受け取る。`/api/{domain}/{collection}` より先に登録する | 無し |
@@ -166,6 +167,7 @@ serve(app, { port: 4000, app_name: 'iHub' });
 画面 (`@yanqirenshi/ihub.core`) は、設定の `app.name` から、同じ規則でヘッダー名を作ります。(`packages/ihub.core/src/config.js` の `clientHeaderName`。規則を変えるときは、両方を合わせてください)
 
 コレクションの一覧 (`COLLECTIONS`) は、パッケージの `src/schemas/` と `extensions.schemas_dir` の両方から作ります。
+スキーマでは、`format` (`date`・`date-time` など。`ajv-formats`) を使えます。(0.14.0 以降)
 
 ## API
 
@@ -274,6 +276,73 @@ iHub のリポジトリのルートで `npm run test:data` を実行すると、
 2. `data/{domain}/{collection}.json` を作ります。
 3. コレクションをまたぐ検査が必要なときは、`extensions.rules` に書きます。
 4. `ihub-srv check data --schemas <extensions.schemas_dir のフォルダ>` で確かめます。
+
+## WBS のノードに項目を足す
+
+WBS の 3 つのコレクション (`wbs/projects`・`wbs/wbs`・`wbs/workpackages`) には、アプリが項目を足せます。(0.14.0 以降。yanqirenshi/iHub#281)
+基本形は iHub が決めます。
+アプリは、足す項目だけを書きます。
+
+`extensions.schemas_dir` (CLI では `--schemas`) のフォルダに、`wbs/{collection}.extension.json` を置きます。
+
+```json
+// server/schemas/wbs/workpackages.extension.json
+{
+    "properties": {
+        "status": { "enum": ["todo", "doing", "done"] },
+        "due":    { "type": "string", "format": "date" },
+        "labels": { "type": "array", "items": { "$ref": "#/$defs/label" } }
+    },
+    "$defs": {
+        "label": { "type": "string", "minLength": 1 }
+    }
+}
+```
+
+iHub は、レコードのスキーマ (`items`) の `properties` に、この `properties` を重ねます。
+`$defs` は、スキーマの `$defs` に足します。
+重ねたスキーマで、`ihub-srv check` と、API サーバーの書き込みの検証をします。
+拡張に書いていない項目は、これまでどおり誤りになります。(`additionalProperties: false` は、そのまま)
+
+決まり:
+
+1. 置けるのは、`wbs/projects`・`wbs/wbs`・`wbs/workpackages` の 3 つだけです。ほかの名前の `*.extension.json` は、エラーになります。(アプリが足したコレクションは、自分の `*.schema.json` を直してください)
+2. 書けるキーは、`properties` と `$defs` だけです。`required`・`additionalProperties`・`type` などは、書けません。(追加のフォームは、足した項目を送らないので、足した項目は必須にできません)
+3. `properties` に、次の名前は足せません。
+   - 基本形にある名前 (`id`・`parent`・`name`・`description`・`type`。そのコレクションのスキーマにあるもの)
+   - `_` で始まる名前 (`_id`・`_class`・`_core` は、画面が付けます)
+   - `order` (画面が、兄弟の並びに使います)
+4. `$defs` に、基本形と同じ名前 (`description`) は足せません。
+5. 決まりに合わないとき・JSON として読めないとき・スキーマとして使えないときは、起動と `check` が、ファイルの名前と理由を出して止まります。
+
+hub の `package.json` では、API サーバーを起動するところと `check` に、`--schemas` を足します。
+
+```json
+{
+  "scripts": {
+    "start:api": "ihub-srv --data data --schemas server/schemas",
+    "serve": "ihub-srv --data data --static build --schemas server/schemas",
+    "test:data": "ihub-srv check data --schemas server/schemas"
+  }
+}
+```
+
+足した項目は、画面 (WBS の表の列・追加のフォーム) には出ません。
+画面は、足した項目を落とさずに持つので、アプリのページ (`src/wbs/P{id}.js` など) で読みます。
+
+```js
+import { useWbs } from '@yanqirenshi/ihub.core';
+
+export default function P1000000 ({ wbs_node }) {
+    const wbs = useWbs();
+    const { status, due } = wbs.get(wbs_node.id)._core;   // wbs_node.status でも読めます
+
+    return <p>{status} ({due})</p>;
+}
+```
+
+足した項目は、API の `PATCH /api/wbs/{collection}/{id}` で書き換えられます。(`null` を渡すと、その項目を消します)
+拡張を置いていないアプリでは、何も変わりません。
 
 ## 古い形式のデータを変換するとき
 

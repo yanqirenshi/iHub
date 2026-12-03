@@ -4,6 +4,47 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.14.0 (2026-12)
+
+### WBS のノードに、利用側が項目を足せる (yanqirenshi/iHub#281)
+
+- `extensions.schemas_dir` (CLI では `--schemas`) のフォルダに、`{domain}/{collection}.extension.json` を置くと、`createValidation` が、パッケージのスキーマに重ねる。重ねたスキーマを、`COLLECTIONS` の `schema` にする。(`ihub-srv check`・API サーバーの書き込みの検証の、どれも同じものを使う)
+  - 重ねる先は、レコードのスキーマ (`items`) の `properties`。`$defs` は、スキーマの `$defs` に足す。(`properties` から `"$ref": "#/$defs/…"` で指せる)
+  - パッケージのスキーマは、複製して重ねる。(もとのオブジェクトは書き換えない。`createValidation()` を何度呼んでも、同じ結果になる)
+  - 重ねたコレクションには、`extension` (拡張のファイルの名前。例: `wbs/workpackages.extension.json`) が付く。
+- 決まり。(合わないときは、`createValidation` の呼び出しで、エラーを投げる。起動・`check` は、そこで止まる)
+  1. 置けるのは、`wbs/projects`・`wbs/wbs`・`wbs/workpackages` の 3 つだけ。ほかの名前の `*.extension.json` は、エラー。(ER などは、図のライブラリが形を決めている。利用側が足したコレクションは、自分のスキーマを直せばよい) 一覧は、`src/validation/index.mjs` の `EXTENSIBLE_COLLECTIONS`。
+  2. 書けるキーは、`properties` と `$defs` だけ。ほかのキー (`required`・`additionalProperties`・`type` など) は、エラー。(`required` を書けないのは、追加のフォーム (`AddWbsNode`) が、足した項目を送らないため。必須にすると、画面からノードを足せなくなる)
+  3. `properties` に、基本形にある名前 (`id`・`parent`・`name`・`description`・`type`。そのコレクションのスキーマにあるもの)・`_` で始まる名前 (`_id`・`_class`・`_core` は画面が付ける)・`order` (ihub.core の `manegers/wbs.js` が兄弟の並びに読む) があれば、エラー。
+  4. `$defs` に、基本形と同じ名前 (`description`) があれば、エラー。
+  5. エラーの文には、ファイルの名前と、当たったキー・項目の名前を入れる。すべてのファイルの分を、1 つのエラーに、1 行ずつまとめる。JSON として読めないとき・Ajv がスキーマとして受け付けないとき (`type` の書き誤り・無い `$defs` を指す `$ref`・知らない `format` など) も、ファイルの名前がわかる文にする。
+- パッケージと同じ名前のスキーマ (`wbs/wbs.schema.json` など) を置いたときのエラーに、WBS の 3 つなら `*.extension.json` に足す項目だけを書くように、と足した。
+- `additionalProperties: false` は、そのまま。拡張に書いていない項目は、これまでどおり誤りになる。基本形の検査 (必須・型) と、`checkWbs` (id の重なり・`parent` の先) も、そのまま動く。
+- `DataService` は変えていない。足した項目も、これまでどおり、そのまま保存される。(`PATCH` で `null` を渡すと、その項目を消す)
+
+### CLI の起動に `--schemas`
+
+- `ihub-srv [--data <dir>] ... [--schemas <dir>]` で、`createApp` の `extensions.schemas_dir` に渡すようにした。(0.13.2 までは、`check` だけが読んでいた)
+- フォルダが無いとき・拡張が決まりに合わないときは、エラーの文だけを出して、1 で終わる。(`check` も同じにした。0.13.2 までは、`check --schemas` のフォルダが無いと、スタックトレースが出ていた)
+
+### スキーマの `format`
+
+- `ajv-formats` (`^3.0.1`) を、依存に足した。スキーマで `format` (`date`・`date-time`・`time`・`email`・`uri` など) を使える。
+- 0.13.2 までは、Ajv が strict なので、`format` を書いたスキーマは、コンパイルで落ちていた。
+- パッケージのスキーマは変えていない。(`format` は使っていない) 利用側が足したコレクションのスキーマ (`*.schema.json`) でも使える。
+
+### そのほか
+
+- ihub.core 0.14.0 と、版をそろえる。
+- `init --app` で作る `package.json` の iHub の版は、`^0.14.0` になる。
+- テストを足した。(`test/wbs-extension.test.mjs`)
+- **利用側から見える違い**:
+  1. `extensions.schemas_dir` のフォルダに `wbs/{projects,wbs,workpackages}.extension.json` を置くと、WBS のノードに項目を足せる。
+  2. `ihub-srv` の起動で、`--schemas` が使える。
+  3. スキーマで、`format` が使える。
+  4. 足した項目は、画面には出ない。利用側のページで、`wbs.get(id)._core` から読む。(README の「WBS のノードに項目を足す」)
+  5. 拡張を置いていないアプリでは、何も変わらない。
+
 ## 0.13.2 (2026-12)
 
 - ihub.core 0.13.2 と、版をそろえる。(yanqirenshi/iHub#275)
