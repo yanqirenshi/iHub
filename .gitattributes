@@ -1,0 +1,3 @@
+# npm が、bin のファイルの 1 行目の行末を LF に書き換える。
+# 作業ツリーでも、はじめから LF にしておく。(Windows で、npm install のたびに「M」になるのを止める)
+packages/ihub.srv/bin/ihub-srv.mjs text eol=lf
