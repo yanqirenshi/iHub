@@ -58,7 +58,7 @@ function respond (c, result, status = 200) {
 // watch: data_dir の変更を見張って、画面へ知らせるか。
 // app_name: ログと、書き込んだ画面の id を送るヘッダー (X-{app_name}-Client) の名前。
 // extensions: アプリ固有のドメインを足すための拡張。
-//   schemas_dir … 追加のスキーマのフォルダ ({domain}/{collection}.schema.json)
+//   schemas_dir … 追加のスキーマのフォルダ ({domain}/{collection}.schema.json と、WBS に足す項目の {domain}/{collection}.extension.json。validation/index.mjs)
 //   rules       … 追加の整合性ルール ({ ドメイン: (コレクション)=> エラーの配列 })
 //   routes      … 追加のルート。(app)=> {} の形で、/api/{domain}/{collection} より先に登録する
 // github: GitHub の OAuth の設定 ({ client_id, client_secret })。省略すると環境変数 GITHUB_OAUTH_CLIENT_ID・GITHUB_OAUTH_CLIENT_SECRET から読む。

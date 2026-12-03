@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ihub-srv … iHub の API サーバーの CLI。
-//   ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>]  … 起動する
+//   ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>] [--schemas <dir>]  … 起動する
 //   ihub-srv check <dir>... [--schemas <dir>]               … データのフォルダを検証する
+//   (--schemas は、アプリが足したスキーマのフォルダ。createApp・createValidation の extensions.schemas_dir に渡す。起動では 0.14.0 から)
 //   ihub-srv init [dir] [--app] [--force|--skip-existing|--only <path>]  … 雛形から data/ (--app のときは、アプリの src/・public/ など) を作る
 //   ihub-srv convert-legacy <src/data> <data> [--force]     … 古い形式のデータ (src/data/*.js) を data/ の JSON に変換する
 //   ihub-srv migrate-er <data>                              … ER のデータを、フラット形式から階層形式に変換する
@@ -17,14 +18,15 @@ import { convertLegacy } from '../src/tools/convert-legacy-data.mjs';
 import { migrateDir, summary } from '../src/tools/migrate-er-hierarchical.mjs';
 
 const USAGE = `使い方:
-  ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>]
+  ihub-srv [--data <dir>] [--static <dir>] [--port <n>] [--app-name <name>] [--schemas <dir>]
       API サーバーを起動します。(--data の既定は data、--port の既定は環境変数 IHUB_API_PORT か 4000)
       --app-name には、画面の設定の app.name と同じ名前を指定します。(既定は iHub。書き込んだ画面の id を送るヘッダー名 X-{name}-Client に使います)
       --static にビルドした画面のフォルダを指定すると、画面も出します。
+      --schemas には、アプリが足したスキーマのフォルダを指定します。(足したコレクションの *.schema.json と、WBS に足す項目の *.extension.json)
       作業フォルダの .env.local があれば、環境変数として読み込みます。(GitHub の OAuth の GITHUB_OAUTH_CLIENT_ID・GITHUB_OAUTH_CLIENT_SECRET など)
   ihub-srv check <dir>... [--schemas <dir>]
       データのフォルダを、スキーマとルールで検証します。問題があれば 1 で終わります。
-      --schemas には、アプリが足したスキーマのフォルダを指定します。
+      --schemas には、アプリが足したスキーマのフォルダを指定します。(起動と同じもの)
   ihub-srv init [dir]
       雛形から、データのフォルダ (既定は data) を作ります。同じ名前のファイルがあるときは、何も書かずに止まります。
   ihub-srv init --app [dir] [--force]
@@ -93,13 +95,22 @@ function start (values) {
         return 1;
     }
 
-    const app = createApp({
-        data_dir,
-        static_dir,
-        app_name,
-        // エディタや git で data/ を変えたときも、画面へ知らせる。
-        watch: true,
-    });
+    let app;
+
+    try {
+        app = createApp({
+            data_dir,
+            static_dir,
+            app_name,
+            // エディタや git で data/ を変えたときも、画面へ知らせる。
+            watch: true,
+            extensions: { schemas_dir: values.schemas ?? null },
+        });
+    } catch (e) {
+        // --schemas のフォルダが無い・拡張のファイルが決まりに合わない、など。
+        console.error(e.message);
+        return 1;
+    }
 
     serve(app, { port: values.port ? Number(values.port) : undefined, app_name, static_dir });
 
@@ -112,7 +123,15 @@ function check (dirs, values) {
         return 1;
     }
 
-    const validation = createValidation({ schemas_dir: values.schemas });
+    let validation;
+
+    try {
+        validation = createValidation({ schemas_dir: values.schemas });
+    } catch (e) {
+        console.error(e.message);
+        return 1;
+    }
+
     let failed = false;
 
     for (const dir of dirs) {
