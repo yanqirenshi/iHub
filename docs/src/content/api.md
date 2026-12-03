@@ -56,7 +56,8 @@ API サーバー (`@yanqirenshi/ihub.srv`) は、`data/` の JSON を読み書�
 ## アプリ固有のコレクションを足すとき
 
 アプリで、API サーバーに、アプリ固有のコレクション (ドメイン) や、ルートを足せます。
-`ihub-srv` ではなく、`createApp` で API サーバーを起動します。
+スキーマだけを足すときは、`ihub-srv --schemas <スキーマのフォルダ>` で起動できます。(0.14.0 以降。0.13.2 までは、`--schemas` は `check` だけでした)
+ルールやルートも足すときは、`ihub-srv` ではなく、`createApp` で API サーバーを起動します。
 
 1. スキーマのフォルダ (例: `server/schemas/`) に、`{domain}/{collection}.schema.json` を作ります。
 2. `data/{domain}/{collection}.json` を作ります。
@@ -80,7 +81,13 @@ serve(app);
 ```
 
 - `ihub-srv check data --schemas server/schemas` で、足したスキーマも使って検証できます。
+- `--schemas` (`extensions.schemas_dir`) に無いフォルダを渡すと、`createApp` はエラーを投げます。
+`ihub-srv` の起動と `check` は、「extensions.schemas_dir のフォルダがありません。」と出して、1 で終わります。(0.14.0 以降。0.13.2 までの `check` は、スタックトレースを出していました)
+- スキーマでは、`format` (`date`・`date-time`・`time`・`email`・`uri` など) を使えます。(0.14.0 以降。`ajv-formats`)
+0.13.2 までは、`format` を書いたスキーマは使えず、起動と `check` が、エラーで止まっていました。
+iHub のスキーマは、`format` を使っていません。
 - パッケージのスキーマと同じ名前のコレクションは、足せません。
+- WBS の 3 つのコレクション (`wbs/projects`・`wbs/wbs`・`wbs/workpackages`) に項目を足すときは、同じフォルダに `wbs/{collection}.extension.json` を置きます。(0.14.0 以降。[WBS](#/wbs) の「ノードに項目を足す」)
 
 ## iHub 本体にコレクションを足すとき (iHub のリポジトリ)
 

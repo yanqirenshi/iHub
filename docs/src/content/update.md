@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.13.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.13.0` は 0.13.x だけを指します。minor (0.14.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.14.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.14.0` は 0.14.x だけを指します。minor (0.15.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.13.0 @yanqirenshi/ihub.srv@^0.13.0
+npm install @yanqirenshi/ihub.core@^0.14.0 @yanqirenshi/ihub.srv@^0.14.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.13.2
-`-- @yanqirenshi/ihub.srv@0.13.2
++-- @yanqirenshi/ihub.core@0.14.0
+`-- @yanqirenshi/ihub.srv@0.14.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.13.2 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.14.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.13.2 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.14.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.13.2 --package=@yanqirenshi/ihub.srv@0.13.2 -- ihub-srv init --app ../ihub-template-0.13.2
+npx --yes --package=@yanqirenshi/ihub.core@0.14.0 --package=@yanqirenshi/ihub.srv@0.14.0 -- ihub-srv init --app ../ihub-template-0.14.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -121,7 +121,7 @@ npx ihub-srv init --app --only src/operators --only src/wbs
 2. 個人用アクセストークンを使っている人は、トークンに `read:user` の権限を足します。(権限は、`repo`・`project`・`read:org`・`read:user` の 4 つです)
 
 詳しくは、[GitHub との連携](#/github) にあります。
-このあとの「0.6.x から 0.7.0 以降に上げるとき」「0.8.x から 0.9.x に上げるとき」「0.9.x から 0.10.x に上げるとき」「0.10.x から 0.11.x・0.12.x に上げるとき」「0.12.x から 0.13.x に上げるとき」も、順に見てください。
+このあとの「0.6.x から 0.7.0 以降に上げるとき」「0.8.x から 0.9.x に上げるとき」「0.9.x から 0.10.x に上げるとき」「0.10.x から 0.11.x・0.12.x に上げるとき」「0.12.x から 0.13.x に上げるとき」「0.13.x から 0.14.x に上げるとき」も、順に見てください。
 
 ## 0.6.x から 0.7.0 以降に上げるとき
 
@@ -265,3 +265,24 @@ d3.* を上げたことによる、見た目と動きの違いはありません
 - TM の、再帰表を持つ自己結線の形がよくないとき (直線が箱を横切るなど) は、TM のインスペクタの「接続元の位置」「接続先の位置」を、再帰表のある側の辺に来る角度に直します。(0 が真下・90 が左・180 が真上・270 が右) d3.ter は、辺を自動では選びません。
 - WBS の表の Description 列を、いつも出したいときは、`WBSTable` に `columns` を渡して、列を決めます。(`visible: false` を書かなければ、はじめから出ます) ([WBSTable](#/components/assemblies/WBSTable))
 - 0.13.2 に上げたら、`npx ihub-srv check data` を実行します。ER で、カラムの無いエンティティを結線の端にしたデータは、誤りになります。(0.13.1 までは検査を通り、ER 図の所に「ER 図を描けませんでした。」が出ていました) 誤りが出たら、そのエンティティにカラムを 1 つ足すか、その結線を消します。CI などで `ihub-srv check` を回しているアプリは、このデータがあると、落ちるようになります。([図の編集](#/diagrams) の「ER 図で描けるデータ」)
+
+## 0.13.x から 0.14.x に上げるとき
+
+0.14.0 では、データのフォーマットと設定の形は、0.13.x から変わっていません。
+`package.json` の 2 つのパッケージの範囲を `^0.14.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.13.0` は、0.14.x を入れません。`npm update` だけでは、0.13.x のままです)
+画面 (`@yanqirenshi/ihub.core`) は、版だけが上がりました。
+図のライブラリの版も、0.13.2 から変わっていません。
+API サーバー (`@yanqirenshi/ihub.srv`) には、`ajv-formats` が入ります。
+
+### できるようになったこと
+
+- WBS のノード (プロジェクト・WBS・ワークパッケージ) に、アプリで項目を足せます。([WBS](#/wbs) の「ノードに項目を足す」) 足した項目は、画面には出ないので、ノードのページで読んで出します。
+- `ihub-srv` の起動で、`--schemas` を使えます。(0.13.2 までは、`check` だけでした) スキーマだけを足しているアプリは、`createApp` を使わずに、`ihub-srv --schemas` で起動できます。([API サーバー](#/api) の「アプリ固有のコレクションを足すとき」)
+- スキーマで、`format` (`date`・`date-time` など) を使えます。
+
+### 変わるところ
+
+- `ihub-srv check --schemas` に、無いフォルダを渡したときは、スタックトレースではなく、「extensions.schemas_dir のフォルダがありません。」とだけ出して、1 で終わります。
+
+WBS に項目を足していないアプリでは、ほかに変わるところはありません。

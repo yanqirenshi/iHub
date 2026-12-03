@@ -75,6 +75,8 @@ WBS の表を出さないときは、`showWbsTable={false}` を付けます。
 
 ## 注意
 
+- アプリが WBS に足した項目 (0.14.0 以降。[WBS](#/wbs) の「ノードに項目を足す」) は、見出し・追加のフォーム・WBS の表には出ません。
+出すときは、`children` に、`props.wbs_node` から読んで描きます。
 - `<IHub>` の中で使ってください。
   次の 2 つを使うためです。
   1. [Frame](#/components/assemblies/Frame) (設定と redux の store と react-router を読みます)
