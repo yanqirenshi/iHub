@@ -90,7 +90,7 @@ WBS の表を出さないときは、`showWbsTable={false}` を付けます。
 `maxWidth` に `'lg'` より広い値 (`'xl'`) を渡したときは、窓の幅が 1758px 未満のとき、追加のフォームと表の幅が、左右 111px ずつ狭くなります。
 - `children` は、この余白の外に置きます。
 窓が狭いときにサイドメニューの下にならないようにするには、`children` の側で余白を取ります。
-(雛形の `src/wbs/NotFoundWbsNodeComponent.js` の「Not Found WBS Node Component.」の文も `children` なので、窓が狭いときは、左から 24px で始まります)
+(雛形の `src/wbs/NotFoundWbsNodeComponent.js` の「Not Found WBS Node Component.」の文も `children` なので、左右 111px の余白を取っているので、サイドメニューの下になりません)
 - WBS の表の Description 列は、はじめは出しません。(0.13.1 以降。[WBSTable](#/components/assemblies/WBSTable))
 - `maxWidth` は、追加のフォームと WBS の表にだけ効きます。
   見出しの幅は `'lg'` のままです。
