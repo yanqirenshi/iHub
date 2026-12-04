@@ -10,11 +10,14 @@ import { FrameWbsNode as Frame } from '@yanqirenshi/ihub.core';
 export default function NotFoundWbsNodeComponent (props) {
     return (
         <Frame>
-          <Container maxWidth="lg" sx={{pt:5}}>
-            <Box>
-              <S>Not Found WBS Node Component.</S>
-            </Box>
-          </Container>
+          {/* children は FrameWbsNode の余白の外に置かれるので、窓が狭いときに左のサイドメニューの下にならないよう、左右 111px の余白を取る (#289) */}
+          <Box sx={{px:'111px'}}>
+            <Container maxWidth="lg" sx={{pt:5}}>
+              <Box>
+                <S>Not Found WBS Node Component.</S>
+              </Box>
+            </Container>
+          </Box>
         </Frame>
     );
 }
