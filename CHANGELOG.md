@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.14.4 (2026-12)
+
+- `@yanqirenshi/ihub.core`: GitHub の知らせ (艦橋の Cockpit・Repositories・Projects の、未接続・読み込みの失敗) の左右に、111px の余白を取った。(yanqirenshi/iHub#303) 窓が狭いときに、文の左端が、サイドメニューの下にならない。
+- `@yanqirenshi/ihub.core`: 雛形の版を `^0.14.4` にそろえた。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
+- データの形・設定の形は変わらない。
+
 ## 0.14.3 (2026-12)
 
 - `@yanqirenshi/ihub.core`: 画面遷移図の初めの位置を、左と上に 120px 空けた。(yanqirenshi/iHub#298) 左上の箱が、サイドメニューの下にならない。保管した位置があるときは、それを使う。

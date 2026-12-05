@@ -4,6 +4,11 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.14.4 (2026-12)
+
+- ihub.core 0.14.4 と、版をそろえる。(yanqirenshi/iHub#303) コードの変更は無い。
+- `init --app` で作る `package.json` の iHub の版は、`^0.14.4` になる。
+
 ## 0.14.3 (2026-12)
 
 - ihub.core 0.14.3 と、版をそろえる。(yanqirenshi/iHub#298) コードの変更は無い。

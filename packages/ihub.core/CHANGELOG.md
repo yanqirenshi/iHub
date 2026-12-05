@@ -4,6 +4,14 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.14.4 (2026-12)
+
+### 修正 (GitHub の知らせの文字の左端が、左のサイドメニューの下になる。yanqirenshi/iHub#303)
+
+- 艦橋の Cockpit・Repositories・Projects のタブに出る、GitHub の知らせ (「GitHub に接続していません。…」「… を GitHub から読み込めませんでした。…」。`GithubNotice`) の左右に、111px の余白を取った。窓が狭いとき (幅 1024px など) に、文の左端が、サイドメニュー (左から 8〜73px) の下にならない。(艦橋の Monitor・WBS の表と同じ余白)
+- 上下の空きと、文は変えていない。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.14.4` にした。
+
 ## 0.14.3 (2026-12)
 
 ### 修正 (画面遷移図の左上の箱が、左のサイドメニューの下になる。yanqirenshi/iHub#298)
