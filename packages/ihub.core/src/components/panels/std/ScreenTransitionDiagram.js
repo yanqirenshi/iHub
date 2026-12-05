@@ -15,7 +15,8 @@ import { errorMessage, useCollections, usePatchRecordMutation } from '../../../r
 import DiagramBoundary from '../DiagramBoundary.js';
 
 // 初めのズーム / パン
-const INITIAL_VIEW = { k: 1.0, x: 0.0, y: 0.0 };
+// 左と上を空ける。(0 だと、左上の箱が、左のサイドメニュー (左から 8〜73px) の下になる。艦橋の Overview と同じ。#298)
+const INITIAL_VIEW = { k: 1.0, x: 120.0, y: 120.0 };
 
 const style = {
     background: '#f3f3f3',

@@ -4,6 +4,14 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.14.3 (2026-12)
+
+### 修正 (画面遷移図の左上の箱が、左のサイドメニューの下になる。yanqirenshi/iHub#298)
+
+- 画面 (`/screens`) の画面遷移図 (`panels.std.ScreenTransitionDiagram`) の、初めの位置を `{ x: 0, y: 0 }` から `{ x: 120, y: 120 }` にした。(艦橋の Overview と同じ) 左と上が空くので、左上の箱が、サイドメニュー (左から 8〜73px) の下にならない。
+- 一度でも動かした (ブラウザに保管した) 位置は、これまでどおり優先する。ER・TM・システム構成図は、初めの位置が十分内側なので、変えていない。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.14.3` にした。
+
 ## 0.14.0 (2026-12)
 
 - ihub.srv 0.14.0 と、版をそろえる。(yanqirenshi/iHub#281) ihub.core のコードの変更は無い。
