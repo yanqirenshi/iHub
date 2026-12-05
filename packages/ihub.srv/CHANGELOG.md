@@ -11,6 +11,11 @@
 - `--static` で画面を配信しているとき、`GET /api` (API の説明の「API」のページの URL) は、`index.html` を返すようにした。(0.14.1 までは、`/api/*` の 404 の JSON `{"message":"API がありません。"}` だった) `/api/` 以下の API は変えていない。
 - `init --app` で作る `package.json` の iHub の版は、`^0.14.2` になる。
 
+## 0.14.1 (2026-12)
+
+- ihub.core 0.14.1 と、版をそろえる。(yanqirenshi/iHub#294) コードの変更は無い。
+- `init --app` で作る `package.json` の iHub の版は、`^0.14.1` になる。
+
 ## 0.14.0 (2026-12)
 
 ### WBS のノードに、利用側が項目を足せる (yanqirenshi/iHub#281)

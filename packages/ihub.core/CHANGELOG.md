@@ -10,6 +10,20 @@
 - 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.14.2` にした。
 - 雛形の `src/setupProxy.js` (開発サーバー) は、`/api` ではなく `/api/` 以下だけを API サーバーへ中継するようにした。(画面のページ `/api` を、URL から直接開けるようにするため)
 
+## 0.14.1 (2026-12)
+
+### 修正 (パネルの無いタブを開くと、中身が空になる。yanqirenshi/iHub#294。#293 の段階 0)
+
+- タブの一覧 (`TAB_DEFS`) と、各ページのパネルの表 (`PANELS`) がずれていた。パネルの無い 5 つのタブを、`TAB_DEFS` から外した。
+  1. 市場 (`PAGE_MARKETS`): `user-scenario`・`customer-journey-map`・`use-case`。既定のタブも、`wbs` にした。
+  2. DevOps (`PAGE_DEVOPS`): `bpmn`。既定のタブも、`wbs` にした。
+  3. 画面 (`PAGE_SCREENS`): `screens`。(既定は、これまでどおり `screen-transition-diagram`)
+- 外した理由: どれも、合うパネルが ihub.core に無い。(`panels/bpmn/*` は BPMN の手法の資料で、DevOps の BPMN のタブに合うものではない)
+- ページの id・メニューの code・残るタブの code は、変えていない。外したタブの `?tab=` を URL に持つリンクは、既定のタブが開く。
+- アプリが設定の `tabs`・`panels` で、外したタブを足す (パネルを渡す) ことは、これまでどおりできる。
+- **利用側から見える違い**: 市場・DevOps のページを開くと、WBS のタブが開く。(0.14.0 までは、空だった) 画面のページには、「画面」のタブが出ない。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.14.1` にした。
+
 ## 0.14.0 (2026-12)
 
 - ihub.srv 0.14.0 と、版をそろえる。(yanqirenshi/iHub#281) ihub.core のコードの変更は無い。
