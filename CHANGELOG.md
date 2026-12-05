@@ -10,6 +10,11 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.14.2 (2026-12)
+
+- `@yanqirenshi/ihub.srv`: `--static` で画面を配信しているとき、画面のページ `/api` を URL から直接開く (再読み込みする) と 404 の JSON になっていたのを、画面 (`index.html`) を返すようにした。(yanqirenshi/iHub#296) `/api/` 以下の API は変えていない。
+- `@yanqirenshi/ihub.core`: コードの変更は無い。雛形の開発サーバーの中継 (`src/setupProxy.js`) を `/api/` 以下だけにし、雛形の版を `^0.14.2` にそろえた。
+
 ## 0.14.1 (2026-12)
 
 - `@yanqirenshi/ihub.core`: パネルの無いタブを、タブの一覧から外した。(yanqirenshi/iHub#294) 市場 (`user-scenario`・`customer-journey-map`・`use-case`)・DevOps (`bpmn`)・画面 (`screens`) のタブは、開くと中身が空だった。市場・DevOps の既定のタブは、WBS になる。ページの id・メニューの code・残るタブの code は変えていない。
