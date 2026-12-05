@@ -10,6 +10,12 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.14.2 (2026-12)
+
+- `@yanqirenshi/ihub.srv`: `--static` で画面を配信しているとき、画面のページ `/api` を URL から直接開く (再読み込みする) と 404 の JSON になっていたのを、画面 (`index.html`) を返すようにした。(yanqirenshi/iHub#296) `/api/` 以下の API は変えていない。
+- `@yanqirenshi/ihub.core`: コードの変更は無い。雛形の開発サーバーの中継 (`src/setupProxy.js`) を `/api/` 以下だけにし、雛形の版を `^0.14.2` にそろえた。
+- データの形・設定の形は変わらない。
+
 ## 0.14.0 (2026-12)
 
 - `@yanqirenshi/ihub.srv`: WBS の 3 つのコレクション (`wbs/projects`・`wbs/wbs`・`wbs/workpackages`) に、利用側のアプリが項目を足せるようにした。(yanqirenshi/iHub#281) `extensions.schemas_dir` (CLI では `--schemas`) のフォルダに `wbs/{projects,wbs,workpackages}.extension.json` を置き、足す項目だけを `properties` (と `$defs`) に書く。iHub が、基本形のスキーマに重ねて検査する。(`ihub-srv check`・API サーバーの書き込みの検証の、どちらも) 基本形にある名前・`_` で始まる名前・`order` は足せない。`required` などは書けない。

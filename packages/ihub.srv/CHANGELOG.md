@@ -4,6 +4,13 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.14.2 (2026-12)
+
+### 修正 (画面のページ /api を URL から直接開くと 404 になる。yanqirenshi/iHub#296)
+
+- `--static` で画面を配信しているとき、`GET /api` (API の説明の「API」のページの URL) は、`index.html` を返すようにした。(0.14.1 までは、`/api/*` の 404 の JSON `{"message":"API がありません。"}` だった) `/api/` 以下の API は変えていない。
+- `init --app` で作る `package.json` の iHub の版は、`^0.14.2` になる。
+
 ## 0.14.0 (2026-12)
 
 ### WBS のノードに、利用側が項目を足せる (yanqirenshi/iHub#281)

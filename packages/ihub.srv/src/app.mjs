@@ -126,6 +126,10 @@ export function createApp ({ data_dir, static_dir = null, watch = false, app_nam
     app.patch('/api/:domain/:collection/:id',  async c=> respond(c, await service.patchRecord(collectionName(c), recordId(c), await body(c), options(c))));
     app.delete('/api/:domain/:collection/:id', async c=> respond(c, await service.deleteRecord(collectionName(c), recordId(c), options(c))));
 
+    // 画面のページ /api (API の説明のページ) は、API ではない。画面を配信しているときは、index.html を返して、画面側で振り分ける。(#296)
+    if (static_dir)
+        app.get('/api', serveStatic({ path: join(static_dir, 'index.html') }));
+
     app.all('/api/*', c=> c.json({ message: 'API がありません。' }, 404));
 
     if (static_dir) {

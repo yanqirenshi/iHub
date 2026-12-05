@@ -4,6 +4,12 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.14.2 (2026-12)
+
+- ihub.srv 0.14.2 と、版をそろえる。(yanqirenshi/iHub#296) ihub.core のコードの変更は無い。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.14.2` にした。
+- 雛形の `src/setupProxy.js` (開発サーバー) は、`/api` ではなく `/api/` 以下だけを API サーバーへ中継するようにした。(画面のページ `/api` を、URL から直接開けるようにするため)
+
 ## 0.14.0 (2026-12)
 
 - ihub.srv 0.14.0 と、版をそろえる。(yanqirenshi/iHub#281) ihub.core のコードの変更は無い。
