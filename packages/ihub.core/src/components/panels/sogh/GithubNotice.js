@@ -21,7 +21,8 @@ export default function GithubNotice ({ authed, status, error, name }) {
         return null;
 
     return (
-        <Box role="status" sx={{ p: 2, color: 'rgba(0,0,0,0.6)' }}>
+        // px: '111px' … 窓が狭いときに、文の左端が、左のサイドメニュー (左から 8〜73px) の下にならないようにする。艦橋の Monitor・WbsGutter と同じ (#303)
+        <Box role="status" sx={{ py: 2, px: '111px', color: 'rgba(0,0,0,0.6)' }}>
           {authed===false
            ? <>GitHub に接続していません。<Link href="/scrum?tab=account">Account タブ</Link>から、GitHub に接続してください。</>
            : <>{name} を GitHub から読み込めませんでした。{error ? `(${error})` : ''} 接続の状態は、<Link href="/scrum?tab=account">Account タブ</Link>で確かめられます。</>}
