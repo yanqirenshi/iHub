@@ -3,7 +3,7 @@
 
 // 既定のタブ (def) に、アプリのタブ (override。設定の tabs[pageId]) を重ねる。
 //   selected … 上書きする
-//   list     … code が同じものは差し替え、無いものは末尾に足す。{ code, hidden: true } は、そのタブを消す
+//   list     … code が同じものは重ね (既定のタブの項目に、アプリのタブの項目を上書きする。panel・props は、アプリが書かないかぎり残る)、無いものは末尾に足す。{ code, hidden: true } は、そのタブを消す
 export function mergeTabs (def, override) {
     const base = def || { selected: null, list: [] };
 
@@ -19,7 +19,7 @@ export function mergeTabs (def, override) {
             if (index >= 0)
                 list.splice(index, 1);
         } else if (index >= 0) {
-            list[index] = tab;
+            list[index] = { ...list[index], ...tab };
         } else {
             list.push(tab);
         }
@@ -33,4 +33,25 @@ export function mergeTabs (def, override) {
         selected: list.some(t=> t.code===selected) ? selected : (list[0]?.code ?? null),
         list,
     };
+}
+
+// タブ (tab) に出すパネルの部品を引く。(yanqirenshi/iHub#300)
+// 引く順:
+//   1. config_panels[code] … 設定の panels[pageId] の、部品
+//   2. props_panels[code]  … <TabbedPage panels={...}> の、部品
+//   3. registry[tab.panel] … パネルの登録表の、名前 (tab.panel) の部品
+//   4. どれも無いとき … tab.panel があれば、見つからない名前 (missing) を返す。tab.panel も無いときは、何も出さない (いまどおり)
+// 戻り値: { Panel, missing }  (Panel は部品か null。missing は、見つからなかった名前か null)
+export function resolvePanel (tab, { config_panels, props_panels, registry } = {}) {
+    if (!tab)
+        return { Panel: null, missing: null };
+
+    const code = tab.code;
+
+    const Panel = config_panels?.[code] ?? props_panels?.[code] ?? (tab.panel ? registry?.[tab.panel] : null) ?? null;
+
+    if (Panel)
+        return { Panel, missing: null };
+
+    return { Panel: null, missing: tab.panel ?? null };
 }

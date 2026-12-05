@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mergeTabs } from '../src/definitions/tabs.js';
+import { mergeTabs, resolvePanel } from '../src/definitions/tabs.js';
 
 const BATCHS = {
     selected: 'wbs',
@@ -95,4 +95,63 @@ test('mergeTabs: タブの定義のほかの項目 (def の selected 以外) は
     const tabs = mergeTabs({ ...BATCHS, extra: 1 }, { list: [] });
 
     assert.equal(tabs.extra, 1);
+});
+
+// ---- #300 (本体): 重ねる・resolvePanel ----
+
+test('mergeTabs: 同じ code のタブは重ねる。名前を変えても、panel・props は残る', ()=> {
+    const def = { selected: 'wbs', list: [{ code: 'wbs', label: 'WBS', panel: 'Wbs', props: { start_id: '1' } }, { code: 'help', label: 'Help', panel: 'HelpEmpty' }] };
+    const tabs = mergeTabs(def, { list: [{ code: 'wbs', label: '作業' }] });
+
+    assert.deepEqual(tabs.list[0], { code: 'wbs', label: '作業', panel: 'Wbs', props: { start_id: '1' } });
+    assert.deepEqual(tabs.list[1], { code: 'help', label: 'Help', panel: 'HelpEmpty' });
+});
+
+test('mergeTabs: 重ねるとき、アプリが書いた panel・props は、既定を上書きする (props は、まるごと差し替え)', ()=> {
+    const def = { selected: 'wbs', list: [{ code: 'wbs', label: 'WBS', panel: 'Wbs', props: { start_id: '1', other: true } }] };
+    const tabs = mergeTabs(def, { list: [{ code: 'wbs', panel: 'Mine', props: { start_id: '1007' } }] });
+
+    assert.deepEqual(tabs.list, [{ code: 'wbs', label: 'WBS', panel: 'Mine', props: { start_id: '1007' } }]);
+});
+
+test('mergeTabs: 重ねても、既定のタブの値 (panel・props を含む) は、書き換えない', ()=> {
+    const def = { selected: 'wbs', list: [{ code: 'wbs', label: 'WBS', panel: 'Wbs', props: { start_id: '1' } }] };
+    const before = JSON.stringify(def);
+
+    mergeTabs(def, { list: [{ code: 'wbs', label: '作業', props: { start_id: '9' } }] });
+
+    assert.equal(JSON.stringify(def), before);
+});
+
+const Mine = ()=> null;
+const Props = ()=> null;
+const Reg = ()=> null;
+const REGISTRY = { Wbs: Reg };
+
+test('resolvePanel: 設定の panels → 部品の props の panels → 登録表の順に引く', ()=> {
+    const tab = { code: 'wbs', label: 'WBS', panel: 'Wbs' };
+
+    assert.deepEqual(resolvePanel(tab, { config_panels: { wbs: Mine }, props_panels: { wbs: Props }, registry: REGISTRY }), { Panel: Mine, missing: null });
+    assert.deepEqual(resolvePanel(tab, { config_panels: {}, props_panels: { wbs: Props }, registry: REGISTRY }), { Panel: Props, missing: null });
+    assert.deepEqual(resolvePanel(tab, { config_panels: undefined, props_panels: undefined, registry: REGISTRY }), { Panel: Reg, missing: null });
+});
+
+test('resolvePanel: tab.panel の名前が登録表に無いときは、missing に名前を返す', ()=> {
+    assert.deepEqual(resolvePanel({ code: 'x', panel: 'Nothing' }, { registry: REGISTRY }), { Panel: null, missing: 'Nothing' });
+});
+
+test('resolvePanel: tab.panel が無く、設定にも props にも無いときは、何も出さない (これまでどおり)', ()=> {
+    assert.deepEqual(resolvePanel({ code: 'x', label: 'X' }, { registry: REGISTRY, props_panels: {} }), { Panel: null, missing: null });
+});
+
+test('resolvePanel: tab.panel が無くても、設定や props の部品があれば、それを使う (アプリのページ・足したタブ)', ()=> {
+    assert.deepEqual(resolvePanel({ code: 'notes', label: 'メモ' }, { props_panels: { notes: Props } }), { Panel: Props, missing: null });
+});
+
+test('resolvePanel: 設定の部品は、tab.panel が登録表に無くても、効く (書き間違いを部品で直せる)', ()=> {
+    assert.deepEqual(resolvePanel({ code: 'x', panel: 'Nothing' }, { config_panels: { x: Mine }, registry: REGISTRY }), { Panel: Mine, missing: null });
+});
+
+test('resolvePanel: タブが無いとき (選んだタブが一覧に無い) は、何も出さない', ()=> {
+    assert.deepEqual(resolvePanel(undefined, { registry: REGISTRY }), { Panel: null, missing: null });
 });
