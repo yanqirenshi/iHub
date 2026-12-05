@@ -29,7 +29,7 @@ Docs のページは、モデリングの手法などの参考資料をまとめ
 |---|---|---|
 | 艦橋 | `/` | タブ: Cockpit (自分が担当している GitHub の Issue のうち、今日が Plan の期間に入っているものと、NextAction.Date が入っているものを、NextAction.Date の近い順にカードで並べる)・Overview (ポンチ絵。ノードをドラッグすると位置を保存する。ドックの「要素の追加」から、ノードを足せる)・Schedule (`data/master_schedule/` の予定を、矢羽根で並べる。マイルストーンは △ で描く。目盛りのサイクル (日・週・月) と 1 目盛りの幅を、ボタンで変えられる。矢羽根・箱を Ctrl + クリックすると、インスペクタで書き換えられる) |
 | ビジネス | `/business` | タブ: Systemic Design・TM・Entities・Identifiers・Attributes・Relationships・機能一覧・WBS・Help。Entities などの 4 つは、`data/tm/` を表で出し、表の上のボタンでレコードを足せる (0.12.0 以降。[TmTables](#/components/panels/TmTables)) |
-| 画面 | `/screens` | タブ: 画面遷移図・画面・WBS・Help |
+| 画面 | `/screens` | タブ: 画面遷移図・WBS・Help |
 | データ | `/data` | タブ: ER図・WBS・HELP |
 | システム構成 | `/system-environment` | タブ: システム構成図・WBS・Help |
 | Scrum | `/scrum` | タブ: Repositories・Projects・Account (GitHub との接続)・Help。GitHub の Projects・リポジトリ・Issue などを見ます。 |

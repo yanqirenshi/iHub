@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.14.1 (2026-12)
+
+- `@yanqirenshi/ihub.core`: パネルの無いタブを、タブの一覧から外した。(yanqirenshi/iHub#294) 市場 (`user-scenario`・`customer-journey-map`・`use-case`)・DevOps (`bpmn`)・画面 (`screens`) のタブは、開くと中身が空だった。市場・DevOps の既定のタブは、WBS になる。ページの id・メニューの code・残るタブの code は変えていない。
+- `@yanqirenshi/ihub.core`: 雛形の `examples/app/package.template.json` の iHub の版を、`^0.14.1` にそろえた。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
+- データの形・設定の形は変わらない。
+
 ## 0.14.0 (2026-12)
 
 - `@yanqirenshi/ihub.srv`: WBS の 3 つのコレクション (`wbs/projects`・`wbs/wbs`・`wbs/workpackages`) に、利用側のアプリが項目を足せるようにした。(yanqirenshi/iHub#281) `extensions.schemas_dir` (CLI では `--schemas`) のフォルダに `wbs/{projects,wbs,workpackages}.extension.json` を置き、足す項目だけを `properties` (と `$defs`) に書く。iHub が、基本形のスキーマに重ねて検査する。(`ihub-srv check`・API サーバーの書き込みの検証の、どちらも) 基本形にある名前・`_` で始まる名前・`order` は足せない。`required` などは書けない。
