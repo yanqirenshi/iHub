@@ -581,3 +581,30 @@ test('ER: もとから結線の端のエンティティにカラムが無いデ�
         assert.deepEqual(readData('er/entities').find(e=> e.id===id).position, { x: 10 * id, y: 20, z: 0 });
     }
 });
+
+// 画面を配信しているとき、画面のページ /api は、index.html を返す。(API の /api/* は、これまでどおり)
+test('static_dir: /api は画面の index.html を返し、/api/ 以下は API のまま', async ()=> {
+    const static_dir = mkdtempSync(join(tmpdir(), 'ihub-static-'));
+
+    writeFileSync(join(static_dir, 'index.html'), '<html>INDEX</html>');
+
+    const served = createApp({ data_dir: dir, static_dir });
+    const headers = { host: 'localhost:4000' };
+
+    try {
+        const page = await served.request('/api', { headers });
+
+        assert.equal(page.status, 200);
+        assert.equal(await page.text(), '<html>INDEX</html>');
+
+        const missing = await served.request('/api/unknown', { headers });
+
+        assert.equal(missing.status, 404);
+        assert.deepEqual(await missing.json(), { message: 'API がありません。' });
+
+        assert.equal((await served.request('/api/data', { headers })).status, 200);
+    } finally {
+        served.stopWatching?.();
+        rmSync(static_dir, { recursive: true, force: true });
+    }
+});

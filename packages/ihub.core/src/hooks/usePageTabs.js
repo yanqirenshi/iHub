@@ -92,21 +92,19 @@ const TAB_DEFS = {
         ],
     },
     PAGE_DEVOPS: {
-        selected: 'bpmn',
+        // bpmn は、合うパネルが無く空になるので外した (#294)
+        selected: 'wbs',
         list: [
-            { code: 'bpmn', label: 'BPMN' },
             { code: 'wbs',  label: 'WBS' },
             { code: 'help', label: 'Help' },
         ],
     },
     PAGE_MARKETS: {
-        selected: 'user-scenario',
+        // user-scenario・customer-journey-map・use-case は、合うパネルが無く空になるので外した (#294)
+        selected: 'wbs',
         list: [
-            { code: 'user-scenario',        label: 'ユーザーシナリオ' },
-            { code: 'customer-journey-map', label: 'カスタマージャーニーマップ' },
-            { code: 'use-case',             label: 'ユースケース' },
-            { code: 'wbs',                  label: 'WBS' },
-            { code: 'help',                 label: 'Help' },
+            { code: 'wbs',  label: 'WBS' },
+            { code: 'help', label: 'Help' },
         ],
     },
     PAGE_MESSAGES: {
@@ -128,7 +126,6 @@ const TAB_DEFS = {
         selected: 'screen-transition-diagram',
         list: [
             { code: 'screen-transition-diagram', label: '画面遷移図' },
-            { code: 'screens',                   label: '画面' },
             { code: 'wbs',                        label: 'WBS' },
             { code: 'help',                       label: 'Help' },
         ],
