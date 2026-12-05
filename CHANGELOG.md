@@ -10,6 +10,11 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.14.3 (2026-12)
+
+- `@yanqirenshi/ihub.core`: 画面遷移図の初めの位置を、左と上に 120px 空けた。(yanqirenshi/iHub#298) 左上の箱が、サイドメニューの下にならない。保管した位置があるときは、それを使う。
+- `@yanqirenshi/ihub.core`: 雛形の版を `^0.14.3` にそろえた。
+
 ## 0.14.2 (2026-12)
 
 - `@yanqirenshi/ihub.srv`: `--static` で画面を配信しているとき、画面のページ `/api` を URL から直接開く (再読み込みする) と 404 の JSON になっていたのを、画面 (`index.html`) を返すようにした。(yanqirenshi/iHub#296) `/api/` 以下の API は変えていない。
