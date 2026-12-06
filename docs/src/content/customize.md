@@ -53,7 +53,8 @@ root.render(
 
 ## ページのタブとパネルを足す
 
-タブのあるページ (`pages.Data`・`pages.Batchs`・`pages.Business` など) は、タブの一覧と、タブごとのパネルの表で描いています。
+タブのあるページ (`pages.Data`・`pages.Batchs`・`pages.Business` など) は、タブの一覧と、タブごとのパネルの名前で描いています。
+(タブの一覧とパネルの名前は、ページの定義 `definitions/pages.js` にあります。0.15.0 以降)
 アプリは、コアの中を触らずに、`config.tabs` でタブを、`config.panels` でパネルを重ねられます。
 (ページの id は、`PAGE_DATA`・`PAGE_BATCHS`・`PAGE_BUSINESS`・`PAGE_DESIGN` などです。一覧は、`@yanqirenshi/ihub.core` の README の「ページの id」にあります)
 (艦橋のページの id は `PAGE_BRIDGE` です。0.2.x までの `PAGE_COCKPIT` も、別名として効きます。両方あるときは `PAGE_BRIDGE` を優先して重ねます)
@@ -95,6 +96,30 @@ tabs: {
 },
 ```
 
+タブには、`panel` (パネルの名前) と `props` (パネルに渡す値) も書けます。(0.15.0 以降)
+`panel` には、iHub が持っているパネルの名前を書きます。(名前の一覧は、下の「パネルの名前」)
+`props` は、パネルの部品に、そのまま渡します。
+`panels` に部品を渡さなくても、名前だけでパネルを出せます。
+
+```jsx
+tabs: {
+    PAGE_BATCHS: {
+        list: [
+            { code: 'dfd', label: 'DFD', panel: 'Wbs', props: { start_id: '1007' } },   // 名前でパネルを決める
+        ],
+    },
+},
+```
+
+- `code` が同じ既定のタブに重ねるときは、書いた項目だけが変わります。(`panel`・`props` を書かなければ、既定のまま残ります。名前 (`label`) だけを変えても、パネルは変わりません)
+- `props` は、書くと、既定の `props` を丸ごと置き換えます。(項目ごとには重ねません)
+- 名前を書き間違えたとき (登録表に無いとき) は、そのタブの中身に「パネル "X" がありません。」と出ます。(ブラウザのコンソールにも、警告が出ます) ほかのタブとページは、そのまま動きます。
+- パネルは、次の順で探します。
+  1. 設定の `panels[ページの id][code]`
+  2. `TabbedPage` に渡した `panels[code]`
+  3. タブの `panel` の名前
+- `panel` も、`panels` の部品も無いタブは、中身が空のままです。(エラーにはなりません)
+
 既定のタブが増えたときも、アプリが `list` で足したタブは、末尾に並びます。
 足したタブの code が、新しい既定のタブと同じときは、既定のタブの位置で、アプリのタブに差し替わります。
 例: 0.12.0 で、ビジネスのページ (`PAGE_BUSINESS`) に、`entities`・`identifiers`・`attributes`・`relationships` のタブが、TM と機能一覧の間に増えました。([TmTables](#/components/panels/TmTables)) 要らないときは、`{ code: 'entities', hidden: true }` などで消します。
@@ -104,7 +129,14 @@ tabs: {
 設定を渡さないときは、いままでどおりのタブとパネルです。
 
 設計のページ (`PAGE_DESIGN`) の 4 つのパネル (`ui-panels`・`ui-assemblies`・`ui-parts`・`ui-events`) は、WBS の表を出します。
-`panels.DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` は、`start_id` (この id のノードから下だけを出す。無いときは `"1"`) を受け取れます。(0.2.2 以降)
+`DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` は、`start_id` (この id のノードから下だけを出す。無いときは `"1"`) を受け取れます。(0.2.2 以降)
+タブの `props` に書けます。(0.15.0 以降)
+
+```jsx
+tabs: { PAGE_DESIGN: { list: [{ code: 'ui-panels', props: { start_id: '1007' } }] } }
+```
+
+`panels` に、`start_id` を渡した部品を作って差し替える形も、これまでどおり使えます。
 
 ```jsx
 import { panels } from '@yanqirenshi/ihub.core';
@@ -128,6 +160,41 @@ export default function MyPage () {
 
 // 設定: tabs: { PAGE_MY: { selected: 'overview', list: [{ code: 'overview', label: '概要' }, { code: 'notes', label: 'メモ' }] } }
 ```
+
+自分の部品を使わないページは、`panels` を渡さずに、名前だけで作れます。(0.15.0 以降)
+
+```jsx
+export default function MyPage () {
+    return <TabbedPage pageId="PAGE_MY"/>;
+}
+
+// 設定: tabs: { PAGE_MY: { selected: 'wbs', list: [{ code: 'wbs', label: 'WBS', panel: 'Wbs', props: { start_id: '1' } }] } }
+```
+
+### パネルの名前
+
+`panel` に書ける名前は、次のとおりです。(0.15.0 以降。名前は、一度付けたら変えません)
+`Wbs`・`ER`・`DesignPanels` など、`panels` に並べて公開している部品は、その名前と同じです。
+
+| 名前 | 内容 |
+|---|---|
+| `Wbs` | WBS の表。`props` に `start_id` を渡せます |
+| `HelpEmpty` | Help の空のパネル |
+| `ER`・`TM`・`Classes`・`Procedures`・`SystemDynamics` | ER 図・TM・クラス図・手順・システムダイナミクス |
+| `TmEntities`・`TmIdentifiers`・`TmAttributes`・`TmRelationships` | TM の表 (エンティティ・識別子・属性・関係) |
+| `DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` | 設計のページの 4 つのパネル。`props` に `start_id` を渡せます |
+| `BridgeCockpit`・`BridgeOverview`・`BridgeSchedule` | 艦橋の Cockpit・Overview・Schedule |
+| `SoghRepositories`・`SoghProjects`・`SoghAccount` | Scrum のページの Repositories・Projects・Account |
+| `DddOverview`・`DddLayerArchitecture`・`DddUbiquitousLanguage`・`DddModelDrivenDesign`・`DddHandsOnModeler`・`DddDeclarativeDesign` | DDD のページの 6 つのパネル |
+| `BpmnPalettes`・`BpmnStyles`・`BpmnMethods`・`BpmnOverview` | BPMN のページの 4 つのパネル |
+| `AccountMenus`・`AccountOperators`・`AccountPages` | アカウントのページの Menus・Operators・Pages |
+| `MessagesModel` | メッセージのページの Model |
+| `ScreenTransitionDiagram` | 画面遷移図 |
+| `SystemConfigurationDiagram` | システム構成図 |
+
+(`BridgeCockpit`・`Ddd*`・`Bpmn*`・`Account*`・`MessagesModel`・`ScreenTransitionDiagram`・`SystemConfigurationDiagram` は、`panels` では公開していません。名前でだけ使えます。`BridgeOverview`・`BridgeSchedule`・`Sogh*` は、`panels.bridge.Overview` のように、入れ子で公開しています)
+名前の元は、`packages/ihub.core/src/components/panels/registry.js` です。
+どのタブがどの名前を使っているかは、`packages/ihub.core/src/definitions/pages.js` にあります。
 
 ## Help を差し替える
 
