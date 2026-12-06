@@ -4,6 +4,22 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.15.0 (2026-12)
+
+### 追加 (パネルの登録表とページの定義。yanqirenshi/iHub#300)
+
+- パネルの登録表 (`components/panels/registry.js`。名前 → 部品。公開しない) と、ページの定義 (`definitions/pages.js` の `PAGE_DEFS`。タブのあるページ 18 個・タブ 61 個) を作った。`TabbedPage` は、パネルを、設定の `panels[pageId][code]` → `panels` (props) → タブの `panel` (登録表の名前) の順で引き、タブの `props` を渡して描く。
+- 設定の `tabs` のタブに、`panel` (登録表の名前) と `props` を書ける。例: `{ code: 'ui-panels', props: { start_id: '1007' } }`。これまでの、`panels` に部品を渡す形 (`withStartId` など) も、そのまま効く。
+- `TabbedPage` の `panels` (props) を、省略できるようにした。
+- `TabbedPage` は、タブを切り替えるたびに、パネルを作り直す。(同じパネルを、`props` の違うタブに置いたときも、切り替えで表が変わる。パネルの `key` に、タブの `code` を付けた。WBS の表 (`WBSTable`) の `key` にも、`start_id` を入れた。yanqirenshi/iHub#308)
+- 名前が登録表に無いタブには、中身に「パネル "X" がありません。」の知らせを出し、`console.warn` も出す。ほかのタブ・ページは動く。`panel` も、`panels` の部品も無いタブは、これまでどおり、何も出さない。
+- `mergeTabs` を、同じ `code` のタブを「差し替える」から「重ねる」に変えた。(書かなかった項目 (`panel`・`props`) は、既定のまま残る。`props` は、書くと丸ごと置き換わる) これまでの既定のタブは `code`・`label` だけなので、動きは変わらない。
+- 各ページの `PANELS` と、包む部品 (`WbsFromRoot`) をなくし、タブのあるページを `<TabbedPage pageId="…"/>` だけにした。`PAGE_EXTERNAL_RESOURCES` の WBS のタブに渡す `start_id` を、数の `1` から文字列の `"1"` にそろえた。
+- `hooks/usePageTabs.js` の `TAB_DEFS` をなくし、`PAGE_DEFS` を使う。(`mergeTabs` は、`definitions/tabs.js` に移した。ihub.core の公開は、これまでどおり)
+- 画面・ページの id・タブの code は、変えていない。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.15.0` にした。
+- docs (`customize.md`・`TabbedPage.md`・`update.md` など) と、この README を、0.15.0 に合わせた。`update.md` に、0.14.1〜0.14.4 の分も足した。
+
 ## 0.14.4 (2026-12)
 
 ### 修正 (GitHub の知らせの文字の左端が、左のサイドメニューの下になる。yanqirenshi/iHub#303)

@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.14.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.14.0` は 0.14.x だけを指します。minor (0.15.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.15.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.15.0` は 0.15.x だけを指します。minor (0.16.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.14.0 @yanqirenshi/ihub.srv@^0.14.0
+npm install @yanqirenshi/ihub.core@^0.15.0 @yanqirenshi/ihub.srv@^0.15.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.14.0
-`-- @yanqirenshi/ihub.srv@0.14.0
++-- @yanqirenshi/ihub.core@0.15.0
+`-- @yanqirenshi/ihub.srv@0.15.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.14.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.15.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.14.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.15.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.14.0 --package=@yanqirenshi/ihub.srv@0.14.0 -- ihub-srv init --app ../ihub-template-0.14.0
+npx --yes --package=@yanqirenshi/ihub.core@0.15.0 --package=@yanqirenshi/ihub.srv@0.15.0 -- ihub-srv init --app ../ihub-template-0.15.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -286,3 +286,56 @@ API サーバー (`@yanqirenshi/ihub.srv`) には、`ajv-formats` が入りま�
 - `ihub-srv check --schemas` に、無いフォルダを渡したときは、スタックトレースではなく、「extensions.schemas_dir のフォルダがありません。」とだけ出して、1 で終わります。
 
 WBS に項目を足していないアプリでは、ほかに変わるところはありません。
+
+### 0.14.1〜0.14.4 の小さな修正
+
+データのフォーマットと設定の形は、変わっていません。
+`^0.14.0` のままで、`npm update` すれば入ります。
+
+- 0.14.1: 中身が空だったタブを、タブの一覧から外しました。(市場の `user-scenario`・`customer-journey-map`・`use-case`、DevOps の `bpmn`、画面の `screens`) 市場・DevOps の初めに開くタブは、WBS になります。ページの id・メニューの code・残るタブの code は、変わっていません。 ([画面](#/screens))
+- 0.14.2: `ihub-srv --static` で画面を配信しているとき、API のページ (`/api`) を URL から直接開いても、404 にならなくなりました。(`/api/` 以下の API は、変わっていません)
+- 0.14.3: 画面 (`/screens`) の画面遷移図の、初めの位置を、左と上に 120px 空けました。左上の箱が、サイドメニューの下になりません。位置を動かして覚えているときは、覚えた位置を使います。
+- 0.14.4: GitHub の知らせ (「GitHub に接続していません。…」など) の左右に、111px の余白を取りました。窓が狭いときも、文の左端がサイドメニューの下になりません。
+
+#### 手で直すところ (0.14.2)
+
+`ihub.core` を上げても、`src/setupProxy.js` は、書き換わりません。
+(アプリのフォルダにある、アプリのファイルです。`ihub-srv init --app` が、はじめに作ったものです)
+0.14.1 以前の雛形で作ったアプリは、古い `setupProxy.js` のままなので、開発サーバー (`npm start`) で `/api` を URL から直接開くと、404 のままです。
+次のとおり、`'/api'` を `'/api/'` に直します。
+
+```js
+module.exports = function (app) {
+    app.use(createProxyMiddleware('/api/', {          // '/api' を '/api/' に
+        target: `http://127.0.0.1:${API_PORT}`,
+    }));
+};
+```
+
+- 直すのは、`createProxyMiddleware` に渡す、最初の引数だけです。
+- 直したら、開発サーバーを止めて、起動し直します。(`setupProxy.js` は、起動したときにだけ読まれます)
+- 直さなくても、画面と API は、これまでどおり動きます。(`/api` を URL から直接開いたときだけ、404 になります)
+- `ihub-srv --static` で配信しているときは、ihub.srv を上げるだけで直ります。`setupProxy.js` は関係しません。
+
+## 0.14.x から 0.15.x に上げるとき
+
+0.15.0 では、データのフォーマットは、0.14.x から変わっていません。
+設定の形も、これまでの書き方は、そのまま効きます。(足したものだけです)
+`package.json` の 2 つのパッケージの範囲を `^0.15.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.14.0` は、0.15.x を入れません。`npm update` だけでは、0.14.x のままです)
+図のライブラリの版は、0.14.x から変わっていません。
+画面は、変わりません。
+
+### できるようになったこと
+
+- 設定の `tabs` のタブに、`panel` (パネルの名前) と `props` (パネルに渡す値) を書けます。(例: `{ code: 'ui-panels', props: { start_id: '1007' } }`) `panels` に部品を作って渡さなくても、名前だけでパネルを出せます。([カスタマイズ](#/customize) の「ページのタブとパネルを足す」「パネルの名前」)
+- `TabbedPage` の `panels` を、渡さなくてもよくなりました。渡せば、これまでどおり効きます。([TabbedPage](#/components/assemblies/TabbedPage))
+- 名前を書き間違えたタブは、中身に「パネル "X" がありません。」と出ます。ほかのタブとページは、そのまま動きます。
+
+### 変わるところ
+
+- 設定の `tabs` で、既定のタブと同じ `code` のタブを書いたとき、書かなかった項目 (`panel`・`props` など) は、既定のまま残ります。(0.14.x までは、既定のタブが `code`・`label` だけだったので、差はありませんでした) 名前 (`label`) だけを変えても、パネルは変わりません。
+- `props` を書いたときは、既定の `props` を、丸ごと置き換えます。(項目ごとには重ねません)
+- `PAGE_EXTERNAL_RESOURCES` の WBS のタブに渡す `start_id` は、数の `1` から、文字列の `"1"` になりました。(ほかのページと、そろえました。表に出る行は、変わりません)
+
+これまでの `panels` (部品を渡す形)・`withStartId` の形は、そのまま動くので、直さなくてかまいません。
