@@ -1,18 +1,9 @@
 import React from 'react';
 
 import TabbedPage from '../assemblies/TabbedPage.js';
-import { Overview, Schedule } from '../panels/bridge/index.js';
-import CockpitCards from '../panels/bridge/components/Cockpit.js';
 
-// タブの code → パネルの部品。(設定の panels.PAGE_BRIDGE が重なる。古い名前の panels.PAGE_COCKPIT も効く。config.js)
-// CockpitCards は、panels/bridge/components/Cockpit.js に移した。(#301)
-const PANELS = {
-    cockpit: CockpitCards,
-    overview: Overview,
-    schedule: Schedule,
-};
-
+// タブとパネルは、ページの定義 (definitions/pages.js の PAGE_BRIDGE) にある。(設定の tabs・panels が重なる)
 // 艦橋のページ。(古い名前は pages.Cockpit。pages/index.js)
 export default function Bridge () {
-    return <TabbedPage pageId="PAGE_BRIDGE" panels={PANELS}/>;
+    return <TabbedPage pageId="PAGE_BRIDGE"/>;
 }
