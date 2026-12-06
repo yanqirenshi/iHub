@@ -13,6 +13,7 @@
 ## 0.15.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: パネルの登録表 (名前 → 部品) と、ページの定義 (`PAGE_DEFS`。タブのあるページ 18 個・タブ 61 個) を作り、`TabbedPage` が、タブの `panel` (登録表の名前) と `props` でパネルを出すようにした。(yanqirenshi/iHub#300) 設定の `tabs` のタブに、`panel`・`props` を書ける。設定の `tabs` を、同じ `code` の既定のタブに「重ねる」ようにした (書かなかった項目は、既定のまま残る)。`TabbedPage` の `panels` は、省略できる。名前が登録表に無いときは、「パネル "X" がありません。」と出る。
+- `@yanqirenshi/ihub.core`: `TabbedPage` は、タブを切り替えるたびに、パネルを作り直す。(同じパネルを、`props` (`start_id` など) の違う 2 つのタブに置いても、切り替えで表が変わる。yanqirenshi/iHub#308)
 - `@yanqirenshi/ihub.core`: `PAGE_EXTERNAL_RESOURCES` の WBS のタブに渡す `start_id` を、数の `1` から文字列の `"1"` にそろえた。
 - `@yanqirenshi/ihub.core`: 雛形の版を `^0.15.0` にそろえた。
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
