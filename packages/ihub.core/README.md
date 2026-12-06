@@ -99,9 +99,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 ## ページのタブとパネルを足す
 
-タブのあるページ (`pages.Data`・`pages.Batchs`・`pages.Business` など) は、タブの一覧と、タブごとのパネルの表で描いています。
+タブのあるページ (`pages.Data`・`pages.Batchs`・`pages.Business` など) は、タブの一覧と、タブごとのパネルの名前で描いています。
+(タブの一覧とパネルの名前は、ページの定義 `definitions/pages.js` にあります。0.15.0 以降)
 アプリは、コアの中を触らずに、`config.tabs` でタブを、`config.panels` でパネルを重ねられます。
-(ページの id は、`hooks/usePageTabs.js` の `TAB_DEFS` の名前です。`PAGE_DATA`・`PAGE_BATCHS`・`PAGE_BUSINESS`・`PAGE_DESIGN` など)
+(ページの id は、ページの定義 `definitions/pages.js` の `PAGE_DEFS` の名前です。`PAGE_DATA`・`PAGE_BATCHS`・`PAGE_BUSINESS`・`PAGE_DESIGN` など)
 
 例: Batchs のページに、DFD のタブを足します。(UkiyoSnow/hub が、`usePageTabs.js` と `pages/Batchs.js` を書き換えて足していたものです)
 
@@ -140,6 +141,30 @@ tabs: {
 },
 ```
 
+タブには、`panel` (パネルの名前) と `props` (パネルに渡す値) も書けます。(0.15.0 以降)
+`panel` には、iHub が持っているパネルの名前を書きます。(名前の一覧は、下の「パネルの名前」)
+`props` は、パネルの部品に、そのまま渡します。
+`panels` に部品を渡さなくても、名前だけでパネルを出せます。
+
+```jsx
+tabs: {
+    PAGE_BATCHS: {
+        list: [
+            { code: 'dfd', label: 'DFD', panel: 'Wbs', props: { start_id: '1007' } },   // 名前でパネルを決める
+        ],
+    },
+},
+```
+
+- `code` が同じ既定のタブに重ねるときは、書いた項目だけが変わります。(`panel`・`props` を書かなければ、既定のまま残ります。名前 (`label`) だけを変えても、パネルは変わりません)
+- `props` は、書くと、既定の `props` を丸ごと置き換えます。(項目ごとには重ねません)
+- 名前を書き間違えたとき (登録表に無いとき) は、そのタブの中身に「パネル "X" がありません。」と出ます。(ブラウザのコンソールにも、警告が出ます) ほかのタブとページは、そのまま動きます。
+- パネルは、次の順で探します。
+  1. 設定の `panels[ページの id][code]`
+  2. `TabbedPage` に渡した `panels[code]`
+  3. タブの `panel` の名前
+- `panel` も、`panels` の部品も無いタブは、中身が空のままです。(エラーにはなりません)
+
 `panels[ページの id][code]` は、既定のパネルを上書きします。
 (既定のタブのパネルも、同じ code で差し替えられます。例: `panels: { PAGE_DATA: { 'er-diagram': MyEr } }`)
 設定を渡さないときは、いままでどおりのタブとパネルです。
@@ -148,7 +173,14 @@ tabs: {
 WBS の表 (`WBSTable`。`/wbs`・WBS のノードのページ・各ページの「WBS」のタブでも使います) の列は、Code・Name・Description です。Description は、はじめは出しません。(0.13.1 以降。yanqirenshi/iHub#267) 表の上の「Columns」のボタンを押して出る一覧の、Description の行の「表示」で出せます。出す・出さないは覚えないので、WBS のデータが変わったときや、ページを移って戻ったときは、出さない状態に戻ります。出していないあいだは、CSV の「階層」「フラット」に Description の列は入りません。表の枠の外側には、左右 111px の余白を取ります。(0.13.1 以降) 窓が狭いときも、表が左のサイドメニューの下になりません。Description は、WBS の説明 (`description`) が段落ごとの文字列の配列のときは、はじめの段落 (第 1 要素) だけを出します。(0.13.0 以降。yanqirenshi/iHub#258) 文字列のときは、そのまま出します。空の配列・無いときは、空です。
 WBS のノードのページの見出し (`HeadWbsPage`。`FrameWbsNode`・`FrameWbsNodeTabs` が出します) は、説明が配列のときは、要素ごとに段落を分けて、全部を出します。(0.13.0 以降。yanqirenshi/iHub#260) 段落の間は、8px 空けます。空の文字列の要素は、段落にしません。(空の配列は、説明が無いときと同じです) 文字列・無いときは、これまでどおりです。見出しの寄せ (`headAlign`) は、全部の段落に効きます。
 `FrameWbsNode`・`FrameWbsNodeTabs` は、見出し・追加のフォーム (`FrameWbsNode`)・タブ (`FrameWbsNodeTabs`) も、表と同じに、枠の外側に左右 111px の余白を取ります。(0.13.2 以降。yanqirenshi/iHub#275) 窓が狭いとき (幅 1422px 未満) も、サイドメニューの下になりません。窓が広いときは、位置も幅も変わりません。`children` (利用側が渡す中身) は、余白の外に置くので、余白が要るときは、利用側で取ってください。`HeadWbsPage`・`AddWbsNode`・`TabsSearchParam` を単体で使うときは、余白は付きません。
-`panels.DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` は、`start_id` (この id のノードから下だけを出す。無いときは `"1"`) を受け取れます。(0.2.2 以降)
+`DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` は、`start_id` (この id のノードから下だけを出す。無いときは `"1"`) を受け取れます。(0.2.2 以降)
+タブの `props` に書けます。(0.15.0 以降)
+
+```jsx
+tabs: { PAGE_DESIGN: { list: [{ code: 'ui-panels', props: { start_id: '1007' } }] } }
+```
+
+`panels` に、`start_id` を渡した部品を作って差し替える形も、これまでどおり使えます。
 
 ```jsx
 import { panels } from '@yanqirenshi/ihub.core';
@@ -172,6 +204,41 @@ export default function MyPage () {
 
 // 設定: tabs: { PAGE_MY: { selected: 'overview', list: [{ code: 'overview', label: '概要' }, { code: 'notes', label: 'メモ' }] } }
 ```
+
+自分の部品を使わないページは、`panels` を渡さずに、名前だけで作れます。(0.15.0 以降)
+
+```jsx
+export default function MyPage () {
+    return <TabbedPage pageId="PAGE_MY"/>;
+}
+
+// 設定: tabs: { PAGE_MY: { selected: 'wbs', list: [{ code: 'wbs', label: 'WBS', panel: 'Wbs', props: { start_id: '1' } }] } }
+```
+
+### パネルの名前
+
+`panel` に書ける名前は、次のとおりです。(0.15.0 以降。名前は、一度付けたら変えません)
+`Wbs`・`ER`・`DesignPanels` など、`panels` に並べて公開している部品は、その名前と同じです。
+
+| 名前 | 内容 |
+|---|---|
+| `Wbs` | WBS の表。`props` に `start_id` を渡せます |
+| `HelpEmpty` | Help の空のパネル |
+| `ER`・`TM`・`Classes`・`Procedures`・`SystemDynamics` | ER 図・TM・クラス図・手順・システムダイナミクス |
+| `TmEntities`・`TmIdentifiers`・`TmAttributes`・`TmRelationships` | TM の表 (エンティティ・識別子・属性・関係) |
+| `DesignPanels`・`DesignAssemblies`・`DesignParts`・`DesignEvents` | 設計のページの 4 つのパネル。`props` に `start_id` を渡せます |
+| `BridgeCockpit`・`BridgeOverview`・`BridgeSchedule` | 艦橋の Cockpit・Overview・Schedule |
+| `SoghRepositories`・`SoghProjects`・`SoghAccount` | Scrum のページの Repositories・Projects・Account |
+| `DddOverview`・`DddLayerArchitecture`・`DddUbiquitousLanguage`・`DddModelDrivenDesign`・`DddHandsOnModeler`・`DddDeclarativeDesign` | DDD のページの 6 つのパネル |
+| `BpmnPalettes`・`BpmnStyles`・`BpmnMethods`・`BpmnOverview` | BPMN のページの 4 つのパネル |
+| `AccountMenus`・`AccountOperators`・`AccountPages` | アカウントのページの Menus・Operators・Pages |
+| `MessagesModel` | メッセージのページの Model |
+| `ScreenTransitionDiagram` | 画面遷移図 |
+| `SystemConfigurationDiagram` | システム構成図 |
+
+(`BridgeCockpit`・`Ddd*`・`Bpmn*`・`Account*`・`MessagesModel`・`ScreenTransitionDiagram`・`SystemConfigurationDiagram` は、`panels` では公開していません。名前でだけ使えます。`BridgeOverview`・`BridgeSchedule`・`Sogh*` は、`panels.bridge.Overview` のように、入れ子で公開しています)
+名前の元は、`packages/ihub.core/src/components/panels/registry.js` です。
+どのタブがどの名前を使っているかは、`packages/ihub.core/src/definitions/pages.js` にあります。
 
 ## Help を差し替える
 
@@ -233,7 +300,7 @@ export default function Section01 ({ size }) {
 | `PAGE_EXTERNAL_RESOURCES` | `pages.ExternalResources` (参照アプリでは `/external-resources`) | `wbs` | `wbs` |
 | `PAGE_SCRUM` | `pages.Scrum` (参照アプリでは `/scrum`) | `repositories`・`projects`・`account`・`help` | `projects` |
 
-タブの名前 (label) は、`hooks/usePageTabs.js` の `TAB_DEFS` にあります。
+タブの名前 (label)・パネルの名前 (panel)・渡す値 (props) は、ページの定義 `definitions/pages.js` にあります。(0.14.4 までは、`hooks/usePageTabs.js` の `TAB_DEFS`)
 `TabbedPage` で作った自分のページは、`pageId` に、好きな id (`PAGE_MY` など) を付けられます。
 
 - 艦橋のページは、0.2.x まで「コックピット」でした。古い名前の `pages.Cockpit`・`panels.cockpit`・設定の `tabs.PAGE_COCKPIT`・`panels.PAGE_COCKPIT` は、別名として、そのまま使えます。(`PAGE_BRIDGE` と両方あるときは、`PAGE_BRIDGE` を優先して重ねます。古い名前は、将来の minor で消すことがあります)

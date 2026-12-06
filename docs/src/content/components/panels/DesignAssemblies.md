@@ -40,8 +40,14 @@ import { panels } from '@yanqirenshi/ihub.core';
 <panels.DesignAssemblies start_id="1007"/>
 ```
 
-設計のページの「中間組立品」タブで、`start_id` を変えるときは、`start_id` を渡した部品を、設定の `panels` で差し替えます。
+設計のページの「中間組立品」タブで、`start_id` を変えるときは、設定の `tabs` で、タブの `props` に書きます。(0.15.0 以降)
 ([カスタマイズ](#/customize) の「ページのタブとパネルを足す」)
+
+```jsx
+tabs: { PAGE_DESIGN: { list: [{ code: 'ui-assemblies', props: { start_id: '1007' } }] } }
+```
+
+これまでの、`start_id` を渡した部品を、設定の `panels` で差し替える形も、そのまま使えます。
 
 ```jsx
 import { panels } from '@yanqirenshi/ihub.core';

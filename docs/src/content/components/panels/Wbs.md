@@ -24,7 +24,7 @@ iHub の中では、次のページの「WBS」タブ (code は `wbs`) のパネ
 | `pages.SystemEnvironment` | `/system-environment` | `PAGE_SYSTEMS` | 渡さない |
 | `pages.Design` | `/design` | `PAGE_DESIGN` | `"1"` |
 | `pages.Screens` | `/screens` | `PAGE_SCREENS` | `"1"` |
-| `pages.ExternalResources` | `/external-resources` | `PAGE_EXTERNAL_RESOURCES` | `1` |
+| `pages.ExternalResources` | `/external-resources` | `PAGE_EXTERNAL_RESOURCES` | `"1"` |
 
 (URL は、iHub のアプリ (`src/Router.js`) のものです)
 
@@ -50,7 +50,8 @@ import { panels } from '@yanqirenshi/ihub.core';
 <panels.Wbs start_id="1007"/>
 ```
 
-タブのパネルにするときは、`start_id` を渡した部品を、モジュールの中で 1 つだけ作ります。
+ihub.core のタブの定義 (0.15.0 以降) では、パネルの名前 `Wbs` に、`props: { start_id: "1" }` を書いています。([カスタマイズ](#/customize) の「ページのタブとパネルを足す」)
+アプリのページでは、`start_id` を渡した部品を、モジュールの中で 1 つだけ作ります。
 
 ```jsx
 import { TabbedPage, panels } from '@yanqirenshi/ihub.core';
