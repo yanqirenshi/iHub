@@ -3,6 +3,8 @@ import React from 'react';
 import Section01 from './components/pages/Help/Section01.js';
 import Section02 from './components/pages/Help/Section02.js';
 import Section03 from './components/pages/Help/Section03.js';
+import { PANEL_NAMES } from './definitions/pages.js';
+import { checkRegistryPanels } from './definitions/tabs.js';
 
 // iHub の設定。
 // アプリ (src/index.js) が組み立てて <IHub config={config}> に渡し、
@@ -21,11 +23,14 @@ import Section03 from './components/pages/Help/Section03.js';
 //                 labels     … { withIcons, withoutIcons }
 //   wbs:        { page, NotFoundData, NotFoundComponent }   WBS のノードのページ。(必須)
 //                 page       … (path)=> import(...)。動的 import は、ページのあるアプリ側に置く
-//   tabs:       { PAGE_DATA: { selected, list } }     ページのタブ。既定 (hooks/usePageTabs.js の TAB_DEFS) に重ねる。(既定 {})
+//   tabs:       { PAGE_DATA: { selected, list } }     ページのタブ。既定 (definitions/pages.js の PAGE_DEFS) に重ねる。(既定 {})
+//                 data/ の ui/pages は、これより強く重なる。(PAGE_DEFS → tabs → ui/pages)
 //                 (古い名前の PAGE_COCKPIT は、PAGE_BRIDGE の別名として効く。両方あるときは PAGE_BRIDGE を優先して重ねる)
 //                 selected   … 上書きする
 //                 list       … code が同じものは差し替え、無いものは末尾に足す。{ code, hidden: true } は消す
 //   panels:     { PAGE_DATA: { dfd: Dfd } }           タブの code → パネルの部品。既定に重ねる。({ tab })=> 部品。(既定 {})
+//   registry:   { panels: { AppDfd: Dfd } }           アプリのパネルの名前 → 部品。タブの定義 (data/ui/pages・tabs) の panel の名前で引く。
+//                 名前は、大文字で始まる英数字。ihub.core のパネルの名前 (PANEL_NAMES) と同じ名前は、起動時にエラー。(既定 { panels: {} })
 //   help:       { sections }                          Help の内容。(部品の配列。各部品は { size } を受け取る。既定 いまの 3 つ)
 //   github:     { token }                             個人用アクセストークン
 //   diagrams:   { er, tm, classes, std, scd, overview, schedule }
@@ -52,6 +57,7 @@ export const DEFAULT_CONFIG = {
     colors: {},
     tabs: {},
     panels: {},
+    registry: { panels: {} },
     help: { sections: [Section01, Section02, Section03] },
     github: { token: undefined },
     diagrams: Object.fromEntries(DIAGRAMS.map(name=> [name, { grid: DEFAULT_GRID }])),
@@ -102,6 +108,8 @@ export function resolveConfig (config = {}) {
     required(config.wbs?.NotFoundData,           'wbs.NotFoundData');
     required(config.wbs?.NotFoundComponent,      'wbs.NotFoundComponent');
 
+    checkRegistryPanels(PANEL_NAMES, config.registry?.panels);
+
     const { tabs, panels } = withPageAliases({ ...DEFAULT_CONFIG.tabs, ...config.tabs },
                                              { ...DEFAULT_CONFIG.panels, ...config.panels });
 
@@ -112,6 +120,7 @@ export function resolveConfig (config = {}) {
         colors:     { ...DEFAULT_CONFIG.colors,     ...config.colors },
         tabs,
         panels,
+        registry:   { ...DEFAULT_CONFIG.registry, ...config.registry, panels: { ...DEFAULT_CONFIG.registry.panels, ...config.registry?.panels } },
         help:       { ...DEFAULT_CONFIG.help,       ...config.help },
         github:     { ...DEFAULT_CONFIG.github,     ...config.github },
         // 図ごとに、既定に設定を重ねる。grid は、既定の { draw: false } に、設定の grid を重ねる。(ほかの項目 (classes.header など) は、そのまま)

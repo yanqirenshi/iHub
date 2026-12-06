@@ -2,20 +2,23 @@ import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { useConfig } from '../config.js';
-import { mergeTabs } from '../definitions/tabs.js';
+import { mergeTabs, pageTabs } from '../definitions/tabs.js';
+import { useGetDataQuery } from '../redux/api/dataApi.js';
 import { PAGE_DEFS } from '../definitions/pages.js';
 
 // mergeTabs は、import を持たない素のファイル (definitions/tabs.js) に移した。(node --test で検査するため)
 // 公開している名前 (usePageTabs.js の mergeTabs) は、これまでどおり。(#301)
 export { mergeTabs };
 
-// pageId のページのタブ。(既定は、ページの定義 PAGE_DEFS[pageId].tabs。設定の tabs[pageId] で、足す・差し替える・消す)
+// pageId のページのタブ。(既定は、ページの定義 PAGE_DEFS[pageId].tabs に、設定の tabs[pageId]、data/ の ui/pages の順に重ねる。右ほど強い。
+// 重ね方は mergeTabs。足す・重ねる・消す。ui/pages が無い (undefined。古い ihub.srv・ファイルが無い) ときは、既定と設定のまま。yanqirenshi/iHub#310)
 export function usePageTabs (pageId) {
     const [searchParams, setSearchParams] = useSearchParams();
     const { tabs: tabs_config } = useConfig();
+    const data_pages = useGetDataQuery().data?.collections?.['ui/pages'];
 
-    const def = React.useMemo(()=> mergeTabs(PAGE_DEFS[pageId]?.tabs, tabs_config[pageId]),
-                              [pageId, tabs_config]);
+    const def = React.useMemo(()=> pageTabs(pageId, { defs: PAGE_DEFS, config_tabs: tabs_config, data_pages }),
+                              [pageId, tabs_config, data_pages]);
 
     const param = searchParams.get('tab');
     const selected = def.list.some(t=> t.code===param) ? param : def.selected;

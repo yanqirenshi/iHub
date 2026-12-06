@@ -214,7 +214,9 @@ export const PAGE_DEFS = {
     },
 };
 
-// PAGE_DEFS が使うパネルの名前の一覧。(パネルの登録表 components/panels/registry.js に、同じ名前が全部あること)
+// ihub.core のパネルの登録表 (components/panels/registry.js) の名前の一覧。(index.js から公開している。PAGE_DEFS の panel は、この中の名前)
+// アプリが config の registry.panels で足す名前は、これと同じにできない。(resolveConfig が止める)
+// 登録表と食い違わないことは、test/pages.test.mjs で確かめている。
 // registry.js は、パネルの部品を import するので、テストから読めない。そのため、名前の一覧を、ここに素のデータで置く。
 export const PANEL_NAMES = [
     'AccountMenus',

@@ -104,3 +104,10 @@ test('パネルの登録表 (registry.js): 登録表にあって、定義が使�
 
     assert.deepEqual([...new Set(names)].sort(), [...PANEL_NAMES].sort());
 });
+
+test('PANEL_NAMES: 公開する、ihub.core の登録表の名前の一覧と、registry.js の名前が、同じ (index.js から公開している)', ()=> {
+    const index_source = readFileSync(fileURLToPath(new URL('../src/index.js', import.meta.url)), 'utf8');
+
+    assert.match(index_source, /export \{ PANEL_NAMES \} from '\.\/definitions\/pages\.js';/);
+    assert.doesNotMatch(index_source, /PANEL_REGISTRY|PAGE_DEFS/, 'PANEL_REGISTRY・PAGE_DEFS は公開しない');
+});
