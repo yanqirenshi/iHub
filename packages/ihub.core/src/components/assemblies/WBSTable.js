@@ -37,9 +37,9 @@ export default function WBSTable (props) {
     const options = {}; // or null
     const style_table = { fontSize: '16px' }; // or null
 
-    // 表はデータが変わっても作り直さないので、WBS が変わったら表ごと作り直す。
+    // 表はデータが変わっても作り直さないので、WBS が変わったとき・start_id が変わったときは、表ごと作り直す。(#308)
     return (
-        <WbsTable key={wbs.version}
+        <WbsTable key={`${wbs.version}:${start_id ?? ''}`}
                   source={wbs_source}
                   columns={columns}
                   options={options}
