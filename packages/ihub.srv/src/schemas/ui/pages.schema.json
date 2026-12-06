@@ -1,0 +1,38 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "画面 (ページ) の定義",
+    "description": "ihub.core の既定のページの定義 (PAGE_DEFS) に重ねる、ページのタブとパネル。{ ページの id: { frame, tabs } } の形。ファイルが無いときは、既定のまま。タブの重ね方は、設定の tabs と同じ (code が同じなら項目を重ね、無ければ末尾に足し、hidden: true なら消す)。パネルの名前 (panel) が、ihub.core の登録表やアプリの registry.panels にあるかは、画面が確かめる。",
+    "type": "object",
+    "default": {},
+    "propertyNames": { "pattern": "^PAGE_[A-Z0-9_]+$" },
+    "additionalProperties": { "$ref": "#/$defs/page" },
+    "$defs": {
+        "page": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "frame": { "enum": ["tabs"] },
+                "tabs": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "selected": { "type": "string", "minLength": 1 },
+                        "list": { "type": "array", "items": { "$ref": "#/$defs/tab" } }
+                    }
+                }
+            }
+        },
+        "tab": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code"],
+            "properties": {
+                "code": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+                "label": { "type": "string" },
+                "panel": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+                "props": { "type": "object" },
+                "hidden": { "const": true }
+            }
+        }
+    }
+}
