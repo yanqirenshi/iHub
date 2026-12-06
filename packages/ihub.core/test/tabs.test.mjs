@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mergeTabs, resolvePanel } from '../src/definitions/tabs.js';
+import { mergeTabs, panelKey, resolvePanel } from '../src/definitions/tabs.js';
 
 const BATCHS = {
     selected: 'wbs',
@@ -154,4 +154,25 @@ test('resolvePanel: 設定の部品は、tab.panel が登録表に無くても�
 
 test('resolvePanel: タブが無いとき (選んだタブが一覧に無い) は、何も出さない', ()=> {
     assert.deepEqual(resolvePanel(undefined, { registry: REGISTRY }), { Panel: null, missing: null });
+});
+
+// ---- #308: 同じパネルを、別の props で出す 2 つのタブ ----
+
+test('panelKey: 同じパネルを別の props で出す 2 つのタブは、別の key になる (切り替えで、表が残らない)', ()=> {
+    const a = { code: 'dfd', label: 'DFD', panel: 'Wbs', props: { start_id: '1007' } };
+    const b = { code: 'wbs1', label: 'WBS 1', panel: 'Wbs', props: { start_id: '1' } };
+
+    assert.notEqual(panelKey(a), panelKey(b));
+    assert.equal(panelKey(a), 'dfd');
+});
+
+test('panelKey: タブが無いときは null', ()=> {
+    assert.equal(panelKey(undefined), null);
+});
+
+test('TabbedPage: <Panel> に、panelKey の key を付けている (外すと、#308 が再発する)', async ()=> {
+    const { readFileSync } = await import('node:fs');
+    const source = readFileSync(new URL('../src/components/assemblies/TabbedPage.js', import.meta.url), 'utf8');
+
+    assert.match(source, /<Panel key=\{panelKey\(tab\)\}/);
 });

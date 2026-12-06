@@ -6,7 +6,7 @@ import { usePageTabs } from '../../hooks/usePageTabs.js';
 import Frame from './frames/FrameTabs.js';
 import PANEL_REGISTRY from '../panels/registry.js';
 import UnknownPanel from '../panels/UnknownPanel.js';
-import { resolvePanel } from '../../definitions/tabs.js';
+import { panelKey, resolvePanel } from '../../definitions/tabs.js';
 
 // タブのあるページ。
 // pageId のタブ (usePageTabs) を出し、選んだタブの code のパネルを描く。
@@ -21,6 +21,7 @@ import { resolvePanel } from '../../definitions/tabs.js';
 //   4. どれも無いとき: タブに panel の名前があれば、「パネル "名前" がありません」の知らせ (UnknownPanel)。panel の名前も無ければ、何も出さない
 //
 // パネルの部品は ({ ...tab.props, tab })=> 部品。tab は、選んだタブ ({ code, label, panel, props })。props は、タブの定義の props (WBS の start_id など)。
+// タブを切り替えると、パネルは作り直す。(同じパネルを別の props で出す 2 つのタブでも、表が残らない。key は panelKey。#308)
 // 部品は、描画のたびに作り直さない。(モジュールの中で 1 つだけ作る)
 export default function TabbedPage ({ pageId, panels }) {
     const { panels: panels_config } = useConfig();
@@ -36,7 +37,7 @@ export default function TabbedPage ({ pageId, panels }) {
     return (
         <Frame tabs={tabs}
                onChangeTabs={changeTabs}>
-          {Panel && <Panel {...tab.props} tab={tab}/>}
+          {Panel && <Panel key={panelKey(tab)} {...tab.props} tab={tab}/>}
           {!Panel && missing && <UnknownPanel name={missing}/>}
         </Frame>
     );

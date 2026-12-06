@@ -55,3 +55,11 @@ export function resolvePanel (tab, { config_panels, props_panels, registry } = {
 
     return { Panel: null, missing: tab.panel ?? null };
 }
+
+// タブのパネルの key。(React が、タブを切り替えたときに、パネルを作り直すための値。yanqirenshi/iHub#308)
+// 同じパネル (例: Wbs) を、同じページの 2 つのタブに、別の props (start_id) で出すと、<Panel> が同じ部品になり、
+// key が無いと、React は部品を作り直さない。(最初に開いたタブの表が、切り替えても残る)
+// タブの code は、ページの中で重ならないので、これを key にする。(これまで、タブごとに別の部品だったときと、同じ動きになる)
+export function panelKey (tab) {
+    return tab?.code ?? null;
+}
