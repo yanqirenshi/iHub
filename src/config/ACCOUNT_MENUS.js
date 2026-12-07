@@ -2,54 +2,54 @@ import ICONS from './ICONS.js';
 
 const MAIN = [
     // 艦橋のページ。code は、ドックの Z から切り替えた on/off (data/local/account_menus.json) の鍵なので、cockpit のまま。(変えると、保存した設定が効かなくなる)
-    { code: 'cockpit',               url: '/',                      label: '艦橋',         icon: ICONS.bridge },
-    { code: 'markets',               url: '/markets',               label: '市場',         icon: ICONS.markets },
-    { code: 'business',              url: '/business',              label: 'ビジネス',     icon: ICONS.business },
-    { code: 'design',                url: '/design',                label: 'デザイン',     icon: ICONS.design },
-    { code: 'screens',                url: '/screens',                label: '画面',        icon: ICONS.screens },
-    { code: 'api',                   url: '/api',                   label: 'API',          icon: ICONS.api },
-    { code: 'batchs',                url: '/batchs',                label: 'バッチ',       icon: ICONS.batchs },
-    { code: 'data',                  url: '/data',                  label: 'データ',       icon: ICONS.data },
-    { code: 'classes',               url: '/classes',               label: 'クラス',       icon: ICONS.classes },
-    { code: 'external-resources',    url: '/external-resources',    label: '外部リソース', icon: ICONS.externalResources },
-    { code: 'system-environment',    url: '/system-environment',    label: 'システム構成', icon: ICONS.systemEnvironment },
-    { code: 'message',               url: '/message',               label: 'メッセージ',   icon: ICONS.message },
-    { code: 'devops',                url: '/devops',                label: '*Ops',         icon: ICONS.devops },
-    { code: 'scrum',                 url: '/scrum',                 label: 'Scrum',        icon: ICONS.scrum },
-    { code: 'help',                  url: '/help',                  label: 'Help',         icon: ICONS.help },
-    { code: 'organizations',         url: '/organizations',         label: '組織',         icon: ICONS.organizations },
+    { code: 'cockpit', page: 'PAGE_BRIDGE', label: '艦橋',         icon: ICONS.bridge },
+    { code: 'markets', page: 'PAGE_MARKETS', label: '市場',         icon: ICONS.markets },
+    { code: 'business', page: 'PAGE_BUSINESS', label: 'ビジネス',     icon: ICONS.business },
+    { code: 'design', page: 'PAGE_DESIGN', label: 'デザイン',     icon: ICONS.design },
+    { code: 'screens', page: 'PAGE_SCREENS', label: '画面',        icon: ICONS.screens },
+    { code: 'api', page: 'PAGE_API', label: 'API',          icon: ICONS.api },
+    { code: 'batchs', page: 'PAGE_BATCHS', label: 'バッチ',       icon: ICONS.batchs },
+    { code: 'data', page: 'PAGE_DATA', label: 'データ',       icon: ICONS.data },
+    { code: 'classes', page: 'PAGE_CLASSES', label: 'クラス',       icon: ICONS.classes },
+    { code: 'external-resources', page: 'PAGE_EXTERNAL_RESOURCES', label: '外部リソース', icon: ICONS.externalResources },
+    { code: 'system-environment', page: 'PAGE_SYSTEMS', label: 'システム構成', icon: ICONS.systemEnvironment },
+    { code: 'message', page: 'PAGE_MESSAGES', label: 'メッセージ',   icon: ICONS.message },
+    { code: 'devops', page: 'PAGE_DEVOPS', label: '*Ops',         icon: ICONS.devops },
+    { code: 'scrum', page: 'PAGE_SCRUM', label: 'Scrum',        icon: ICONS.scrum },
+    { code: 'help', page: 'PAGE_HELP', label: 'Help',         icon: ICONS.help },
+    { code: 'organizations', page: 'PAGE_ORGANIZATIONS', label: '組織',         icon: ICONS.organizations },
 ];
 
 const UX = [
-    { code: 'docs.user-scenario',        url: '/user-scenario',        label: 'ユーザーシナリオ',         icon: ICONS.userScenario },
-    { code: 'docs.customer-journey-map', url: '/customer-journey-map', label: 'カスタマージャーニーマップ', icon: ICONS.customerJourneyMap },
-    { code: 'docs.use-case',             url: '/use-case',             label: 'ユースケース',             icon: ICONS.useCase },
-    { code: 'docs.systemic-design',      url: '/systemic-design',      label: 'Systemic Design',          icon: ICONS.systemicDesign },
-    { code: 'docs.bpmn',                 url: '/bpmn',                 label: 'BPMN',                     icon: ICONS.bpmn },
+    { code: 'docs.user-scenario', page: 'PAGE_DOCS_USER_SCENARIO', label: 'ユーザーシナリオ',         icon: ICONS.userScenario },
+    { code: 'docs.customer-journey-map', page: 'PAGE_DOCS_CUSTOMER_JOURNEY_MAP', label: 'カスタマージャーニーマップ', icon: ICONS.customerJourneyMap },
+    { code: 'docs.use-case', page: 'PAGE_DOCS_USE_CASE', label: 'ユースケース',             icon: ICONS.useCase },
+    { code: 'docs.systemic-design', page: 'PAGE_SYSTEMIC_DESIGN', label: 'Systemic Design',          icon: ICONS.systemicDesign },
+    { code: 'docs.bpmn', page: 'PAGE_BPMN', label: 'BPMN',                     icon: ICONS.bpmn },
 ];
 
 const UI = [
-    { code: 'docs.screen-transition-diagram', url: '/screen-transition-diagram', label: '画面遷移図', icon: ICONS.screenTransitionDiagram },
+    { code: 'docs.screen-transition-diagram', page: 'PAGE_DOCS_SCREEN_TRANSITION_DIAGRAM', label: '画面遷移図', icon: ICONS.screenTransitionDiagram },
 ];
 
 const APP = [
-    { code: 'docs.classes',    url: '/class-diagram',    label: 'Class図',   icon: ICONS.classes },
-    { code: 'docs.procedures', url: '/procedures', label: '機能一覧', icon: ICONS.procedures },
+    { code: 'docs.classes', page: 'PAGE_DOCS_CLASSES', label: 'Class図',   icon: ICONS.classes },
+    { code: 'docs.procedures', page: 'PAGE_DOCS_PROCEDURES', label: '機能一覧', icon: ICONS.procedures },
 ];
 
 const MODEL = [
-    { code: 'docs.tm',  url: '/tm',  label: 'TM',   icon: ICONS.tm },
-    { code: 'docs.er',  url: '/er',  label: 'ER図', icon: ICONS.er },
-    { code: 'docs.uml', url: '/uml', label: 'UML',  icon: ICONS.uml },
-    { code: 'docs.pad', url: '/pad', label: 'PAD',  icon: ICONS.pad },
+    { code: 'docs.tm', page: 'PAGE_DOCS_TM', label: 'TM',   icon: ICONS.tm },
+    { code: 'docs.er', page: 'PAGE_DOCS_ER', label: 'ER図', icon: ICONS.er },
+    { code: 'docs.uml', page: 'PAGE_DOCS_UML', label: 'UML',  icon: ICONS.uml },
+    { code: 'docs.pad', page: 'PAGE_DOCS_PAD', label: 'PAD',  icon: ICONS.pad },
 ];
 
 const Etc = [
-    { code: 'system-dynamics', url: '/system-dynamics', label: 'System Dynamics', icon: ICONS.systemDynamics },
-    { code: 'ddd',             url: '/ddd',             label: 'DDD',             icon: ICONS.ddd },
-    { code: 'wbs',             url: '/wbs',             label: 'WBS',             icon: ICONS.wbs },
-    { code: 'account',         url: '/account',         label: 'アカウント',       icon: ICONS.account },
-    { code: 'auth',            url: '/auth',            label: '認証',             icon: ICONS.auth },
+    { code: 'system-dynamics', page: 'PAGE_SYSTEM_DYNAMICS', label: 'System Dynamics', icon: ICONS.systemDynamics },
+    { code: 'ddd', page: 'PAGE_DDD', label: 'DDD',             icon: ICONS.ddd },
+    { code: 'wbs', page: 'PAGE_WBS', label: 'WBS',             icon: ICONS.wbs },
+    { code: 'account', page: 'PAGE_ACCOUNT', label: 'アカウント',       icon: ICONS.account },
+    { code: 'auth', page: 'PAGE_AUTH', label: '認証',             icon: ICONS.auth },
 ];
 
 const ACCOUNT_MENU_ITEMS = [
