@@ -195,6 +195,7 @@ export function checkErEndpointColumns ({ entities = [], relationships = [] }, p
 // (既定のタブと同じ code を書くのは、既定に重ねる印なので、誤りにしない)
 export function checkUiPages ({ pages = {} }, prefix = 'ui/') {
     const errors = [];
+    const paths = new Map();
 
     for (const [page_id, page] of Object.entries(pages)) {
         const seen = new Set();
@@ -209,6 +210,23 @@ export function checkUiPages ({ pages = {} }, prefix = 'ui/') {
 
         for (const code of duplicated)
             errors.push(`${prefix}pages: ${page_id} のタブの code が重なっています。(code=${code})`);
+
+        if (page?.frame === 'component') {
+            if (!page.component)
+                errors.push(`${prefix}pages: ${page_id} は frame が component なので、component が要ります。`);
+
+            if (page.tabs)
+                errors.push(`${prefix}pages: ${page_id} は frame が component なので、tabs は書けません。`);
+        } else if (page?.component !== undefined) {
+            errors.push(`${prefix}pages: ${page_id} の component は、frame が component のときだけ書けます。`);
+        }
+
+        for (const path of [page?.path ?? []].flat()) {
+            if (paths.has(path))
+                errors.push(`${prefix}pages: path が重なっています。(path=${path}, ${paths.get(path)} と ${page_id})`);
+            else
+                paths.set(path, page_id);
+        }
     }
 
     return errors;

@@ -72,8 +72,14 @@ test('ui/pages: 書き間違いを止める', ()=> {
         'ページの id に小文字がある': { PAGE_my: {} },
         'ページの項目の書き間違い (tab)': { PAGE_API: { tab: {} } },
         'frame が tabs 以外 (plain)': { PAGE_API: { frame: 'plain' } },
-        'frame が tabs 以外 (component)': { PAGE_API: { frame: 'component' } },
-        'path は、まだ書けない': { PAGE_API: { path: '/api' } },
+        'path が / で始まらない': { PAGE_API: { path: 'api' } },
+        'path が /api/ で始まる': { PAGE_API: { path: '/api/x' } },
+        'path の配列に /api/ で始まるものがある': { PAGE_API: { path: ['/x', '/api/x'] } },
+        'path が空の配列': { PAGE_API: { path: [] } },
+        'path に大文字': { PAGE_API: { path: '/Api' } },
+        'path が / で終わる': { PAGE_API: { path: '/x/' } },
+        'path の : パラメータの書き方が違う': { PAGE_API: { path: '/x/:Id' } },
+        'component が小文字で始まる': { PAGE_API: { frame: 'component', component: 'help' } },
         'tabs の項目の書き間違い (lists)': { PAGE_API: { tabs: { lists: [] } } },
         'selected が空': { PAGE_API: { tabs: { selected: '' } } },
         'list が配列でない': { PAGE_API: { tabs: { list: {} } } },
@@ -102,6 +108,38 @@ test('ui/pages: 1 つのページの中で、タブの code が重なると止�
     };
 
     assert.deepEqual(ERRORS(same_code_other_page), []);
+});
+
+test('ui/pages: path・frame: component・component の正しい例が通る', ()=> {
+    const pages = {
+        PAGE_HELP: { path: '/help', frame: 'component', component: 'Help' },
+        PAGE_WBS_NODE: { path: '/wbs/:wbs_id', frame: 'component', component: 'WbsNode' },
+        PAGE_MY: { path: ['/my', '/my/:id', '/my/:id/items/:item_id', '/a.b'], frame: 'tabs', tabs: { list: [{ code: 'x', panel: 'AppX' }] } },
+        PAGE_ROOT: { path: '/' },
+        PAGE_API_PAGE: { path: '/api', frame: 'component', component: 'AppApi' },
+        PAGE_PATH_ONLY: { path: '/only' },
+    };
+
+    assert.deepEqual(ERRORS(pages), []);
+});
+
+test('ui/pages: frame が component なのに component が無い・tabs がある・frame が component でないのに component がある、を止める', ()=> {
+    assert.deepEqual(ERRORS({ PAGE_X: { path: '/x', frame: 'component' } }),
+                     ['ui/pages: PAGE_X は frame が component なので、component が要ります。']);
+    assert.deepEqual(ERRORS({ PAGE_X: { frame: 'component', component: 'X', tabs: { list: [] } } }),
+                     ['ui/pages: PAGE_X は frame が component なので、tabs は書けません。']);
+    assert.deepEqual(ERRORS({ PAGE_X: { frame: 'tabs', component: 'X' } }),
+                     ['ui/pages: PAGE_X の component は、frame が component のときだけ書けます。']);
+    assert.deepEqual(ERRORS({ PAGE_X: { component: 'X' } }),
+                     ['ui/pages: PAGE_X の component は、frame が component のときだけ書けます。']);
+});
+
+test('ui/pages: path が、ページをまたいで・配列の中で重なると止める', ()=> {
+    assert.deepEqual(ERRORS({ PAGE_A: { path: '/x' }, PAGE_B: { path: ['/y', '/x'] } }),
+                     ['ui/pages: path が重なっています。(path=/x, PAGE_A と PAGE_B)']);
+    assert.deepEqual(ERRORS({ PAGE_A: { path: ['/x', '/x'] } }),
+                     ['ui/pages: path が重なっています。(path=/x, PAGE_A と PAGE_A)']);
+    assert.deepEqual(ERRORS({ PAGE_A: { path: '/x' }, PAGE_B: { path: '/y' } }), []);
 });
 
 test('ui/pages: スキーマに合わないときは、ルールのエラーを重ねて出さない', ()=> {
