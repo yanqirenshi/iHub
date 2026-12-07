@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { PAGE_DEFS, PANEL_NAMES, PAGE_COMPONENT_NAMES } from '../src/definitions/pages.js';
 import { mergeTabs, pageTabs, pageTabsWithSources } from '../src/definitions/tabs.js';
 import { layerPage, pageRoutes } from '../src/definitions/routes.js';
-import { pageDefinitions, panelUsage, componentName } from '../src/definitions/provenance.js';
+import { pageDefinitions, panelUsage, overrideName, UNNAMED_COMPONENT } from '../src/definitions/provenance.js';
 
 const quiet = ()=> {};
 
@@ -144,7 +144,7 @@ test('pageDefinitions: 重ねた結果が、画面が使う定義 (pageTabs・pa
 
         assert.deepEqual(p.tabs.list.map(t=> t.code), tabs.list.map(t=> t.code), p.page_id);
         assert.equal(p.tabs.selected, tabs.selected, p.page_id);
-        assert.deepEqual(p.tabs.list.map(({ source, fields, missing_panel, override_panel, ...tab })=> tab), tabs.list, p.page_id);
+        assert.deepEqual(p.tabs.list.map(({ source, fields, missing_panel, override_panel, override_source, ...tab })=> tab), tabs.list, p.page_id);
 
         // path は、ルートになったものと同じ。(path が重なって、ルートにならなかった分を除く)
         const route_paths = routes.filter(r=> r.page_id===p.page_id).map(r=> r.path);
@@ -229,10 +229,12 @@ function AppOrgHelp () { return null; }
 
 test('pageDefinitions: 設定の panels で差し替えたタブは、差し替えた部品の名前 (override_panel) が付く。タブに無い code は出ない', ()=> {
     const config_panels = { PAGE_ORGANIZATIONS: { help: AppOrgHelp, extra: AppOrgHelp }, PAGE_NONE: { x: AppOrgHelp } };
-    const pages = pageDefinitions({ defs: PAGE_DEFS, panel_names: PANEL_NAMES, component_names: PAGE_COMPONENT_NAMES, config_panels });
+    const panel_registry = { AppOrgHelp };
+    const pages = pageDefinitions({ defs: PAGE_DEFS, panel_names: PANEL_NAMES, component_names: PAGE_COMPONENT_NAMES, panel_registry, config_panels });
     const org = pages.find(p=> p.page_id==='PAGE_ORGANIZATIONS');
 
-    assert.equal(org.tabs.list.find(t=> t.code==='help').override_panel, 'AppOrgHelp');
+    assert.equal(org.tabs.list.find(t=> t.code==='help').override_panel, 'AppOrgHelp');   // registry.panels に登録した名前
+    assert.equal(org.tabs.list.find(t=> t.code==='help').override_source, 'registry');
     assert.equal(org.tabs.list.find(t=> t.code==='help').panel, 'HelpEmpty');   // 定義の panel は、そのまま
     assert.equal(org.tabs.list.find(t=> t.code==='wbs').override_panel, null);
     assert.equal(org.tabs.list.some(t=> t.code==='extra'), false);
@@ -245,17 +247,62 @@ test('pageDefinitions: 登録表に無い panel でも、設定の panels で差
     const [mine] = pageDefinitions({ defs: {}, data_pages: DATA_PAGES, panel_names: PANEL_NAMES, config_panels }).filter(p=> p.page_id==='PAGE_MY');
 
     assert.equal(mine.tabs.list[0].missing_panel, false);
-    assert.equal(mine.tabs.list[0].override_panel, 'AppOrgHelp');
-    assert.equal(componentName(()=> null), '(名前なし)');
-    assert.equal(componentName(Object.assign(()=> null, { displayName: 'Shown' })), 'Shown');
+    assert.equal(mine.tabs.list[0].override_panel, UNNAMED_COMPONENT);   // 登録表にも displayName にも無いので、名前は決まらない (Function.name は使わない)
+    assert.equal(mine.tabs.list[0].override_source, 'unnamed');
+});
+
+// 本番ビルド (Terser) は、関数の名前 (Function.name) を縮める。(AppDfd → he など)。名前は、Function.name に頼らずに決める。
+function mangled () { return null; }
+Object.defineProperty(mangled, 'name', { value: 'he' });
+
+test('overrideName: 登録表の同じ参照 → displayName → 決まらない、の順。Function.name は使わない', ()=> {
+    const Registered = ()=> null;
+    const Shown = Object.assign(()=> null, { displayName: 'Shown' });
+    const registry = { AppDfd: Registered, Other: ()=> null };
+
+    assert.deepEqual(overrideName(Registered, registry), { name: 'AppDfd', source: 'registry' });
+    // 登録表にあるものは、displayName があっても、登録名が先
+    assert.deepEqual(overrideName(Object.assign(Registered, { displayName: 'X' }), registry), { name: 'AppDfd', source: 'registry' });
+    assert.deepEqual(overrideName(Shown, registry), { name: 'Shown', source: 'display_name' });
+    assert.deepEqual(overrideName(mangled, registry), { name: UNNAMED_COMPONENT, source: 'unnamed' });
+    assert.deepEqual(overrideName(()=> null, undefined), { name: UNNAMED_COMPONENT, source: 'unnamed' });
+    assert.deepEqual(overrideName(Object.assign(()=> null, { displayName: '' }), registry), { name: UNNAMED_COMPONENT, source: 'unnamed' });
+    // 同じ名前の別の部品 (参照が違う) は、同じものとは見ない
+    assert.equal(overrideName(Object.assign(()=> null, { displayName: 'Other' }), registry).source, 'display_name');
+});
+
+test('panelUsage: 登録表の同じ参照の部品は、その登録名の行にまとまる。displayName だけ・名前が決まらないものは、source が config', ()=> {
+    function AppDfd () { return null; }
+    const Shown = Object.assign(()=> null, { displayName: 'ShownPanel' });
+    const panel_registry = { AppDfd, Wbs: ()=> null };
+    const config_panels = {
+        PAGE_ORGANIZATIONS: { help: AppDfd, wbs: mangled },
+        PAGE_DEVOPS: { help: AppDfd, wbs: Shown },
+        PAGE_MARKETS: { wbs: mangled },
+    };
+    const pages = pageDefinitions({ defs: PAGE_DEFS, panel_names: PANEL_NAMES, panel_registry, config_panels });
+    const rows = Object.fromEntries(panelUsage({ pages, panel_names: PANEL_NAMES, app_names: ['AppDfd'] }).map(r=> [r.name, r]));
+
+    // 本番ビルドで名前が縮んでも ('he')、登録名の行にまとまり、'he' の行は作らない
+    assert.ok(!('he' in rows));
+    assert.equal(rows.AppDfd.source, 'app');
+    assert.deepEqual(rows.AppDfd.used_by, [{ page_id: 'PAGE_DEVOPS', code: 'help' }, { page_id: 'PAGE_ORGANIZATIONS', code: 'help' }]);
+
+    assert.equal(rows.ShownPanel.source, 'config');
+    assert.deepEqual(rows.ShownPanel.used_by, [{ page_id: 'PAGE_DEVOPS', code: 'wbs' }]);
+
+    // 名前が決まらない部品は 1 行にまとまるが、使っているページ・タブは全部並ぶ
+    assert.equal(rows[UNNAMED_COMPONENT].source, 'config');
+    assert.equal(rows[UNNAMED_COMPONENT].missing, false);
+    assert.deepEqual(rows[UNNAMED_COMPONENT].used_by, [{ page_id: 'PAGE_MARKETS', code: 'wbs' }, { page_id: 'PAGE_ORGANIZATIONS', code: 'wbs' }]);
 });
 
 test('panelUsage: 設定の panels で差し替えたパネルは、差し替えた部品の名前 (source: config) で、使っているタブに出る。定義の panel の名前では、数えない', ()=> {
     const config_panels = { PAGE_ORGANIZATIONS: { help: AppOrgHelp } };
-    const pages = pageDefinitions({ defs: PAGE_DEFS, panel_names: PANEL_NAMES, config_panels });
-    const rows = Object.fromEntries(panelUsage({ pages, panel_names: PANEL_NAMES }).map(r=> [r.name, r]));
+    const pages = pageDefinitions({ defs: PAGE_DEFS, panel_names: PANEL_NAMES, panel_registry: { AppOrgHelp }, config_panels });
+    const rows = Object.fromEntries(panelUsage({ pages, panel_names: PANEL_NAMES, app_names: ['AppOrgHelp'] }).map(r=> [r.name, r]));
 
-    assert.equal(rows.AppOrgHelp.source, 'config');
+    assert.equal(rows.AppOrgHelp.source, 'app');
     assert.equal(rows.AppOrgHelp.missing, false);
     assert.deepEqual(rows.AppOrgHelp.used_by, [{ page_id: 'PAGE_ORGANIZATIONS', code: 'help' }]);
     assert.equal(rows.HelpEmpty.used_by.some(u=> u.page_id==='PAGE_ORGANIZATIONS' && u.code==='help'), false);
