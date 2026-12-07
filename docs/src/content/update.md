@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.15.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.15.0` は 0.15.x だけを指します。minor (0.16.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.16.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.16.0` は 0.16.x だけを指します。minor (0.17.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.15.0 @yanqirenshi/ihub.srv@^0.15.0
+npm install @yanqirenshi/ihub.core@^0.16.0 @yanqirenshi/ihub.srv@^0.16.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.15.0
-`-- @yanqirenshi/ihub.srv@0.15.0
++-- @yanqirenshi/ihub.core@0.16.0
+`-- @yanqirenshi/ihub.srv@0.16.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.15.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.16.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.15.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.16.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.15.0 --package=@yanqirenshi/ihub.srv@0.15.0 -- ihub-srv init --app ../ihub-template-0.15.0
+npx --yes --package=@yanqirenshi/ihub.core@0.16.0 --package=@yanqirenshi/ihub.srv@0.16.0 -- ihub-srv init --app ../ihub-template-0.16.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -339,3 +339,30 @@ module.exports = function (app) {
 - `PAGE_EXTERNAL_RESOURCES` の WBS のタブに渡す `start_id` は、数の `1` から、文字列の `"1"` になりました。(ほかのページと、そろえました。表に出る行は、変わりません)
 
 これまでの `panels` (部品を渡す形)・`withStartId` の形は、そのまま動くので、直さなくてかまいません。
+
+## 0.15.x から 0.16.x に上げるとき
+
+0.16.0 では、データのフォーマットと設定の形は、0.15.x から変わっていません。
+(足したものだけです。`data/ui/pages.json` を置かず、`registry` を書かないアプリは、何も変わりません)
+`package.json` の 2 つのパッケージの範囲を `^0.16.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.15.0` は、0.16.x を入れません。`npm update` だけでは、0.15.x のままです)
+図のライブラリの版は、0.15.x から変わっていません。
+画面は、変わりません。
+
+### できるようになったこと
+
+- ページのタブとパネルを、`data/ui/pages.json` で変えられます。(名前を変える・消す・足す・初めに開くタブを決める。既定に無いページの id も書けます) 重ねる順は、既定 → 設定の `tabs` → data/ で、data/ がいちばん強いです。([カスタマイズ](#/customize) の「data/ でタブとパネルを変える」、[データの管理](#/data) の「画面の定義」)
+- アプリのパネルを、設定の `registry.panels` に名前で登録して、タブの `panel` で使えます。ihub.core の名前と同じ名前は、起動時のエラーになります。([カスタマイズ](#/customize) の「自分のパネルを名前で登録する」)
+- ihub.core の登録表の名前の一覧 (`PANEL_NAMES`) を、公開しました。
+- `@yanqirenshi/ihub.srv` に、`ui/pages` のスキーマと、同じページの中のタブの `code` の重なりを見るルールが入りました。
+
+### 手で直すところ
+
+- `data/ui/pages.json` を使うときは、`@yanqirenshi/ihub.core` と `@yanqirenshi/ihub.srv` を、両方 0.16 以上にします。(ihub.srv が 0.15 以前のときは、`ihub-srv check` が「ui/pages: スキーマがありません」で止まり、画面にも、定義が届きません。ihub.core が 0.15 以前のときは、届いても、画面は読みません)
+
+### 変わるところ
+
+- `registry.panels` に、ihub.core と同じ名前を書くと、起動時にエラーで止まります。(新しい設定なので、これまでのアプリには影響しません)
+- 形の合わない `data/ui/pages.json` は、`ihub-srv check` が止めます。ブラウザを読み直したときは、画面が崩れた所だけ捨てて、`console.warn` を出します。([カスタマイズ](#/customize) の「形の合わないファイルのとき」)
+
+設定の `tabs`・`panels`・`TabbedPage` の `panels` の形は、変わりません。(これまでの書き方は、そのまま動きます)

@@ -4,6 +4,16 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.16.0 (2026-12)
+
+- `data/ui/pages.json` (ドメイン `ui`・コレクション `pages`) のスキーマを足した。(yanqirenshi/iHub#310) ページの id を鍵にしたオブジェクトで、各ページの `tabs.selected`・`tabs.list[]` (`code`・`label`・`panel`・`props`・`hidden`) を持つ。ファイルが無いときは `{}` で、`ihub-srv check` も通る。
+- `ihub-srv check`・書き込みの検証で、1 つのページの中のタブの `code` の重なりを誤りにする。(別のページの同じ `code` は、誤りにしない)
+- 読み書きは、汎用の API (`GET /api/data`・`GET`・`PATCH`・`PUT /api/ui/pages`)。新しい API は無い。
+- パネルの名前が、画面の登録表にあるかは、確かめない。(画面が「パネル "X" がありません。」と出す)
+- 雛形 (`init` で作る `data/`) には、ファイルを置かない。
+- 古い ihub-srv の `check` は、`data/ui/pages.json` があると「ui/pages: スキーマがありません」で止まる。使うには、ihub.core と ihub.srv を、両方 0.16 以上にする。
+- `init --app` で作る `package.json` の iHub の版は、`^0.16.0` になる。
+
 ## 0.15.0 (2026-12)
 
 - ihub.core 0.15.0 と、版をそろえる。(yanqirenshi/iHub#300) コードの変更は無い。

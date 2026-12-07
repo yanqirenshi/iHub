@@ -284,7 +284,7 @@ diff -r <iHub の clone>/src/ihub <アプリ>/src/ihub
 
 | 直していたところ | 移し方 |
 |---|---|
-| ページにタブを足していた (`hooks/usePageTabs.js` の `TAB_DEFS`・`pages/*.js`) | 設定の `tabs` と `panels` |
+| ページにタブを足していた (`hooks/usePageTabs.js` の `TAB_DEFS`・`pages/*.js`) | 設定の `tabs` と `panels`。(0.16.0 以降は、タブの名前などを `data/ui/pages.json` に、足したパネルを `registry.panels` に名前で登録する形もあります。使うには、ihub.core・ihub.srv の両方を 0.16 以上にします。[カスタマイズ](#/customize) の「data/ でタブとパネルを変える」) |
 | ページの WBS の `start_id` を変えていた (`pages/*.js`) | 設定の `panels` (下の例) |
 | 設計のページの 4 つのパネルの `start_id` を変えていた (`panels/design/*.js`) | 設定の `panels` で、`panels.DesignPanels` などに `start_id` を渡す (下の例。0.2.2 以降) |
 | Help を書き換えていた (`pages/Help/Section*.js`) | 設定の `help.sections` (下の例。0.2.4 以降は、`Slide` を `HelpSlide` で使える) |

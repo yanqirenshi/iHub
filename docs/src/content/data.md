@@ -32,6 +32,7 @@
 | `overview/nodes.json` | ポンチ絵のノード (入れ子にでき、d3.unchi の形で書く) | 艦橋の Overview |
 | `overview/edges.json` | ノードの間の線 | 艦橋の Overview |
 | `systemic_design/sections.json` | 章とカード | Systemic Design |
+| `ui/pages.json` | 画面の定義 (ページのタブとパネル。無くてもよい。0.16.0 以降) | タブのあるページ |
 | `local/account_menus.json` | サイドメニューの on/off (個人の設定) | サイドメニュー |
 
 ## フォーマット
@@ -180,6 +181,30 @@
 0.7.0 で使えなくなり、書いてあると `ihub-srv check` が誤りにします。
 0.7.0 の `master_schedule/rows.json`・`items.json` は、0.8.0 で `wbs.json`・`workpackages.json` に名前を変えました。
 移し方は、[iHub の更新](#/update) の「0.6.x から 0.7.0 以降に上げるとき」にあります。
+
+### 画面の定義 (`ui/pages`)
+
+タブのあるページの、タブとパネルを、`data/ui/pages.json` で変えられます。(0.16.0 以降)
+ページの id (`PAGE_*`) を鍵にしたオブジェクトで、ファイルが無いときは、`{}` と同じです。
+形・重ね方・形が合わないときの出方は、[カスタマイズ](#/customize) の「data/ でタブとパネルを変える」にあります。
+
+```json
+{
+    "PAGE_BATCHS": {
+        "tabs": {
+            "list": [
+                { "code": "wbs", "label": "作業" },
+                { "code": "help", "hidden": true }
+            ]
+        }
+    }
+}
+```
+
+- タブの `code` は、同じページの中で重なってはいけません。(`ihub-srv check` が止めます)
+- `panel` の名前が、画面に無いかどうかは、`ihub-srv check` では分かりません。(画面で、「パネル "X" がありません。」と出ます)
+- 読み書きは、ほかのコレクションと同じ API (`GET /api/ui/pages`・`PATCH /api/ui/pages`) です。
+- `ihub.core` と `ihub.srv` を、両方 0.16 以上にします。0.15 以前の `ihub-srv check` は、「ui/pages: スキーマがありません」で止まります。
 
 ## id と参照のきまり
 
