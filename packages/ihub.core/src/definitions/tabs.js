@@ -207,6 +207,21 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
         }
     }
 
+    // 項目どうしの組み合わせ。(ihub.srv の checkUiPages と同じ決まり。data/ に書かれた 1 件だけで見る。
+    // ihub.srv は、これを「誤り」にするが、画面は描けるものだけで描くので、合わない項目だけ捨てて、warn を出す。ページごとは捨てない)
+    //   - frame が "component" のときの tabs … 捨てる (部品を出すので、tabs は使わない)
+    //   - frame が "component" でないときの component … 捨てる (frame を書かずに component だけ書いても、タブのページの component は使わない)
+    //   - frame が "component" で component が無い … 既定に component があるかもしれないので、ここでは見ない (pageRoutes が、重ねた結果で見る)
+    if (result.frame==='component' && result.tabs !== undefined) {
+        warn(`${where}: frame が "component" のページには、tabs は書けません。tabs を読み飛ばします。`);
+        delete result.tabs;
+    }
+
+    if (result.component !== undefined && result.frame !== 'component') {
+        warn(`${where}: component は、frame が "component" のときだけ書けます。component を読み飛ばします。(frame を "component" にしてください)`);
+        delete result.component;
+    }
+
     return result;
 }
 

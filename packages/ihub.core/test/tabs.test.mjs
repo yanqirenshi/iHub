@@ -450,3 +450,30 @@ test('checkRegistryPages: ihub.core のページの名前 (PAGE_COMPONENT_NAMES)
     checkRegistryPages(PAGE_COMPONENT_NAMES, { Procedures: ()=> null });
     assert.throws(()=> checkRegistryPanels(PANEL_NAMES, { Wbs: ()=> null }), /registry.panels の Wbs は/);
 });
+
+test('normalizePage: frame が component なのに tabs がある・frame が component でないのに component がある、は、その項目だけ捨てて警告する (ihub.srv の checkUiPages と同じ組み合わせ)', ()=> {
+    const w1 = collect();
+
+    assert.deepEqual(normalizePage({ path: '/x', frame: 'component', component: 'Help', tabs: { list: [{ code: 'a' }] } }, 'PAGE_X', w1),
+                     { path: '/x', frame: 'component', component: 'Help' });
+    assert.equal(w1.list.length, 1);
+    assert.match(w1.list[0], /tabs は書けません/);
+
+    // frame を書かずに component だけ。(既定のタブのページに、data/ で component だけを書いたとき)
+    const w2 = collect();
+
+    assert.deepEqual(normalizePage({ path: '/x', component: 'Help' }, 'PAGE_X', w2), { path: '/x' });
+    assert.equal(w2.list.length, 1);
+    assert.match(w2.list[0], /frame が "component" のときだけ/);
+
+    const w3 = collect();
+
+    assert.deepEqual(normalizePage({ frame: 'tabs', component: 'Help', tabs: { selected: 'a' } }, 'PAGE_X', w3), { frame: 'tabs', tabs: { selected: 'a' } });
+    assert.equal(w3.list.length, 1);
+
+    // frame が component で component が無いのは、ここでは捨てない (既定に component があるかもしれない)。pageRoutes が、重ねた結果で見る
+    const w4 = collect();
+
+    assert.deepEqual(normalizePage({ frame: 'component' }, 'PAGE_X', w4), { frame: 'component' });
+    assert.equal(w4.list.length, 0);
+});

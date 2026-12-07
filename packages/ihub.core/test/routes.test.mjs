@@ -56,7 +56,7 @@ test('pageRoutes: data/ で、新しいページを足せる (frame の既定は
 });
 
 test('pageRoutes: data/ で、component のページの部品を替えられる。frame を tabs にすると、タブのページになる', ()=> {
-    const [, , , c] = pageRoutes({ defs: DEFS, data_pages: { PAGE_C: { component: 'AppHelp' } } });
+    const [, , , c] = pageRoutes({ defs: DEFS, data_pages: { PAGE_C: { frame: 'component', component: 'AppHelp' } } });
 
     assert.deepEqual(c, { path: '/c', page_id: 'PAGE_C', frame: 'component', component: 'AppHelp' });
 
@@ -101,7 +101,7 @@ test('pageRoutes: 設定のページ (config_pages) は、既定より強く、d
     const routes = pageRoutes({
         defs: DEFS,
         config_pages: { PAGE_A: { path: '/a-config' }, PAGE_C: { component: 'ConfigHelp' } },
-        data_pages: { PAGE_C: { component: 'DataHelp' } },
+        data_pages: { PAGE_C: { frame: 'component', component: 'DataHelp' } },
     });
 
     assert.equal(routes.find(r=> r.page_id==='PAGE_A').path, '/a-config');
@@ -114,4 +114,23 @@ test('pageRoutes: defs・config・data_pages の値は、書き換えない', ()
 
     pageRoutes({ defs: DEFS, data_pages });
     assert.equal(JSON.stringify([DEFS, data_pages]), before);
+});
+
+test('pageRoutes: 合わない組み合わせは、画面が警告を出して、捨てる。(tabs と component の同居・component だけで frame が無い)', ()=> {
+    const warn = collect();
+    const routes = pageRoutes({
+        defs: DEFS,
+        data_pages: {
+            PAGE_C: { tabs: { list: [{ code: 'z' }] } },                         // frame が component のページに、tabs だけ書く … 部品のまま (frame は既定のまま component)
+            PAGE_NEW: { path: '/new', frame: 'component', component: 'AppX', tabs: { list: [] } },
+            PAGE_A: { component: 'Help' },                                         // 既定の tabs のページに、component だけ … 捨てて、tabs のまま
+        },
+        warn,
+    });
+
+    assert.equal(routes.find(r=> r.page_id==='PAGE_C').frame, 'component');
+    assert.equal(routes.find(r=> r.page_id==='PAGE_NEW').frame, 'component');
+    assert.deepEqual(routes.find(r=> r.page_id==='PAGE_A'), { path: '/a', page_id: 'PAGE_A', frame: 'tabs', component: null });
+    assert.equal(warn.list.filter(m=> m.includes('PAGE_NEW')).length, 1);
+    assert.equal(warn.list.filter(m=> m.includes('PAGE_A')).length, 1);
 });
