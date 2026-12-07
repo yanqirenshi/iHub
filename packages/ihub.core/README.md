@@ -89,6 +89,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 | `wbs` | WBS のノードのページ。`page` はページを読み込む関数、`NotFoundData`・`NotFoundComponent` はページが無いときの表示 | (必須) |
 | `tabs` | ページのタブ。`{ ページの id: { selected, list } }`。既定のタブに重ねる ([ページのタブとパネルを足す](#ページのタブとパネルを足す)) | `{}` |
 | `panels` | タブの code → パネルの部品。`{ ページの id: { code: 部品 } }`。既定に重ねる | `{}` |
+| `registry` | アプリのパネルを名前で登録する。`{ panels: { 名前: 部品 } }`。タブの `panel` で使う (下の「自分のパネルを名前で登録する」。0.16.0 以降) | `{ panels: {} }` |
 | `help` | Help の内容 (`sections`。部品の配列) | iHub の 3 つ |
 | `github` | GitHub の個人用アクセストークン (`token`) | 無し |
 | `diagrams` | d3.* で描く図の設定。`{ er, tm, classes, std, scd, overview, schedule }` のそれぞれに `{ grid }` (クラス図は `{ grid, header }`)。`grid` は、d3.* の `grid` の設定で、既定の `{ draw: false }` (グリッド線を描かない。0.7.0 以降) に重ねて渡す ([図のグリッド線](#図のグリッド線を消す))。`classes.header` は、クラスの箱のヘッダーの色 ([クラス図](#クラス図)) | 7 つの図とも `{ grid: { draw: false } }` |
@@ -142,7 +143,7 @@ tabs: {
 ```
 
 タブには、`panel` (パネルの名前) と `props` (パネルに渡す値) も書けます。(0.15.0 以降)
-`panel` には、iHub が持っているパネルの名前を書きます。(名前の一覧は、下の「パネルの名前」)
+`panel` には、iHub が持っているパネルの名前か、アプリが `registry.panels` に登録した名前を書きます。(iHub の名前の一覧は、下の「パネルの名前」)
 `props` は、パネルの部品に、そのまま渡します。
 `panels` に部品を渡さなくても、名前だけでパネルを出せます。
 
@@ -162,7 +163,7 @@ tabs: {
 - パネルは、次の順で探します。
   1. 設定の `panels[ページの id][code]`
   2. `TabbedPage` に渡した `panels[code]`
-  3. タブの `panel` の名前
+  3. タブの `panel` の名前 (ihub.core の登録表と、アプリの `registry.panels`)
 - `panel` も、`panels` の部品も無いタブは、中身が空のままです。(エラーにはなりません)
 
 `panels[ページの id][code]` は、既定のパネルを上書きします。
@@ -239,6 +240,118 @@ export default function MyPage () {
 (`BridgeCockpit`・`Ddd*`・`Bpmn*`・`Account*`・`MessagesModel`・`ScreenTransitionDiagram`・`SystemConfigurationDiagram` は、`panels` では公開していません。名前でだけ使えます。`BridgeOverview`・`BridgeSchedule`・`Sogh*` は、`panels.bridge.Overview` のように、入れ子で公開しています)
 名前の元は、`packages/ihub.core/src/components/panels/registry.js` です。
 どのタブがどの名前を使っているかは、`packages/ihub.core/src/definitions/pages.js` にあります。
+
+## data/ でタブとパネルを変える
+
+0.16.0 以降は、ページのタブとパネルを、`data/ui/pages.json` にも書けます。
+コードを書き換えずに、JSON を直すだけで、タブの名前を変える・消す・足す・初めに開くタブを決められます。
+使うには、`@yanqirenshi/ihub.core` と `@yanqirenshi/ihub.srv` を、両方 0.16 以上にします。
+(片方が 0.15 以前のときは、data/ の定義は効かず、これまでどおりの画面です)
+
+形は、ページの id (`PAGE_*`) を鍵にしたオブジェクトです。
+中身は、既定のページの定義 (`definitions/pages.js` の `PAGE_DEFS`) の 1 件と同じ形です。
+
+```json
+{
+    "PAGE_API": {
+        "tabs": {
+            "selected": "dfd",
+            "list": [
+                { "code": "dfd",  "label": "DFD",  "panel": "AppDfd" },
+                { "code": "wbs",  "label": "作業" },
+                { "code": "help", "hidden": true }
+            ]
+        }
+    },
+    "PAGE_MY": {
+        "frame": "tabs",
+        "tabs": {
+            "selected": "overview",
+            "list": [
+                { "code": "overview", "label": "概要", "panel": "DddOverview" },
+                { "code": "wbs",      "label": "WBS",  "panel": "Wbs", "props": { "start_id": "1007" } }
+            ]
+        }
+    }
+}
+```
+
+| 項目 | 内容 |
+|---|---|
+| (鍵) | ページの id。`PAGE_` で始まる、大文字・数字・`_` |
+| `frame` | `"tabs"` だけ。(タブのあるページ。書かなくてもかまいません) |
+| `tabs.selected` | 初めに開くタブの `code` |
+| `tabs.list[]` | タブの一覧 |
+| `tabs.list[].code` | 必須。タブの `code`。(URL の `?tab=`)。小文字・数字・`-` |
+| `tabs.list[].label` | タブの名前 |
+| `tabs.list[].panel` | パネルの名前。(`panel` の名前の一覧は、上の「パネルの名前」。アプリの名前は、下の「自分のパネルを名前で登録する」) 大文字で始まる英数字 |
+| `tabs.list[].props` | パネルに渡す値。(JSON で書ける値だけ) |
+| `tabs.list[].hidden` | `true` のとき、そのタブを消します |
+
+書いていない項目は、既定のままです。
+スキーマに無い項目 (`lable` などの書き間違い) は、`ihub-srv check` が止めます。
+
+重ね方は、設定の `tabs` と同じです。(上の「`tabs[ページの id]` の重ね方」)
+
+- ファイルが無いときは、`{}` と同じです。何も変わりません。(ファイルは、雛形にも置いてありません)
+- 既定のページ (`PAGE_DEFS` にある id) に書いたときは、既定のタブに重ねます。`code` が同じタブは、書いた項目だけが変わります。(`panel`・`props` を書かなければ、既定のまま残ります。`props` は、書くと丸ごと置き換わります) 無い `code` は、末尾に足します。`hidden: true` は、そのタブを消します。`selected` は、上書きします。
+- 既定に無いページの id を書くと、新しいページとして足せます。描くには、アプリの Router に、`<TabbedPage pageId="PAGE_MY"/>` のルートを書きます。(ルートとメニューの項目は、data/ では足せません)
+- 既定のタブを、全部入れ替えるときは、既定のタブを `hidden: true` で消して、新しいタブを足します。
+- `frame` は、`"tabs"` だけです。ページの URL (`path`)・タブの無いページ・ページの部品を名前で指す書き方は、まだありません。
+- 個人ごとに変える定義 (`data/local/`) も、まだありません。`data/ui/pages.json` は、プロジェクトで共有します。
+
+### 重なる順
+
+タブの一覧は、次の順に重ねます。(後ろほど強い)
+
+1. 既定のページの定義 (`PAGE_DEFS`)
+2. 設定の `tabs`
+3. data/ の `ui/pages`
+
+data/ が、いちばん強いです。
+設定の `tabs` で決めたタブも、data/ で変えられます。
+
+パネルの部品は、これまでどおりの順で探します。(設定の `panels[ページの id][code]` → `TabbedPage` の `panels` → タブの `panel` の名前)
+そのため、設定の `panels[ページの id][code]` で部品を差し替えたタブは、data/ で `panel` の名前を変えても、変わりません。(これまでの書き方が、そのまま動くための決まりです)
+これからは、部品を設定の `panels` で差し替えるよりも、`registry.panels` に名前で登録して、タブの `panel` で指す形をお勧めします。
+
+### 形の合わないファイルのとき
+
+- `npx ihub-srv check data` が、止まります。(スキーマに合わないとき。同じページの中で、タブの `code` が重なるときも止まります。別のページの同じ `code` は、かまいません)
+- `ihub-srv check` は、`panel` の名前が、ihub.core の登録表やアプリの `registry.panels` にあるかは、確かめません。無い名前のタブは、画面に「パネル "X" がありません。」と出ます。
+- 開いている画面で、エディタからファイルを直した瞬間に、形が合わなかったときは、画面の上にお知らせが出て、前の定義のままです。直すと、お知らせは消えます。
+- 形の合わないまま、ブラウザを読み直したときは、画面が、崩れた所だけを捨てて、残りで描きます。捨てるときは、ブラウザのコンソールに、`console.warn` を出します。
+  - 知らない項目 (書き間違い) は、その項目を捨てます。
+  - 書き方の合わない `code` (大文字など) のタブは、そのタブを捨てます。
+  - 書き方の合わない `panel` は、`panel` だけを捨てます。(タブは残ります。既定のタブに重ねるときは、既定の `panel` が残ります)
+  - `label`・`props`・`hidden`・`selected`・`frame` の型の違うものは、その項目を捨てます。
+  - ページがオブジェクトでないときは、そのページを捨てます。
+- ページの id の書き方 (`PAGE_` で始まる大文字・数字・`_`) が合わないときは、`ihub-srv check` は止めます。画面では、警告を出さずに、使われないだけです。(画面は、描くページの id でだけ、定義を探すため)
+
+## 自分のパネルを名前で登録する
+
+0.16.0 以降は、アプリのパネルを、設定の `registry.panels` に、名前で登録できます。
+登録した名前は、タブの `panel` (data/ の `ui/pages`・設定の `tabs`) で使えます。
+
+```jsx
+import Dfd from './components/panels/Dfd.js';
+
+// 部品は、モジュールの中で 1 つだけ作る。
+const config = {
+    // (省略)
+    registry: { panels: { AppDfd: Dfd } },
+};
+```
+
+```json
+{ "PAGE_BATCHS": { "tabs": { "list": [{ "code": "dfd", "label": "DFD", "panel": "AppDfd" }] } } }
+```
+
+- 名前は、大文字で始まる英数字です。(例: `AppDfd`)
+- ihub.core のパネルの名前 (上の「パネルの名前」) と同じ名前は、使えません。起動したときに、「registry.panels の Wbs は、iHub のパネルと同じ名前です。」のエラーで止まります。(ihub.core が、あとから同じ名前のパネルを足したときも、黙って入れ替わらないようにするためです) アプリの名前を前に付ける (`AppDfd`・`UkiyoDfd` など) ことをお勧めします。
+- 部品が無い (`undefined`) ときも、起動したときに、エラーで止まります。
+- 部品は、`({ ...props, tab })` を受け取る関数の部品です。(`panels` で渡すものと同じ)
+- ihub.core の名前の一覧は、`import { PANEL_NAMES } from '@yanqirenshi/ihub.core'` で読めます。(文字列の配列。部品の表そのものは、公開していません)
 
 ## Help を差し替える
 

@@ -232,13 +232,26 @@ domain が local のコレクション (例: local/account_menus) は、個人�
 data/local/ に保存し、git では共有しません。
 ファイルが無いときは、スキーマの default を返します。
 
+## 画面の定義 (ui/pages)
+
+`data/ui/pages.json` (ドメイン `ui`・コレクション `pages`) は、画面 (`@yanqirenshi/ihub.core`) のページのタブとパネルを変える定義です。(0.16.0 以降。yanqirenshi/iHub#310)
+ページの id (`PAGE_` で始まる大文字・数字・`_`) を鍵にしたオブジェクトで、各ページに `frame` (`"tabs"` だけ)・`tabs.selected`・`tabs.list[]` (`code` が必須。`label`・`panel`・`props`・`hidden`) を書きます。
+形は、`src/schemas/ui/pages.schema.json` で決めています。
+`additionalProperties: false` なので、書き間違いは止まります。
+
+- ファイルが無いときは、`{}` を返します。(`default` があるため。`ihub-srv check` も通ります。雛形の `data/` にも、置きません)
+- ルール: 1 つのページの中で、タブの `code` が重ならないこと。(別のページの同じ `code` は、かまいません。`ihub-srv check` と、書き込みの検証の、どちらも)
+- `panel` の名前が、画面の登録表にあるかは、確かめません。(登録表は、画面にしか無いため。無い名前は、画面に「パネル "X" がありません。」と出ます)
+- 読み書きは、汎用の API (`GET /api/data`・`GET`・`PATCH`・`PUT /api/ui/pages`) です。新しい API はありません。`PATCH` は JSON Merge Patch なので、ページを消すときは `{ "PAGE_MY": null }` を送ります。
+- 使い方と、画面での重ね方は、[カスタマイズ](https://github.com/yanqirenshi/iHub/blob/main/docs/src/content/customize.md) の「data/ でタブとパネルを変える」にあります。
+
 ## ファイルが無くてもよいコレクション
 
 スキーマに `default` があるコレクションは、ファイルが無くても起動できます。(0.6.0 以降)
 ファイルが無いときは、`default` を返し、`default` のデータとしてルールも検査します。
 最初に書き込んだときに、ファイルを作ります。
 
-いまは、local のコレクションと、クラス図 (`classes/classes`・`classes/relationships`。`default` は `[]`)、マスタースケジュール (`master_schedule/projects`・`master_schedule/wbs`・`master_schedule/workpackages`・`master_schedule/milestones`。`default` は `[]`) が当てはまります。
+いまは、local のコレクションと、画面の定義 (`ui/pages`。`default` は `{}`。0.16.0 以降)、クラス図 (`classes/classes`・`classes/relationships`。`default` は `[]`)、マスタースケジュール (`master_schedule/projects`・`master_schedule/wbs`・`master_schedule/workpackages`・`master_schedule/milestones`。`default` は `[]`) が当てはまります。
 クラス図は 0.6.0 で、マスタースケジュールは 0.7.0 (マイルストーンは 0.10.0) で足したので、`data/classes/`・`data/master_schedule/` の無いアプリでも、今までどおり動くようにしています。
 
 ## マスタースケジュール (艦橋の Schedule タブ)

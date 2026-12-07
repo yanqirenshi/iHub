@@ -9,11 +9,11 @@ iHub のタブのあるページ (`pages.Data` など) は、この部品で描�
 
 描くときは、次の順に決めます。
 
-1. タブの一覧と、選んでいるタブを、`usePageTabs(pageId)` で決めます。(既定のタブに、設定の `tabs[pageId]` を重ねたもの。選んでいるタブは URL の `?tab=`)
+1. タブの一覧と、選んでいるタブを、`usePageTabs(pageId)` で決めます。(既定のタブに、設定の `tabs[pageId]` と、0.16.0 以降は data/ の `ui/pages` を重ねたもの。選んでいるタブは URL の `?tab=`)
 2. 選んだタブのパネルを、次の順で探します。
    1. 設定の `panels[pageId][code]`
    2. `panels` (props) の `[code]`
-   3. タブの `panel` の名前。(パネルの登録表から引く。名前の一覧は、[カスタマイズ](#/customize) の「パネルの名前」)
+   3. タブの `panel` の名前。(パネルの登録表から引く。名前の一覧は、[カスタマイズ](#/customize) の「パネルの名前」。0.16.0 以降は、アプリが設定の `registry.panels` に登録した名前も引けます)
 3. [FrameTabs](#/components/assemblies/FrameTabs) で枠とタブを描き、その中に、見つけたパネルを描きます。タブの `props` があれば、パネルに渡します。
 
 タブを押すと、URL の `?tab=` が、押したタブの `code` になります。(例: `/batchs?tab=dfd`)

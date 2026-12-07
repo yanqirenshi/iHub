@@ -4,6 +4,20 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.16.0 (2026-12)
+
+### 追加 (data/ の画面の定義・アプリのパネルの登録。yanqirenshi/iHub#310)
+
+- `data/ui/pages.json` の画面の定義を、既定 (`PAGE_DEFS`) と設定の `tabs` に重ねる。重ねる順は、`PAGE_DEFS` → 設定の `tabs` → data/ の `ui/pages` で、data/ がいちばん強い。`PAGE_DEFS` に無いページの id は、新しいページとして足せる。(描くには、アプリの Router に `<TabbedPage pageId="…"/>` のルートが要る) ファイルが無い・古い ihub.srv のときは、これまでどおり。
+- 形の崩れた `ui/pages` は、ihub.srv のスキーマと同じ決まりで、捨てて `console.warn` を出し、残りで描く。(知らない項目・書き方の合わない `code` (そのタブ)・`panel` (`panel` だけ)・ページがオブジェクトでないとき (そのページ)) ページの id が `PAGE_` で始まる書き方に合わないときは、画面は警告を出さず、使わない。(`ihub-srv check` は止める)
+- 設定に `registry: { panels: { 名前: 部品 } }` を足した。アプリのパネルを名前で登録し、タブの定義 (data/ の `ui/pages`・設定の `tabs`) の `panel` で使える。ihub.core の名前と同じ名前・書き方の合わない名前・部品の無い名前は、起動時のエラーになる。(アプリの名前を前に付けることを勧める)
+- `PANEL_NAMES` (ihub.core のパネルの登録表の名前の一覧) を公開した。(`PANEL_REGISTRY`・`PAGE_DEFS` は、公開しない)
+- パネルを引く順は変わらない。(設定の `panels[pageId][code]` → `<TabbedPage panels>` → 登録表の名前) 設定の `panels` で差し替えたタブは、data/ の `panel` を変えても変わらない。
+- `frame` は `tabs` だけ。ページの URL (`path`)・タブの無いページ・ページの部品を名前で指す書き方・個人ごとの定義 (`local/pages`) は、まだ無い。
+- data/ の定義を使うには、ihub.core と ihub.srv を、両方 0.16 以上にする。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.16.0` にした。
+- docs (`customize.md`・`data.md`・`update.md`・`migrate.md` など) と、この README を、0.16.0 に合わせた。`examples/data/README.md` に、書き方の例を足した。
+
 ## 0.15.0 (2026-12)
 
 ### 追加 (パネルの登録表とページの定義。yanqirenshi/iHub#300)

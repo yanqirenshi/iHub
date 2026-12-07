@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.16.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: ページのタブとパネルを、`data/ui/pages.json` (画面の定義) で変えられるようにした。(yanqirenshi/iHub#310) 詳しくは、各パッケージの CHANGELOG。
+- 画面の定義を使うには、ihub.core と ihub.srv を、両方 0.16 以上にする。(古い ihub-srv の `check` は、「ui/pages: スキーマがありません」で止まる)
+- `data/ui/pages.json` を置かず、config の `registry` を書かないアプリは、何も変わらない。
+- docs (カスタマイズ・データの管理・更新のしかた・コピー版からの移行) と、各 README を、0.16.0 に合わせた。更新のしかたに、「0.15.x から 0.16.x に上げるとき」を足した。
+
 ## 0.15.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: パネルの登録表 (名前 → 部品) と、ページの定義 (`PAGE_DEFS`。タブのあるページ 18 個・タブ 61 個) を作り、`TabbedPage` が、タブの `panel` (登録表の名前) と `props` でパネルを出すようにした。(yanqirenshi/iHub#300) 設定の `tabs` のタブに、`panel`・`props` を書ける。設定の `tabs` を、同じ `code` の既定のタブに「重ねる」ようにした (書かなかった項目は、既定のまま残る)。`TabbedPage` の `panels` は、省略できる。名前が登録表に無いときは、「パネル "X" がありません。」と出る。
