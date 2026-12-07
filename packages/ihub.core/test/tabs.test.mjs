@@ -176,3 +176,221 @@ test('TabbedPage: <Panel> に、panelKey の key を付けている (外すと�
 
     assert.match(source, /<Panel key=\{panelKey\(tab\)\}/);
 });
+
+// ---- #310: data/ の ui/pages を重ねる (pageTabs・normalizePage)・registry.panels の確かめ (checkRegistryPanels) ----
+
+import { PAGE_DEFS, PANEL_NAMES } from '../src/definitions/pages.js';
+import { checkRegistryPanels, normalizePage, pageTabs } from '../src/definitions/tabs.js';
+
+// 警告を集める。
+const collect = ()=> { const list = []; const warn = (m)=> list.push(m); warn.list = list; return warn; };
+
+test('pageTabs: ui/pages が undefined・null・{}・配列のとき、既定のまま (全ページのタブが、PAGE_DEFS と同じ)', ()=> {
+    for (const data_pages of [undefined, null, {}, [], 'x', 3])
+        for (const id of Object.keys(PAGE_DEFS))
+            assert.deepEqual(pageTabs(id, { defs: PAGE_DEFS, config_tabs: {}, data_pages }), PAGE_DEFS[id].tabs, `${id} / ${JSON.stringify(data_pages)}`);
+});
+
+test('pageTabs: config の tabs だけのとき、これまでの mergeTabs と同じ', ()=> {
+    const config_tabs = { PAGE_BATCHS: { selected: 'dfd', list: [{ code: 'dfd', label: 'DFD' }, { code: 'help', hidden: true }] } };
+
+    assert.deepEqual(pageTabs('PAGE_BATCHS', { defs: PAGE_DEFS, config_tabs }), mergeTabs(PAGE_DEFS.PAGE_BATCHS.tabs, config_tabs.PAGE_BATCHS));
+});
+
+test('pageTabs: 重ねる順は、既定 → config → data/ (data/ がいちばん強い)', ()=> {
+    const config_tabs = { PAGE_BATCHS: { selected: 'dfd', list: [{ code: 'dfd', label: 'DFD(config)', panel: 'Wbs' }, { code: 'wbs', label: '作業(config)' }] } };
+    const data_pages = { PAGE_BATCHS: { tabs: { selected: 'wbs', list: [{ code: 'dfd', label: 'DFD(data)' }, { code: 'help', hidden: true }] } } };
+
+    const tabs = pageTabs('PAGE_BATCHS', { defs: PAGE_DEFS, config_tabs, data_pages });
+
+    assert.equal(tabs.selected, 'wbs');
+    assert.deepEqual(tabs.list, [
+        { code: 'wbs', label: '作業(config)', panel: 'Wbs' },
+        { code: 'dfd', label: 'DFD(data)', panel: 'Wbs' },
+    ]);
+});
+
+test('pageTabs: data/ で、名前を変える・panel と props を変える・足す・消す。書かなかった panel・props は残る', ()=> {
+    const data_pages = {
+        PAGE_DESIGN: { tabs: { list: [
+            { code: 'wbs', label: '作業' },
+            { code: 'ui-parts', panel: 'DesignPanels' },
+            { code: 'notes', label: 'メモ', panel: 'AppNotes', props: { a: 1 } },
+            { code: 'help', hidden: true },
+        ] } },
+    };
+
+    const tabs = pageTabs('PAGE_DESIGN', { defs: PAGE_DEFS, config_tabs: {}, data_pages });
+    const by = Object.fromEntries(tabs.list.map(t=> [t.code, t]));
+
+    assert.deepEqual(by.wbs, { code: 'wbs', label: '作業', panel: 'Wbs', props: { start_id: '1' } });
+    assert.deepEqual(by['ui-parts'], { code: 'ui-parts', label: '部品', panel: 'DesignPanels' });
+    assert.deepEqual(by.notes, { code: 'notes', label: 'メモ', panel: 'AppNotes', props: { a: 1 } });
+    assert.equal('help' in by, false);
+    assert.equal(tabs.list.at(-1).code, 'notes');
+    assert.equal(tabs.selected, 'ui-parts');
+});
+
+test('pageTabs: PAGE_DEFS に無い id は、新しいページとして足せる', ()=> {
+    const data_pages = { PAGE_MY: { frame: 'tabs', tabs: { selected: 'b', list: [{ code: 'a', label: 'A', panel: 'Wbs' }, { code: 'b', label: 'B', panel: 'HelpEmpty' }] } } };
+
+    assert.deepEqual(pageTabs('PAGE_MY', { defs: PAGE_DEFS, data_pages }),
+                     { selected: 'b', list: [{ code: 'a', label: 'A', panel: 'Wbs' }, { code: 'b', label: 'B', panel: 'HelpEmpty' }] });
+    assert.deepEqual(pageTabs('PAGE_NONE', { defs: PAGE_DEFS }), { selected: null, list: [] });
+});
+
+test('pageTabs: 既定のタブを全部消して、足したタブだけにできる。初めのタブは先頭になる', ()=> {
+    const data_pages = { PAGE_BATCHS: { tabs: { list: [{ code: 'wbs', hidden: true }, { code: 'help', hidden: true }, { code: 'dfd', label: 'DFD', panel: 'Wbs' }] } } };
+
+    assert.deepEqual(pageTabs('PAGE_BATCHS', { defs: PAGE_DEFS, data_pages }), { selected: 'dfd', list: [{ code: 'dfd', label: 'DFD', panel: 'Wbs' }] });
+});
+
+test('pageTabs: 既定の値 (PAGE_DEFS・config) は、書き換えない', ()=> {
+    const before = JSON.stringify(PAGE_DEFS);
+    const config_tabs = { PAGE_API: { list: [{ code: 'wbs', label: 'x' }] } };
+    const config_before = JSON.stringify(config_tabs);
+    const data_pages = { PAGE_API: { tabs: { list: [{ code: 'wbs', props: { start_id: '9' } }] } } };
+    const data_before = JSON.stringify(data_pages);
+
+    pageTabs('PAGE_API', { defs: PAGE_DEFS, config_tabs, data_pages });
+
+    assert.equal(JSON.stringify(PAGE_DEFS), before);
+    assert.equal(JSON.stringify(config_tabs), config_before);
+    assert.equal(JSON.stringify(data_pages), data_before);
+});
+
+test('pageTabs: 形の崩れたデータは捨てて警告し、残りで描く', ()=> {
+    const warn = collect();
+    const data_pages = {
+        PAGE_API: { tabs: { selected: 5, list: [
+            { code: 'wbs', label: 7, props: 'x', hidden: false },
+            { label: 'code が無い' },
+            'タブでない',
+            { code: 'dfd', label: 'DFD', panel: 'AppDfd' },
+        ] } },
+    };
+
+    const tabs = pageTabs('PAGE_API', { defs: PAGE_DEFS, data_pages, warn });
+
+    assert.equal(tabs.selected, 'wbs');
+    assert.deepEqual(tabs.list.map(t=> t.code), ['wbs', 'help', 'dfd']);
+    assert.deepEqual(tabs.list[0], PAGE_DEFS.PAGE_API.tabs.list[0]);
+    assert.ok(warn.list.length >= 6, warn.list.join('\n'));
+    assert.ok(warn.list.every(m=> m.startsWith('ui/pages PAGE_API:')));
+});
+
+test('normalizePage: 正しいページは、そのまま (警告なし)', ()=> {
+    const warn = collect();
+    const page = { frame: 'tabs', tabs: { selected: 'a', list: [{ code: 'a', label: 'A', panel: 'Wbs', props: { start_id: '1' } }, { code: 'b-2', hidden: true }] } };
+
+    assert.deepEqual(normalizePage(page, 'PAGE_X', warn), page);
+    assert.deepEqual(warn.list, []);
+});
+
+test('normalizePage: 知らない項目 (書き間違い) は、捨てて警告する。(ページ・tabs・タブの 3 か所)', ()=> {
+    const warn = collect();
+    const page = {
+        path: '/x',
+        tabs: { selecetd: 'a', list: [{ code: 'a', lable: 'A', label: 'ok', extra: 1 }] },
+    };
+
+    assert.deepEqual(normalizePage(page, 'PAGE_X', warn), { tabs: { list: [{ code: 'a', label: 'ok' }] } });
+    assert.equal(warn.list.length, 4, warn.list.join(' / '));
+    assert.ok(warn.list.some(m=> m.includes('path')));
+    assert.ok(warn.list.some(m=> m.includes('selecetd')));
+    assert.ok(warn.list.some(m=> m.includes('lable')));
+    assert.ok(warn.list.some(m=> m.includes('extra')));
+});
+
+test('normalizePage: タブの code がスキーマの書き方 (小文字・数字・-) に合わないときは、そのタブを捨てて警告する', ()=> {
+    const bad = ['WBSX', 'Wbs', '-a', 'a_b', 'a b', '', 'あ'];
+
+    for (const code of bad) {
+        const warn = collect();
+
+        assert.deepEqual(normalizePage({ tabs: { list: [{ code }] } }, 'PAGE_X', warn), { tabs: { list: [] } }, JSON.stringify(code));
+        assert.equal(warn.list.length, 1, JSON.stringify(code));
+    }
+
+    for (const code of ['a', '0', 'a-b', 'er-diagram', 'a1-2-c']) {
+        const warn = collect();
+
+        assert.deepEqual(normalizePage({ tabs: { list: [{ code }] } }, 'PAGE_X', warn), { tabs: { list: [{ code }] } }, code);
+        assert.deepEqual(warn.list, []);
+    }
+});
+
+test('normalizePage: panel がスキーマの書き方 (大文字で始まる英数字) に合わないときは、panel だけを捨てて警告する', ()=> {
+    for (const panel of ['appDfd', 'App-Dfd', 'App_Dfd', '', 3]) {
+        const warn = collect();
+
+        assert.deepEqual(normalizePage({ tabs: { list: [{ code: 'a', label: 'A', panel }] } }, 'PAGE_X', warn), { tabs: { list: [{ code: 'a', label: 'A' }] } }, JSON.stringify(panel));
+        assert.equal(warn.list.length, 1, JSON.stringify(panel));
+    }
+});
+
+test('normalizePage: ページの id がスキーマの書き方 (PAGE_ で始まる大文字・数字・_) に合わないときは、ページごと捨てて警告する', ()=> {
+    for (const id of ['MY_PAGE', 'PAGE_my', 'PAGE_', 'page_x', 'PAGE-X']) {
+        const warn = collect();
+
+        assert.equal(normalizePage({ tabs: { list: [{ code: 'a' }] } }, id, warn), null, id);
+        assert.equal(warn.list.length, 1, id);
+    }
+
+    assert.notEqual(normalizePage({}, 'PAGE_X_1', collect()), null);
+});
+
+test('pageTabs: 確かめるのは data/ の定義だけ。config の tabs と PAGE_DEFS の、大文字の code・小文字の panel は、これまでどおり通す', ()=> {
+    const warn = collect();
+    const defs = { PAGE_X: { tabs: { selected: 'WBSX', list: [{ code: 'WBSX', label: 'X', panel: 'appPanel' }] } } };
+    const config_tabs = { PAGE_X: { list: [{ code: 'Other_1', label: 'O' }] } };
+
+    const tabs = pageTabs('PAGE_X', { defs, config_tabs, data_pages: {}, warn });
+
+    assert.deepEqual(tabs.list.map(t=> t.code), ['WBSX', 'Other_1']);
+    assert.equal(tabs.selected, 'WBSX');
+    assert.deepEqual(warn.list, []);
+
+    // data/ に同じ code を書くと、大文字の code は捨てられる。(既定のタブは、そのまま残る)
+    const merged = pageTabs('PAGE_X', { defs, config_tabs, data_pages: { PAGE_X: { tabs: { list: [{ code: 'WBSX', label: '変える' }] } } }, warn });
+
+    assert.equal(merged.list.find(t=> t.code==='WBSX').label, 'X');
+    assert.equal(warn.list.length, 1);
+});
+
+test('normalizePage: オブジェクトでないページは、捨てる (null)。frame が tabs 以外・tabs が崩れているときも、読み飛ばす', ()=> {
+    for (const bad of [null, 3, 'x', []]) {
+        const warn = collect();
+
+        assert.equal(normalizePage(bad, 'PAGE_X', warn), null);
+        assert.equal(warn.list.length, 1);
+    }
+
+    const warn = collect();
+
+    assert.deepEqual(normalizePage({ frame: 'plain', tabs: [] }, 'PAGE_X', warn), {});
+    assert.equal(warn.list.length, 2);
+
+    assert.deepEqual(normalizePage({ tabs: { list: {} } }, 'PAGE_X', collect()), { tabs: {} });
+    assert.deepEqual(normalizePage({ frame: 'tabs' }, 'PAGE_X', collect()), { frame: 'tabs' });
+});
+
+test('checkRegistryPanels: 無い・空のときは通る。正しい名前も通る', ()=> {
+    checkRegistryPanels(PANEL_NAMES, undefined);
+    checkRegistryPanels(PANEL_NAMES, null);
+    checkRegistryPanels(PANEL_NAMES, {});
+    checkRegistryPanels(PANEL_NAMES, { AppDfd: ()=> null, AppNotes: {} });
+});
+
+test('checkRegistryPanels: ihub.core の名前とぶつかったら、エラーで止める (全部の名前)', ()=> {
+    for (const name of PANEL_NAMES)
+        assert.throws(()=> checkRegistryPanels(PANEL_NAMES, { [name]: ()=> null }), new RegExp(`registry.panels の ${name} は、iHub のパネルと同じ名前`));
+});
+
+test('checkRegistryPanels: 名前の書き方が違う・部品が無い・オブジェクトでないときも、止める', ()=> {
+    assert.throws(()=> checkRegistryPanels(PANEL_NAMES, { appDfd: ()=> null }), /大文字で始まる英数字/);
+    assert.throws(()=> checkRegistryPanels(PANEL_NAMES, { 'App-Dfd': ()=> null }), /大文字で始まる英数字/);
+    assert.throws(()=> checkRegistryPanels(PANEL_NAMES, { AppDfd: undefined }), /部品がありません/);
+    assert.throws(()=> checkRegistryPanels(PANEL_NAMES, []), /オブジェクト/);
+    assert.throws(()=> checkRegistryPanels(PANEL_NAMES, 'x'), /オブジェクト/);
+});

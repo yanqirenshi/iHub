@@ -17,21 +17,23 @@ import { panelKey, resolvePanel } from '../../definitions/tabs.js';
 // パネルは、次の順で引く。(definitions/tabs.js の resolvePanel)
 //   1. 設定の panels[pageId][code]
 //   2. この panels[code]
-//   3. 登録表 (panels/registry.js) の、タブの panel の名前
+//   3. 登録表の、タブの panel の名前。(ihub.core の登録表 panels/registry.js に、設定の registry.panels を合わせたもの)
 //   4. どれも無いとき: タブに panel の名前があれば、「パネル "名前" がありません」の知らせ (UnknownPanel)。panel の名前も無ければ、何も出さない
 //
 // パネルの部品は ({ ...tab.props, tab })=> 部品。tab は、選んだタブ ({ code, label, panel, props })。props は、タブの定義の props (WBS の start_id など)。
 // タブを切り替えると、パネルは作り直す。(同じパネルを別の props で出す 2 つのタブでも、表が残らない。key は panelKey。#308)
 // 部品は、描画のたびに作り直さない。(モジュールの中で 1 つだけ作る)
 export default function TabbedPage ({ pageId, panels }) {
-    const { panels: panels_config } = useConfig();
+    const { panels: panels_config, registry } = useConfig();
+    // ihub.core の登録表に、アプリの registry.panels を合わせる。(名前のぶつかりは、resolveConfig が止めている)
+    const panel_registry = React.useMemo(()=> ({ ...PANEL_REGISTRY, ...registry.panels }), [registry]);
     const [tabs, changeTabs] = usePageTabs(pageId);
 
     const tab = tabs.list.find(t=> t.code===tabs.selected);
     const { Panel, missing } = resolvePanel(tab, {
         config_panels: panels_config[pageId],
         props_panels: panels,
-        registry: PANEL_REGISTRY,
+        registry: panel_registry,
     });
 
     return (
