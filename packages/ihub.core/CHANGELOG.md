@@ -4,6 +4,20 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.18.0 (2026-12)
+
+### 追加 (サイドメニューの項目の page。yanqirenshi/iHub#322)
+
+- サイドメニューの項目 (`config.menus.pages` の `items`) に、`page` (ページの id) を書ける。`url` は、ページの定義 (`PAGE_DEFS` → data/ の `ui/pages`) の `path` (配列なら先頭) から作る。data/ で `path` を変えても、メニューが追いつく。
+- `page` と `url` の両方を書いたときは、`page` が先。`page` が解けない項目 (ページの定義に無い id・`path` が無い・先頭の `path` に `:パラメータ` がある・`page` が文字列でない) は、`url` があればそれを使い、無ければ、`console.warn` を出して外す。`page` も `url` も無い項目も、警告を出して外す。`url` だけの項目は、これまでどおり。
+- サイドメニューの強調を、いま出しているページの id で決めるようにした。順は、いま出しているページの id と `page` が同じ項目 (開いているメニューのページを先に) → URL の頭と `url` が同じ項目 → 先頭の項目。手書きの `<Route>` のページは、ページの id が無いので、URL の頭から決める。タブのページは、手書きの `Router.js` でも、ページの id が分かる。
+- ストアのメニュー (`accountMenuSlice`)・メニューの `code`・個人の設定 (`data/local/account_menus.json`) は、変えていない。
+- 参照アプリと雛形の `src/config/ACCOUNT_MENUS.js` の 33 項目を、`url` から `page` に替えた。作られる `url` は、これまでと同じ。
+- 古い ihub.core (0.17 以前) では、`page` だけの項目は、`url` が無いので動かない。(`page` と `url` の両方を書くと、どちらの版でも動く) 雛形の `package.json` は、`^0.18.0` を指す。
+- 同じメニューのページの中に、同じ `url` になる項目を 2 つ置くと、メニューの部品の `key` が重なり、React のエラーが出る。(注意書きを docs に足した)
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.18.0` にした。
+- docs (`customize.md`・`update.md`・`migrate.md`) と、この README を、0.18.0 に合わせた。
+
 ## 0.17.0 (2026-12)
 
 ### 追加 (ルートを、ページの定義から作る。yanqirenshi/iHub#316)

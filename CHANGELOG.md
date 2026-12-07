@@ -10,6 +10,14 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.18.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`: サイドメニューの項目に、`url` のかわりに、`page` (ページの id) を書けるようにした。(yanqirenshi/iHub#322) `url` は、ページの定義の `path` (配列なら先頭) から作る。data/ で `path` を変えても、メニューが追いつく。詳しくは、ihub.core の CHANGELOG。
+- 参照アプリ・雛形の `src/config/ACCOUNT_MENUS.js` の項目を、全部 `page` に替えた。メニューの `code`・並び・個人の設定は、変えていない。
+- `url` だけを書いた項目は、これまでどおり動く。古い ihub.core (0.17 以前) では、`page` だけの項目は動かない。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
+- docs (カスタマイズ・更新のしかた・コピー版からの移行) と、ihub.core の README を、0.18.0 に合わせた。更新のしかたに、「0.17.x から 0.18.x に上げるとき」を足した。
+
 ## 0.17.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: ページの URL (`path`) を `data/ui/pages.json` に書けるようにし、ルートを、ページの定義から作れるようにした。(yanqirenshi/iHub#316) 詳しくは、各パッケージの CHANGELOG。

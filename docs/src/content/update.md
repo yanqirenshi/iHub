@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.17.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.17.0` は 0.17.x だけを指します。minor (0.18.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.18.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.18.0` は 0.18.x だけを指します。minor (0.19.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.17.0 @yanqirenshi/ihub.srv@^0.17.0
+npm install @yanqirenshi/ihub.core@^0.18.0 @yanqirenshi/ihub.srv@^0.18.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.17.0
-`-- @yanqirenshi/ihub.srv@0.17.0
++-- @yanqirenshi/ihub.core@0.18.0
+`-- @yanqirenshi/ihub.srv@0.18.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.17.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.18.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.17.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.18.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.17.0 --package=@yanqirenshi/ihub.srv@0.17.0 -- ihub-srv init --app ../ihub-template-0.17.0
+npx --yes --package=@yanqirenshi/ihub.core@0.18.0 --package=@yanqirenshi/ihub.srv@0.18.0 -- ihub-srv init --app ../ihub-template-0.18.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -414,6 +414,51 @@ module.exports = function (app) {
 ### 変わるところ
 
 - 先頭がパラメータの `path` (`/:x`) は、知らない 1 段の URL を、すべて拾います。(新しい書き方なので、これまでのアプリには影響しません)
-- data/ で、既定のページの `path` を変えると、新しい URL で開けますが、サイドメニューの項目は、元の URL のままです。(メニューが、ページの id を指すようになるまでの注意です)
+- data/ で、既定のページの `path` を変えると、新しい URL で開けますが、サイドメニューの項目は、元の URL のままです。(0.18.0 以降は、項目に `page` を書くと、メニューも追いつきます)
 
 設定の `tabs`・`panels`・`registry.panels` の形と、`data/ui/pages.json` のこれまでの書き方は、変わりません。
+
+## 0.17.x から 0.18.x に上げるとき
+
+0.18.0 では、データのフォーマットは、0.17.x から変わっていません。
+設定の形も、これまでの書き方は、そのまま効きます。(`menus` の項目に、`page` を書けるようになっただけです)
+`@yanqirenshi/ihub.srv` は、コードの変更はありません。(版だけ、そろえました)
+`package.json` の 2 つのパッケージの範囲を `^0.18.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.17.0` は、0.18.x を入れません。`npm update` だけでは、0.17.x のままです)
+図のライブラリの版は、0.17.x から変わっていません。
+画面は、変わりません。
+
+### できるようになったこと
+
+- サイドメニューの項目に、`url` のかわりに、`page` (ページの id) を書けます。`url` は、ihub.core が、ページの定義の `path` (配列なら先頭) から作ります。`page` と `url` の両方を書いたときは、`page` が先です。([カスタマイズ](#/customize) の「サイドメニューの項目に page を書く」)
+- data/ で既定のページの `path` を変えても、`page` を書いた項目は、メニューが追いつきます。
+- サイドメニューの強調が、いま出しているページの id で決まります。(いま出しているページの id → URL の頭 → 先頭の項目の順)
+
+### 手書きのままで使うとき
+
+何もしなくてかまいません。
+`url` だけを書いた項目は、これまでどおり動きます。
+
+### url を page に替えるとき
+
+`src/config/ACCOUNT_MENUS.js` の項目の `url` を、そのページの id の `page` に替えます。(参照アプリと雛形は、全部の項目を `page` に替えました)
+替えると、次のことがよくなります。
+
+- `path` を、data/ の `ui/pages` の 1 か所に書けば済みます。(メニューの `url` を、同じ URL に直さなくてかまいません)
+- data/ で `path` を変えても、メニューから、新しい URL に行けます。強調も、ページの id で見つかります。
+
+替える前に、次の点を確かめます。
+
+- 項目の `code` は、そのままにします。(個人の設定 `data/local/account_menus.json` の鍵なので、変えると、保存した on/off が効かなくなります)
+- `page` に書くページの id は、ページの定義にあるものにします。(一覧は、[カスタマイズ](#/customize) の「ページの URL (path) とルート」と、ihub.core の README の「ページの id」)
+- `page` を、`path` に `:パラメータ` があるページ (`PAGE_WBS_NODE` など) や、`path` の無いページに向けると、その項目は外れます。(`url` があれば、`url` を使います)
+- 同じメニューのページの中に、同じ URL になる項目を 2 つ置かないでください。
+
+### 手で直すところ
+
+- 古い ihub.core (0.17 以前) は、`page` を知りません。`page` だけの項目は、押しても移れません。ihub.core を、0.18 以上にしてから、`page` に替えてください。(両方を書くと、どちらの版でも動きます)
+- ihub.core を上げても、アプリの `src/config/ACCOUNT_MENUS.js` は、書き換わりません。`page` に替えるのは、アプリで直します。
+
+### 変わるところ
+
+- サイドメニューの強調の決め方が、ページの id を先に見るようになりました。`url` だけの項目と、手書きの `<Route>` のページは、これまでどおり、URL の頭で決まります。
