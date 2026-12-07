@@ -1,5 +1,7 @@
 // ページの定義。(import しない、素のデータ。node --test で、そのまま検査できる)
-// タブのあるページ (frame: 'tabs') の、タブの一覧と、各タブに出すパネルの名前。
+// ページの一覧。path は、ページの URL (文字列か、その配列。配列の先頭が、そのページの URL。残りは、同じページを出す別の URL。:name で URL のパラメータを書ける)。
+// frame が 'tabs' のページは、タブの一覧と、各タブに出すパネルの名前を持つ。frame が 'component' のページは、ページの部品の名前 (component) を持つ。
+// path は <PageRoutes> (definitions/routes.js の pageRoutes) がルートにする。/api/ で始めない。(yanqirenshi/iHub#316)
 //   selected … 初めに開くタブの code。(URL の ?tab= が無いときに開く)
 //   list     … タブの一覧。code・label のほかに、panel (パネルの登録表 components/panels/registry.js の名前) と、props (パネルに渡す値) を持つ
 // ページの id (PAGE_*)・タブの code は、URL の ?tab=・設定の tabs/panels の鍵なので、変えない。
@@ -8,6 +10,7 @@
 // (yanqirenshi/iHub#300)
 export const PAGE_DEFS = {
     PAGE_API: {
+        path: '/api',
         frame: 'tabs',
         tabs: {
             selected: 'wbs',
@@ -18,6 +21,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_BATCHS: {
+        path: '/batchs',
         frame: 'tabs',
         tabs: {
             selected: 'wbs',
@@ -28,6 +32,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_BPMN: {
+        path: '/bpmn',
         frame: 'tabs',
         tabs: {
             selected: 'palettes',
@@ -40,6 +45,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_BRIDGE: {
+        path: '/',
         frame: 'tabs',
         tabs: {
             selected: 'cockpit',
@@ -51,6 +57,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_BUSINESS: {
+        path: '/business',
         frame: 'tabs',
         tabs: {
             selected: 'tm',
@@ -68,6 +75,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_CLASSES: {
+        path: '/classes',
         frame: 'tabs',
         tabs: {
             selected: 'class-diagram',
@@ -79,6 +87,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_DATA: {
+        path: '/data',
         frame: 'tabs',
         tabs: {
             selected: 'er-diagram',
@@ -90,6 +99,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_DDD: {
+        path: '/ddd',
         frame: 'tabs',
         tabs: {
             selected: 'layer-architecture',
@@ -104,6 +114,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_DESIGN: {
+        path: '/design',
         frame: 'tabs',
         tabs: {
             selected: 'ui-parts',
@@ -118,6 +129,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_DEVOPS: {
+        path: '/devops',
         frame: 'tabs',
         tabs: {
             selected: 'wbs',
@@ -128,6 +140,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_MARKETS: {
+        path: '/markets',
         frame: 'tabs',
         tabs: {
             selected: 'wbs',
@@ -138,6 +151,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_MESSAGES: {
+        path: '/message',
         frame: 'tabs',
         tabs: {
             selected: 'wbs',
@@ -149,6 +163,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_ORGANIZATIONS: {
+        path: '/organizations',
         frame: 'tabs',
         tabs: {
             selected: 'wbs',
@@ -159,6 +174,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_SCREENS: {
+        path: '/screens',
         frame: 'tabs',
         tabs: {
             selected: 'screen-transition-diagram',
@@ -170,6 +186,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_SYSTEMS: {
+        path: '/system-environment',
         frame: 'tabs',
         tabs: {
             selected: 'system-configuration-diagram',
@@ -181,6 +198,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_ACCOUNT: {
+        path: '/account',
         frame: 'tabs',
         tabs: {
             selected: 'menus',
@@ -192,6 +210,7 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_EXTERNAL_RESOURCES: {
+        path: '/external-resources',
         frame: 'tabs',
         tabs: {
             selected: 'wbs',
@@ -201,6 +220,15 @@ export const PAGE_DEFS = {
         },
     },
     PAGE_SCRUM: {
+        path: [
+            '/scrum',
+            '/scrum/users/:login/projects',
+            '/scrum/users/:login/repositories/:repository',
+            '/scrum/users/:login/repositories/:repository/issues/:number',
+            '/scrum/users/:login/repositories/:repository/pull/:num',
+            '/scrum/users/:login/repositories/:repository/actions/:num',
+            '/scrum/users/:login/repositories/:repository/discussions/:num',
+        ],
         frame: 'tabs',
         tabs: {
             selected: 'projects',
@@ -211,6 +239,107 @@ export const PAGE_DEFS = {
                 { code: 'help', label: 'Help', panel: 'HelpEmpty' },
             ],
         },
+    },
+    // タブでないページ (frame: 'component')。component は、ページの登録表 (components/pages/registry.js) の名前。
+    PAGE_HELP: {
+        path: '/help',
+        frame: 'component',
+        component: 'Help',
+    },
+    PAGE_WBS: {
+        path: '/wbs',
+        frame: 'component',
+        component: 'Wbs',
+    },
+    PAGE_WBS_NODE: {
+        path: '/wbs/:wbs_id',
+        frame: 'component',
+        component: 'WbsNode',
+    },
+    PAGE_SCRUM_PROJECT: {
+        path: '/scrum/users/:login/projects/:number',
+        frame: 'component',
+        component: 'ScrumProject',
+    },
+    PAGE_SCRUM_PROJECT_ITEM: {
+        path: '/scrum/users/:login/projects/:number/items/:id',
+        frame: 'component',
+        component: 'ScrumProjectItem',
+    },
+    PAGE_SYSTEMIC_DESIGN: {
+        path: '/systemic-design',
+        frame: 'component',
+        component: 'SystemicDesign',
+    },
+    PAGE_SYSTEMIC_DESIGN_CONTENTS: {
+        path: '/systemic-design/:name',
+        frame: 'component',
+        component: 'SystemicDesignContents',
+    },
+    PAGE_ACTIONS: {
+        path: '/actions',
+        frame: 'component',
+        component: 'Actions',
+    },
+    PAGE_SYSTEM_DYNAMICS: {
+        path: '/system-dynamics',
+        frame: 'component',
+        component: 'SystemDynamics',
+    },
+    PAGE_AUTH: {
+        path: '/auth',
+        frame: 'component',
+        component: 'Auth',
+    },
+    PAGE_DOCS_CLASSES: {
+        path: '/class-diagram',
+        frame: 'component',
+        component: 'DocsClasses',
+    },
+    PAGE_DOCS_CUSTOMER_JOURNEY_MAP: {
+        path: '/customer-journey-map',
+        frame: 'component',
+        component: 'DocsCustomerJourneyMap',
+    },
+    PAGE_DOCS_ER: {
+        path: '/er',
+        frame: 'component',
+        component: 'DocsER',
+    },
+    PAGE_DOCS_PAD: {
+        path: '/pad',
+        frame: 'component',
+        component: 'DocsPAD',
+    },
+    PAGE_DOCS_PROCEDURES: {
+        path: '/procedures',
+        frame: 'component',
+        component: 'DocsProcedures',
+    },
+    PAGE_DOCS_SCREEN_TRANSITION_DIAGRAM: {
+        path: '/screen-transition-diagram',
+        frame: 'component',
+        component: 'DocsScreenTransitionDiagram',
+    },
+    PAGE_DOCS_TM: {
+        path: '/tm',
+        frame: 'component',
+        component: 'DocsTM',
+    },
+    PAGE_DOCS_UML: {
+        path: '/uml',
+        frame: 'component',
+        component: 'DocsUML',
+    },
+    PAGE_DOCS_USE_CASE: {
+        path: '/use-case',
+        frame: 'component',
+        component: 'DocsUseCase',
+    },
+    PAGE_DOCS_USER_SCENARIO: {
+        path: '/user-scenario',
+        frame: 'component',
+        component: 'DocsUserScenario',
     },
 };
 
@@ -256,4 +385,30 @@ export const PANEL_NAMES = [
     'TmIdentifiers',
     'TmRelationships',
     'Wbs',
+];
+
+// ihub.core のページの登録表 (components/pages/registry.js) の名前の一覧。(index.js から公開している。PAGE_DEFS の component は、この中の名前)
+// アプリが config の registry.pages で足す名前は、これと同じにできない。(resolveConfig が止める)
+// 登録表と食い違わないことは、test/pages.test.mjs で確かめている。
+export const PAGE_COMPONENT_NAMES = [
+    'Actions',
+    'Auth',
+    'DocsClasses',
+    'DocsCustomerJourneyMap',
+    'DocsER',
+    'DocsPAD',
+    'DocsProcedures',
+    'DocsScreenTransitionDiagram',
+    'DocsTM',
+    'DocsUML',
+    'DocsUseCase',
+    'DocsUserScenario',
+    'Help',
+    'ScrumProject',
+    'ScrumProjectItem',
+    'SystemDynamics',
+    'SystemicDesign',
+    'SystemicDesignContents',
+    'Wbs',
+    'WbsNode',
 ];

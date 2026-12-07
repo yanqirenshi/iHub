@@ -13,7 +13,7 @@ export { ConfigProvider, useConfig, resolveConfig, DEFAULT_CONFIG, clientHeaderN
 export { createStore } from './redux/store.js';
 
 // ihub.core のパネルの登録表の名前の一覧。(タブの定義 (data/ui/pages・設定の tabs) の panel に書ける名前。アプリが registry.panels で足す名前は、これと重ねられない)
-export { PANEL_NAMES } from './definitions/pages.js';
+export { PANEL_NAMES, PAGE_COMPONENT_NAMES } from './definitions/pages.js';   // PAGE_COMPONENT_NAMES は、ページの登録表の名前 (registry.pages で足す名前は、これと重ねられない)
 
 // 部品
 export * as pages from './components/pages/index.js';
