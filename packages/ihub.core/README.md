@@ -82,7 +82,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 | 項目 | 内容 | 既定 |
 |---|---|---|
 | `app.name` | 画面の名前。書き込んだ画面の id を API サーバーへ送るヘッダー名 (`X-{name}-Client`) に使う。API サーバー (`ihub-srv --app-name`・`createApp` の `app_name`) と同じ名前にする | `iHub` |
-| `menus` | サイドメニュー。`pages` は既定のページ、`makePages` は個人の設定 (on/off) を反映したページを作る関数 | (必須) |
+| `menus` | サイドメニュー。`pages` は既定のページ、`makePages` は個人の設定 (on/off) を反映したページを作る関数。項目は、`page` (ページの id。0.18.0 以降) か `url` で、ページを指す (下の「サイドメニューの項目に page を書く」) | (必須) |
 | `menuColors` | サイドメニューの色 (`background`・`text`・`avatar`) | `{}` |
 | `colors` | 配色 (`base`・`main`・`sub`・`accent`)。CSS の色 (`'#rrggbb'`) | `{}` |
 | `operators` | ドック。`items` はボタンの一覧、`Leafs` は吹き出しの中身、`labels` は `{ withIcons, withoutIcons }` | (必須) |
@@ -466,12 +466,54 @@ const config = {
 
 (`Docs` で始まる部品の名前は、`docPages.*` の名前の前に `Docs` を付けたものです。docs の Class 図の URL は、`/classes` ではなく、`/class-diagram` です)
 
+### サイドメニューの項目に page を書く
+
+0.18.0 以降は、サイドメニューの項目 (`src/config/ACCOUNT_MENUS.js`) に、`url` のかわりに、`page` (ページの id) を書けます。
+`url` は、ihub.core が、ページの定義の `path` (配列なら先頭) から作ります。
+data/ で `path` を変えても、メニューが追いつきます。(`url` を書き直さなくてかまいません)
+
+```js
+{ code: 'markets', page: 'PAGE_MARKETS', label: '市場', icon: ICONS.markets },
+```
+
+| 書き方 | 動き |
+|---|---|
+| `page` だけ | ページの `path` から、`url` を作ります |
+| `url` だけ | これまでどおり、その `url` です |
+| `page` と `url` の両方 | `page` が先です。(`page` が解けないときだけ、`url` を使います) |
+
+`page` が解けない項目は、次のとおりです。
+`url` があれば、`url` を使います。
+`url` が無ければ、ブラウザのコンソールに警告を出して、その項目を外します。(押しても開けない項目を、出さないためです)
+
+- `page` の id が、どのページの定義にも無い。
+- そのページに、`path` が無い。(data/ で、タブだけを重ねたページなど)
+- そのページの先頭の `path` に、`:パラメータ` がある。(`PAGE_WBS_NODE` の `/wbs/:wbs_id` など。押しても開けません)
+- `page` が、文字列でない。
+
+`page` も `url` も無い項目も、警告を出して外します。
+メニューの `code`・並び・`active`・個人の設定 (`data/local/account_menus.json`) は、これまでどおりです。
+
+サイドメニューで強調する項目は、次の順で決めます。
+
+1. いま出しているページの id と、`page` が同じ項目。(開いているメニューのページ (iHub・Docs・Etc) の中を先に探します)
+2. 見つからないときは、URL の頭 (`/business/xxx` なら `/business`) と、項目の `url` が同じ項目。(`page` から作った `url` も、同じに比べます)
+3. それでも見つからないときは、先頭の項目。(メニューに無いページ・個人の設定で隠した項目のページ)
+
+そのため、data/ で `path` を変えたページも、メニューの強調が、ページの id で見つかります。
+手書きの `<Route>` のページは、ページの id が無いので、2 から決めます。
+
+注意:
+
+- 1 つのメニューのページ (iHub・Docs・Etc のどれか 1 つ) の中に、同じ `url` になる項目を、2 つ置かないでください。(同じページを指す `page` を 2 回書く・`page` と `url` で同じ先を指す、など。メニューの部品が `url` を `key` に使うので、React のエラーが出ます。`wbs` のように、別のメニューのページに、同じ `code` の項目を置くのは、かまいません)
+- 古い ihub.core (0.17 以前) は、`page` を知りません。`page` だけの項目は、`url` が無いので、押しても移れません。`page` と `url` の両方を書くと、どちらの版でも動きます。(雛形の `package.json` は、0.18 以上を指します)
+
 ### 決まりと注意
 
 - `path` が重なるときは、`ihub-srv check` が止めます。(別のページの間でも、配列の中でも)
 - 既定のページと同じ `path` を data/ に書いたときは、`ihub-srv check` は通ります。画面は、警告を出して、既定のページを残します。(data/ のページは、使われません)
 - 既定の `frame: "component"` のページの部品を差し替えるときは、`frame: "component"` も一緒に書きます。(`component` だけを書くと、`ihub-srv check` が止めます)
-- data/ で、既定のページの `path` を変えると、新しい URL で開けます。ただし、サイドメニューの項目の URL は、元のままです。メニューから行くと、何も出ません。(メニューが、ページの id を指すようになるまでの注意です。`src/config/ACCOUNT_MENUS.js` の `url` も、同じ URL に替えてください)
+- data/ で、既定のページの `path` を変えると、新しい URL で開けます。サイドメニューの項目が `page` を書いているときは、メニューも、新しい URL に追いつきます。(上の「サイドメニューの項目に page を書く」) `url` だけを書いた項目は、元の URL のままなので、メニューから行くと、何も出ません。`page` に替えるか、`url` を新しい URL に直してください。
 - `/:x` のように、先頭がパラメータの `path` は、`ihub-srv check` を通ります。知らない 1 段の URL を、すべて拾います。
 - 古い `ihub-srv` (0.16 以前) の `check` は、`path` を書いた `ui/pages` を止めます。
 

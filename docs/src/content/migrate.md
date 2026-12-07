@@ -431,6 +431,16 @@ const config = {
 - iHub のマニュアル ([docs/src/content](https://github.com/yanqirenshi/iHub/tree/main/docs/src/content)) へのリンクに替える。(アプリの `docs/` は、アプリ固有の説明だけにする)
 - アプリの説明に書き直す。(「iHub を、npm のパッケージで使っているアプリ」として、`about`・`setup`・`structure`・`update` などを書き直し、ほかのページは、`src/ihub/`・`server/` を指している行を直す) 見つけ方は、`grep -rn "src/ihub\|server/\|コピー" docs/src`
 
+### サイドメニューの項目を、page にする (0.18.0 以降)
+
+コピー版の `ACCOUNT_MENUS.js` (`src/config/` に移したもの) は、項目が `url` でページを指しています。
+そのままで、動きます。
+0.18.0 以降は、`url` を `page` (ページの id) に替えられます。
+`url` は、ihub.core が、ページの定義の `path` から作ります。
+`path` を data/ の `ui/pages` で変えても、メニューが追いつくのが、よい点です。
+項目の `code` は、変えないでください。(個人の設定の鍵です)
+(書き方・注意は、[カスタマイズ](#/customize) の「サイドメニューの項目に page を書く」)
+
 ### 7. 動きを確かめる
 
 ```
