@@ -1,7 +1,7 @@
 // WBS のノードに、アプリが項目を足す拡張 (extensions.schemas_dir の wbs/*.extension.json)。(0.14.0 から。yanqirenshi/iHub#281)
-import { test, beforeEach } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -43,6 +43,11 @@ function writeExtension (name, extension) {
 }
 
 // 雛形のデータに、ワークパッケージ 2 つ (足した項目のあるもの・無いもの) を足す。拡張は、ワークパッケージにだけ置く。
+// 作った一時フォルダは、テストの終わりに消す。(失敗したテストでも、afterEach は呼ばれる)
+afterEach(()=> {
+    rmSync(dir, { recursive: true, force: true });
+});
+
 beforeEach(()=> {
     dir = mkdtempSync(join(tmpdir(), 'ihub-wbs-ext-'));
     data_dir = join(dir, 'data');

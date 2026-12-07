@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,6 +8,22 @@ import { createApp } from '../src/app.mjs';
 import { safeReturnTo } from '../src/github.mjs';
 
 const HOST = 'localhost:3000';
+
+// 一時フォルダを作り、控える。ファイルの終わり (テストが失敗したときも) に、まとめて消す。
+const tmp_dirs = [];
+
+function makeTmp (prefix) {
+    const dir = mkdtempSync(join(tmpdir(), prefix));
+
+    tmp_dirs.push(dir);
+
+    return dir;
+}
+
+after(()=> {
+    for (const dir of tmp_dirs)
+        rmSync(dir, { recursive: true, force: true });
+});
 
 // GitHub のトークンの交換を差し替えたアプリ。(data は空のフォルダ)
 function makeApp ({ configured = true, exchange = ()=> ({ status: 200, body: { access_token: 'gho_test' } }) } = {}) {
@@ -21,7 +37,7 @@ function makeApp ({ configured = true, exchange = ()=> ({ status: 200, body: { a
     const github = configured
           ? { client_id: 'cid', client_secret: 'secret', fetch }
           : { client_id: null, client_secret: null, fetch };
-    const app = createApp({ data_dir: mkdtempSync(join(tmpdir(), 'ihub-github-')), github });
+    const app = createApp({ data_dir: makeTmp('ihub-github-'), github });
 
     return { app, calls };
 }
