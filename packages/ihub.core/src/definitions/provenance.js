@@ -17,16 +17,23 @@ const PAGE_ID_PATTERN = /^PAGE_[A-Z0-9_]+$/;
 //   data_pages   … data/ui/pages.json の中身
 //   panel_names  … 登録表にあるパネルの名前 (PANEL_NAMES + 設定の registry.panels の名前)。登録表に無いパネルの印 (missing_panel) に使う。無いときは、印を付けない
 //   component_names … 登録表にあるページの部品の名前 (PAGE_COMPONENT_NAMES + registry.pages の名前)。同じく missing_component
+//   config_panels … 設定の panels ({ ページの id: { タブの code: 部品 } })。これで差し替えたタブは、実際にその部品が描かれる (resolvePanel の 1 番目) ので、定義の panel より先に出す
 //   warn         … 警告を出す関数。(既定は何もしない。警告は、ルート・タブを作るときに出ている)
 // 戻り値: [{
 //   page_id, origin ('defs' | 'config' | 'data': そのページを最初に足した段), layers (重なっている段の並び),
 //   path (配列。無ければ []), path_source, frame ('tabs' | 'component'。書いていなければ 'tabs'), frame_source (書いていなければ null),
 //   component (無ければ null), component_source, missing_component,
-//   tabs: { selected, selected_source, list: [{ ...タブの項目, source (タブを足した段), fields (項目名 → 決めた段), missing_panel }], hidden: [{ code, source }] },
+//   tabs: { selected, selected_source, list: [{ ...タブの項目, source (タブを足した段), fields (項目名 → 決めた段), missing_panel,
+//           override_panel (設定の panels で差し替えた部品の名前。無ければ null。実際に描かれるのは、これ) }], hidden: [{ code, source }] },
 //   tab_count,
 // }]
 // 並びは、既定のページの並び → 設定・data/ で足したページ (id 順)。
-export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, panel_names, component_names, warn = ()=> {} } = {}) {
+// 部品の名前。(関数・クラスの displayName か name。無いときは '(名前なし)')
+export function componentName (Component) {
+    return Component?.displayName || Component?.name || '(名前なし)';
+}
+
+export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, panel_names, component_names, config_panels, warn = ()=> {} } = {}) {
     const isObject = (v)=> v!==null && typeof v==='object' && !Array.isArray(v);
     const keys = (o)=> isObject(o) ? Object.keys(o) : [];
 
@@ -62,12 +69,18 @@ export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, 
             tabs: {
                 selected: tabs.selected,
                 selected_source: tab_sources.selected,
-                list: tabs.list.map(tab=> ({
-                    ...tab,
-                    source: tab_sources.tabs[tab.code]?.source ?? null,
-                    fields: tab_sources.tabs[tab.code]?.fields ?? {},
-                    missing_panel: !!(tab.panel && panels && !panels.has(tab.panel)),
-                })),
+                list: tabs.list.map(tab=> {
+                    // 設定の panels[ページの id][タブの code] があれば、実際には、その部品が描かれる。(resolvePanel の 1 番目)
+                    const override = config_panels?.[id]?.[tab.code];
+
+                    return {
+                        ...tab,
+                        source: tab_sources.tabs[tab.code]?.source ?? null,
+                        fields: tab_sources.tabs[tab.code]?.fields ?? {},
+                        override_panel: override ? componentName(override) : null,
+                        missing_panel: !!(!override && tab.panel && panels && !panels.has(tab.panel)),
+                    };
+                }),
                 hidden: tab_sources.hidden,
             },
             tab_count: tabs.list.length,
@@ -79,12 +92,13 @@ export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, 
 //   pages        … pageDefinitions の戻り値
 //   panel_names  … ihub.core の登録表の名前 (PANEL_NAMES)
 //   app_names    … アプリが config の registry.panels で足した名前
-// 戻り値: [{ name, source ('ihub.core' | 'app' | null: 登録表に無い), used_by: [{ page_id, code }], missing }] 名前順
+// 設定の panels で差し替えたタブ (override_panel) は、差し替えた部品の名前で数える。(source は 'config')。定義の panel の名前では、数えない
+// 戻り値: [{ name, source ('ihub.core' | 'app' | 'config' | null: 登録表に無い), used_by: [{ page_id, code }], missing }] 名前順
 export function panelUsage ({ pages = [], panel_names = [], app_names = [] } = {}) {
     const rows = new Map();
-    const row = (name)=> {
+    const row = (name, as_config = false)=> {
         if (!rows.has(name))
-            rows.set(name, { name, source: panel_names.includes(name) ? 'ihub.core' : (app_names.includes(name) ? 'app' : null), used_by: [] });
+            rows.set(name, { name, source: panel_names.includes(name) ? 'ihub.core' : (app_names.includes(name) ? 'app' : (as_config ? 'config' : null)), used_by: [] });
 
         return rows.get(name);
     };
@@ -94,7 +108,9 @@ export function panelUsage ({ pages = [], panel_names = [], app_names = [] } = {
 
     for (const page of pages)
         for (const tab of page.tabs.list)
-            if (tab.panel)
+            if (tab.override_panel)
+                row(tab.override_panel, true).used_by.push({ page_id: page.page_id, code: tab.code });
+            else if (tab.panel)
                 row(tab.panel).used_by.push({ page_id: page.page_id, code: tab.code });
 
     return [...rows.values()]

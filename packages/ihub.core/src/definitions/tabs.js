@@ -14,7 +14,8 @@ function initialTabs (def, source) {
         tabs,
         sources: {
             selected: source,
-            tabs: Object.fromEntries(tabs.list.map(t=> [t.code, { source, fields: Object.fromEntries(Object.keys(t).map(k=> [k, source])) }])),
+            // 出どころは、形の整ったタブだけ控える。(形の崩れた def でも、落ちない。mergeTabs が、これまでどおり def をそのまま返せるように)
+            tabs: Object.fromEntries((Array.isArray(tabs.list) ? tabs.list : []).filter(t=> t && typeof t==='object').map(t=> [t.code, { source, fields: Object.fromEntries(Object.keys(t).map(k=> [k, source])) }])),
             hidden: [],
         },
     };
@@ -75,6 +76,10 @@ function layerTabs (state, override, source) {
 //   selected … 上書きする
 //   list     … code が同じものは重ね (既定のタブの項目に、アプリのタブの項目を上書きする。panel・props は、アプリが書かないかぎり残る)、無いものは末尾に足す。{ code, hidden: true } は、そのタブを消す
 export function mergeTabs (def, override) {
+    // 上書きが無いときは、これまでどおり、def をそのまま返す。(形を確かめない。公開 API の動きは変えない)
+    if (!override)
+        return def || { selected: null, list: [] };
+
     return layerTabs(initialTabs(def, 'defs'), override, 'config').tabs;
 }
 
