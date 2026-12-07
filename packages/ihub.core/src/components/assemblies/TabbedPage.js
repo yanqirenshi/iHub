@@ -7,6 +7,7 @@ import Frame from './frames/FrameTabs.js';
 import PANEL_REGISTRY from '../panels/registry.js';
 import UnknownPanel from '../panels/UnknownPanel.js';
 import { panelKey, resolvePanel } from '../../definitions/tabs.js';
+import { CurrentPageContext } from './CurrentPageContext.js';
 
 // タブのあるページ。
 // pageId のタブ (usePageTabs) を出し、選んだタブの code のパネルを描く。
@@ -36,11 +37,14 @@ export default function TabbedPage ({ pageId, panels }) {
         registry: panel_registry,
     });
 
+    // どのページかを、Frame に知らせる。(サイドメニューの強調。手書きの Router.js で pages.Data などを並べているアプリでも効く)
     return (
-        <Frame tabs={tabs}
-               onChangeTabs={changeTabs}>
-          {Panel && <Panel key={panelKey(tab)} {...tab.props} tab={tab}/>}
-          {!Panel && missing && <UnknownPanel name={missing}/>}
-        </Frame>
+        <CurrentPageContext.Provider value={pageId}>
+          <Frame tabs={tabs}
+                 onChangeTabs={changeTabs}>
+            {Panel && <Panel key={panelKey(tab)} {...tab.props} tab={tab}/>}
+            {!Panel && missing && <UnknownPanel name={missing}/>}
+          </Frame>
+        </CurrentPageContext.Provider>
     );
 }

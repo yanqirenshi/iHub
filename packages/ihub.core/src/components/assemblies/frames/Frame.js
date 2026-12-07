@@ -12,6 +12,10 @@ import Manipulater from '@yanqirenshi/manipulater';
 import { useConfig } from '../../../config.js';
 import { dockColor } from '../../../manegers/colors.js';
 import { withoutDockIcons } from '../../../manegers/dockOperators.js';
+import { PAGE_DEFS } from '../../../definitions/pages.js';
+import { resolveMenuPages, selectedItemCode } from '../../../definitions/menus.js';
+import { useGetDataQuery } from '../../../redux/api/dataApi.js';
+import { useCurrentPageId } from '../CurrentPageContext.js';
 
 import { DockOperatorsProvider, dockLeaf, useDockOperatorRegistry, withDockIcons } from './dockOperators.js';
 
@@ -43,24 +47,6 @@ function menuSx (menu_colors) {
     };
 }
 
-// サイドメニューで強調する項目の code を、今の URL から決める。(#6)
-// menubook は選択中の項目を自分では決めず、渡した code を強調するだけなので、ここで決める。
-// URL の先頭 (/business/xxx なら /business) を、表示している項目の url と突き合わせる。
-// 見つからないとき (メニューにないページや、個人の設定で隠した項目のページ) は、先頭の項目にする。
-// (menubook は、メニューにない code を渡すと落ちる)
-function selectedItemCode (pages, pathname) {
-    const root_path = '/' + (pathname.split('/')[1] || '');
-
-    for (const page of pages) {
-        const item = page.items.find(i=> i.url===root_path);
-
-        if (item)
-            return item.code;
-    }
-
-    return pages.flatMap(page=> page.items)[0]?.code;
-}
-
 export default function Frame (props) {
     const children = props.children;
 
@@ -82,9 +68,17 @@ export default function Frame (props) {
     const nav = useNavigate();
     const location = useLocation();
 
+    // 項目の page (ページの id) を、ページの定義 (既定 → data/ui/pages) の path から、url にする。(ストアのメニューは、そのまま。#322)
+    // 解けない項目は、url があればそれ、無ければ外す。
+    const data_pages = useGetDataQuery().data?.collections?.['ui/pages'];
+    const menu_for_view = React.useMemo(()=> ({ ...menu, pages: resolveMenuPages(menu.pages, { defs: PAGE_DEFS, data_pages }) }),
+                                        [menu, data_pages]);
+
+    // 強調する項目は、いま出しているページの id → URL の先頭 → 先頭の項目、の順に決める。(definitions/menus.js)
     // メニューのクリックだけでなく、ブラウザの戻る/進むや画面内のリンクで URL が変わったときも追従する。
-    const menu_selected_item = React.useMemo(()=> selectedItemCode(menu.pages, location.pathname),
-                                             [menu.pages, location.pathname]);
+    const page_id = useCurrentPageId();
+    const menu_selected_item = React.useMemo(()=> selectedItemCode(menu_for_view.pages, { pathname: location.pathname, page_id, current_label: menu.current_page }),
+                                             [menu_for_view, menu.current_page, location.pathname, page_id]);
 
     // タブ (やページ) の部品が、表示されている間だけ足した丸。(0.12.0 から。useDockOperator。./dockOperators.js)
     const [dock_entries, dock_registry] = useDockOperatorRegistry();
@@ -102,7 +96,8 @@ export default function Frame (props) {
 
     const actions = {
         menu: {
-            change: (new_menu)=> dispatch(menuChanged(new_menu)),
+            // 返ってきた menu のページは、url を解いたもの (項目を外していることもある)。ストアには、もとのページを戻す。
+            change: (new_menu)=> dispatch(menuChanged({ ...new_menu, pages: menu.pages })),
             item: {
                 // 強調する項目は URL から決めるので、ここでは移動するだけ。
                 click: (item)=> nav(item.url),
@@ -118,7 +113,7 @@ export default function Frame (props) {
     return (
         <Box sx={sx}>
           <Box sx={menu_sx}>
-            <MenuBook menu={menu}
+            <MenuBook menu={menu_for_view}
                       is_opend={menu_is_opend}
                       selected_item={menu_selected_item}
                       icon={github_avatar_url}
