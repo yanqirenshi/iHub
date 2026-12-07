@@ -71,15 +71,19 @@ export function panelKey (tab) {
 // そのため、画面の側でも、スキーマ (ihub.srv の schemas/ui/pages.schema.json) と同じ決まりで確かめ、描けるものだけで描く。
 // この確かめは、data/ の定義だけに掛ける。(設定の tabs と PAGE_DEFS は、これまでどおり。アプリが設定で大文字の code などを使っていても、壊さない)
 //   - ページの id が ^PAGE_[A-Z0-9_]+$ に合わない・page がオブジェクトでない … ページごと捨てる (null を返す)
-//   - ページの項目が frame・tabs 以外 / tabs の項目が selected・list 以外 / タブの項目が code・label・panel・props・hidden 以外 … その項目を捨てる (書き間違いを知らせる)
-//   - frame が "tabs" でない・tabs がオブジェクトでない … その項目を捨てる
+//   - ページの項目が path・frame・component・tabs 以外 / tabs の項目が selected・list 以外 / タブの項目が code・label・panel・props・hidden 以外 … その項目を捨てる (書き間違いを知らせる)
+//   - frame が "tabs"・"component" でない・tabs がオブジェクトでない … その項目を捨てる
+//   - path が PATH_PATTERN に合わない文字列 (配列は、合わない要素) … 捨てる。配列が空になったら、path ごと捨てる
+//   - component が ^[A-Z][A-Za-z0-9]*$ に合わない … 捨てる
 //   - tabs.selected が空でない文字列でない … 捨てる。tabs.list が配列でない … 捨てる
 //   - list の項目が、オブジェクトでない・code が ^[a-z0-9][a-z0-9-]*$ に合わない … そのタブを捨てる
 //   - 項目の label が文字列でない・panel が ^[A-Z][A-Za-z0-9]*$ に合わない・props がオブジェクトでない・hidden が true でない … その項目だけ捨てる
-// 戻り値: { frame?, tabs? } か null。(warn は、警告を出す関数。既定は console.warn。テスト用に差し替えられる)
+// 戻り値: { path?, frame?, component?, tabs? } か null。(warn は、警告を出す関数。既定は console.warn。テスト用に差し替えられる)
 const PAGE_ID_PATTERN = /^PAGE_[A-Z0-9_]+$/;
 const TAB_CODE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 const PANEL_NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
+// ページの URL (path)。/ で始まり、各区切りは小文字・数字・- . か :パラメータ。/api/ で始まるものは、API の URL と重なるので使えない。(ihub.srv の ui/pages のスキーマと同じ)
+export const PATH_PATTERN = /^\/(?!api\/)([a-z0-9.-]+|:[a-z_]+)?(\/([a-z0-9.-]+|:[a-z_]+))*$/;
 
 export function normalizePage (page, page_id = '', warn = console.warn) {
     const where = `ui/pages ${page_id}`.trim();
@@ -103,15 +107,36 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
         return null;
     }
 
-    unknownKeys(page, ['frame', 'tabs'], 'ページの定義');
+    unknownKeys(page, ['path', 'frame', 'component', 'tabs'], 'ページの定義');
 
     const result = {};
 
     if (page.frame !== undefined) {
-        if (page.frame==='tabs')
+        if (page.frame==='tabs' || page.frame==='component')
             result.frame = page.frame;
         else
-            warn(`${where}: frame は "tabs" だけです。(${JSON.stringify(page.frame)}) 読み飛ばします。`);
+            warn(`${where}: frame は "tabs" か "component" です。(${JSON.stringify(page.frame)}) 読み飛ばします。`);
+    }
+
+    if (page.path !== undefined) {
+        const paths = [page.path].flat().filter(p=> {
+            const ok = typeof p==='string' && PATH_PATTERN.test(p);
+
+            if (!ok)
+                warn(`${where}: path は、/ で始まる小文字・数字・- . か :パラメータの URL にしてください。(/api/ で始めない) (${JSON.stringify(p)}) 読み飛ばします。`);
+
+            return ok;
+        });
+
+        if (paths.length > 0)
+            result.path = Array.isArray(page.path) ? paths : paths[0];
+    }
+
+    if (page.component !== undefined) {
+        if (typeof page.component==='string' && PANEL_NAME_PATTERN.test(page.component))
+            result.component = page.component;
+        else
+            warn(`${where}: component は、大文字で始まる英数字にしてください。(${JSON.stringify(page.component)}) 読み飛ばします。`);
     }
 
     if (page.tabs !== undefined) {
@@ -182,6 +207,21 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
         }
     }
 
+    // 項目どうしの組み合わせ。(ihub.srv の checkUiPages と同じ決まり。data/ に書かれた 1 件だけで見る。
+    // ihub.srv は、これを「誤り」にするが、画面は描けるものだけで描くので、合わない項目だけ捨てて、warn を出す。ページごとは捨てない)
+    //   - frame が "component" のときの tabs … 捨てる (部品を出すので、tabs は使わない)
+    //   - frame が "component" でないときの component … 捨てる (frame を書かずに component だけ書いても、タブのページの component は使わない)
+    //   - frame が "component" で component が無い … 既定に component があるかもしれないので、ここでは見ない (pageRoutes が、重ねた結果で見る)
+    if (result.frame==='component' && result.tabs !== undefined) {
+        warn(`${where}: frame が "component" のページには、tabs は書けません。tabs を読み飛ばします。`);
+        delete result.tabs;
+    }
+
+    if (result.component !== undefined && result.frame !== 'component') {
+        warn(`${where}: component は、frame が "component" のときだけ書けます。component を読み飛ばします。(frame を "component" にしてください)`);
+        delete result.component;
+    }
+
     return result;
 }
 
@@ -202,26 +242,35 @@ export function pageTabs (page_id, { defs, config_tabs, data_pages, warn } = {})
     return mergeTabs(base, normalizePage(own, page_id, warn)?.tabs);
 }
 
-// アプリが config の registry.panels で足すパネルの名前を確かめる。(resolveConfig が、起動時に呼ぶ)
-//   builtin_names … ihub.core の登録表の名前の一覧 (PANEL_NAMES)
-//   panels        … アプリの registry.panels ({ 名前: 部品 })。無いときは何もしない
-// 名前の書き方は、data/ui/pages のスキーマの panel と同じ (大文字で始まる英数字)。
+// アプリが config の registry.panels (パネル)・registry.pages (ページの部品) で足す名前を確かめる。(resolveConfig が、起動時に呼ぶ)
+//   builtin_names … ihub.core の登録表の名前の一覧 (PANEL_NAMES・PAGE_COMPONENT_NAMES)
+//   items         … アプリの registry.panels・registry.pages ({ 名前: 部品 })。無いときは何もしない
+//   key           … 'panels' か 'pages'
+// 名前の書き方は、data/ui/pages のスキーマの panel・component と同じ (大文字で始まる英数字)。
 // ihub.core の名前とぶつかるものは、黙って入れ替えず、エラーで止める。(ihub.core が後から同じ名前を足したときも、気づける)
-export function checkRegistryPanels (builtin_names, panels) {
-    if (panels===undefined || panels===null)
+function checkRegistry (builtin_names, items, key, noun) {
+    if (items===undefined || items===null)
         return;
 
-    if (typeof panels!=='object' || Array.isArray(panels))
-        throw new Error('IHub の設定の registry.panels は、{ 名前: 部品 } のオブジェクトにしてください。');
+    if (typeof items!=='object' || Array.isArray(items))
+        throw new Error(`IHub の設定の registry.${key} は、{ 名前: 部品 } のオブジェクトにしてください。`);
 
-    for (const [name, Panel] of Object.entries(panels)) {
+    for (const [name, Item] of Object.entries(items)) {
         if (!/^[A-Z][A-Za-z0-9]*$/.test(name))
-            throw new Error(`IHub の設定の registry.panels の名前 "${name}" は、大文字で始まる英数字にしてください。(例: AppDfd)`);
+            throw new Error(`IHub の設定の registry.${key} の名前 "${name}" は、大文字で始まる英数字にしてください。(例: App${key==='panels' ? 'Dfd' : 'Home'})`);
 
         if (builtin_names.includes(name))
-            throw new Error(`IHub の設定の registry.panels の ${name} は、iHub のパネルと同じ名前です。アプリの名前を前に付けるなどして、別の名前にしてください。(例: App${name})`);
+            throw new Error(`IHub の設定の registry.${key} の ${name} は、iHub の${noun}と同じ名前です。アプリの名前を前に付けるなどして、別の名前にしてください。(例: App${name})`);
 
-        if (!Panel)
-            throw new Error(`IHub の設定の registry.panels の ${name} に、部品がありません。`);
+        if (!Item)
+            throw new Error(`IHub の設定の registry.${key} の ${name} に、部品がありません。`);
     }
+}
+
+export function checkRegistryPanels (builtin_names, panels) {
+    checkRegistry(builtin_names, panels, 'panels', 'パネル');
+}
+
+export function checkRegistryPages (builtin_names, pages) {
+    checkRegistry(builtin_names, pages, 'pages', 'ページの部品');
 }

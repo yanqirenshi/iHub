@@ -179,15 +179,15 @@ test('TabbedPage: <Panel> に、panelKey の key を付けている (外すと�
 
 // ---- #310: data/ の ui/pages を重ねる (pageTabs・normalizePage)・registry.panels の確かめ (checkRegistryPanels) ----
 
-import { PAGE_DEFS, PANEL_NAMES } from '../src/definitions/pages.js';
-import { checkRegistryPanels, normalizePage, pageTabs } from '../src/definitions/tabs.js';
+import { PAGE_DEFS, PANEL_NAMES, PAGE_COMPONENT_NAMES } from '../src/definitions/pages.js';
+import { checkRegistryPanels, checkRegistryPages, normalizePage, pageTabs } from '../src/definitions/tabs.js';
 
 // 警告を集める。
 const collect = ()=> { const list = []; const warn = (m)=> list.push(m); warn.list = list; return warn; };
 
 test('pageTabs: ui/pages が undefined・null・{}・配列のとき、既定のまま (全ページのタブが、PAGE_DEFS と同じ)', ()=> {
     for (const data_pages of [undefined, null, {}, [], 'x', 3])
-        for (const id of Object.keys(PAGE_DEFS))
+        for (const id of Object.keys(PAGE_DEFS).filter(id=> PAGE_DEFS[id].frame==='tabs'))
             assert.deepEqual(pageTabs(id, { defs: PAGE_DEFS, config_tabs: {}, data_pages }), PAGE_DEFS[id].tabs, `${id} / ${JSON.stringify(data_pages)}`);
 });
 
@@ -290,13 +290,13 @@ test('normalizePage: 正しいページは、そのまま (警告なし)', ()=> 
 test('normalizePage: 知らない項目 (書き間違い) は、捨てて警告する。(ページ・tabs・タブの 3 か所)', ()=> {
     const warn = collect();
     const page = {
-        path: '/x',
+        url: '/x',
         tabs: { selecetd: 'a', list: [{ code: 'a', lable: 'A', label: 'ok', extra: 1 }] },
     };
 
     assert.deepEqual(normalizePage(page, 'PAGE_X', warn), { tabs: { list: [{ code: 'a', label: 'ok' }] } });
     assert.equal(warn.list.length, 4, warn.list.join(' / '));
-    assert.ok(warn.list.some(m=> m.includes('path')));
+    assert.ok(warn.list.some(m=> m.includes('url')));
     assert.ok(warn.list.some(m=> m.includes('selecetd')));
     assert.ok(warn.list.some(m=> m.includes('lable')));
     assert.ok(warn.list.some(m=> m.includes('extra')));
@@ -393,4 +393,87 @@ test('checkRegistryPanels: 名前の書き方が違う・部品が無い・オ�
     assert.throws(()=> checkRegistryPanels(PANEL_NAMES, { AppDfd: undefined }), /部品がありません/);
     assert.throws(()=> checkRegistryPanels(PANEL_NAMES, []), /オブジェクト/);
     assert.throws(()=> checkRegistryPanels(PANEL_NAMES, 'x'), /オブジェクト/);
+});
+
+// ---- #316: path・frame: component・component・registry.pages ----
+
+test('normalizePage: path (文字列か配列)・frame: component・component を通す', ()=> {
+    const warn = collect();
+
+    assert.deepEqual(normalizePage({ path: '/x/:id', frame: 'component', component: 'Help' }, 'PAGE_X', warn), { path: '/x/:id', frame: 'component', component: 'Help' });
+    assert.deepEqual(normalizePage({ path: ['/a', '/a/:b'], frame: 'tabs' }, 'PAGE_X', warn), { path: ['/a', '/a/:b'], frame: 'tabs' });
+    assert.deepEqual(normalizePage({ path: '/' }, 'PAGE_X', warn), { path: '/' });
+    assert.equal(warn.list.length, 0, warn.list.join(' / '));
+});
+
+test('normalizePage: 合わない path・component は、捨てて警告する (/api/ で始まる・/ で始まらない・大文字・末尾の / ・空の配列)', ()=> {
+    for (const path of ['/api/x', 'x', '/X', '/x/', '/x/:Id', 3, [], ['/api/y']]) {
+        const warn = collect();
+
+        assert.deepEqual(normalizePage({ path }, 'PAGE_X', warn), {}, JSON.stringify(path));
+        assert.ok(warn.list.length >= (Array.isArray(path) && path.length===0 ? 0 : 1), JSON.stringify(path));
+    }
+
+    const warn = collect();
+
+    // 配列は、合わない要素だけ捨てる
+    assert.deepEqual(normalizePage({ path: ['/ok', '/api/ng', '/ok2'] }, 'PAGE_X', warn), { path: ['/ok', '/ok2'] });
+    assert.equal(warn.list.length, 1);
+
+    for (const component of ['help', 'A-B', 3]) {
+        const w = collect();
+
+        assert.deepEqual(normalizePage({ frame: 'component', component }, 'PAGE_X', w), { frame: 'component' });
+        assert.equal(w.list.length, 1);
+    }
+});
+
+test('checkRegistryPages: 無い・空・正しい名前は通る。ihub.core の名前と同じ・書き方が違う・部品が無いは、エラー', ()=> {
+    const NAMES = ['Help', 'Wbs'];
+
+    checkRegistryPages(NAMES, undefined);
+    checkRegistryPages(NAMES, null);
+    checkRegistryPages(NAMES, {});
+    checkRegistryPages(NAMES, { AppHome: ()=> null });
+
+    assert.throws(()=> checkRegistryPages(NAMES, { Help: ()=> null }), /registry.pages の Help は、iHub のページの部品と同じ名前/);
+    assert.throws(()=> checkRegistryPages(NAMES, { appHome: ()=> null }), /大文字で始まる英数字/);
+    assert.throws(()=> checkRegistryPages(NAMES, { AppHome: undefined }), /部品がありません/);
+    assert.throws(()=> checkRegistryPages(NAMES, []), /オブジェクト/);
+});
+
+test('checkRegistryPages: ihub.core のページの名前 (PAGE_COMPONENT_NAMES) と同じ名前は、止まる。パネルの名前とは重ねてよい (別の登録表)', ()=> {
+    for (const name of PAGE_COMPONENT_NAMES)
+        assert.throws(()=> checkRegistryPages(PAGE_COMPONENT_NAMES, { [name]: ()=> null }), new RegExp(`registry.pages の ${name} は`));
+
+    // Wbs・SystemDynamics は、パネルの名前でもある
+    checkRegistryPages(PAGE_COMPONENT_NAMES, { Procedures: ()=> null });
+    assert.throws(()=> checkRegistryPanels(PANEL_NAMES, { Wbs: ()=> null }), /registry.panels の Wbs は/);
+});
+
+test('normalizePage: frame が component なのに tabs がある・frame が component でないのに component がある、は、その項目だけ捨てて警告する (ihub.srv の checkUiPages と同じ組み合わせ)', ()=> {
+    const w1 = collect();
+
+    assert.deepEqual(normalizePage({ path: '/x', frame: 'component', component: 'Help', tabs: { list: [{ code: 'a' }] } }, 'PAGE_X', w1),
+                     { path: '/x', frame: 'component', component: 'Help' });
+    assert.equal(w1.list.length, 1);
+    assert.match(w1.list[0], /tabs は書けません/);
+
+    // frame を書かずに component だけ。(既定のタブのページに、data/ で component だけを書いたとき)
+    const w2 = collect();
+
+    assert.deepEqual(normalizePage({ path: '/x', component: 'Help' }, 'PAGE_X', w2), { path: '/x' });
+    assert.equal(w2.list.length, 1);
+    assert.match(w2.list[0], /frame が "component" のときだけ/);
+
+    const w3 = collect();
+
+    assert.deepEqual(normalizePage({ frame: 'tabs', component: 'Help', tabs: { selected: 'a' } }, 'PAGE_X', w3), { frame: 'tabs', tabs: { selected: 'a' } });
+    assert.equal(w3.list.length, 1);
+
+    // frame が component で component が無いのは、ここでは捨てない (既定に component があるかもしれない)。pageRoutes が、重ねた結果で見る
+    const w4 = collect();
+
+    assert.deepEqual(normalizePage({ frame: 'component' }, 'PAGE_X', w4), { frame: 'component' });
+    assert.equal(w4.list.length, 0);
 });
