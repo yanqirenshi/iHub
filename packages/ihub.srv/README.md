@@ -234,16 +234,19 @@ data/local/ に保存し、git では共有しません。
 
 ## 画面の定義 (ui/pages)
 
-`data/ui/pages.json` (ドメイン `ui`・コレクション `pages`) は、画面 (`@yanqirenshi/ihub.core`) のページのタブとパネルを変える定義です。(0.16.0 以降。yanqirenshi/iHub#310)
-ページの id (`PAGE_` で始まる大文字・数字・`_`) を鍵にしたオブジェクトで、各ページに `frame` (`"tabs"` だけ)・`tabs.selected`・`tabs.list[]` (`code` が必須。`label`・`panel`・`props`・`hidden`) を書きます。
+`data/ui/pages.json` (ドメイン `ui`・コレクション `pages`) は、画面 (`@yanqirenshi/ihub.core`) のページのタブ・パネル・URL を決める定義です。(0.16.0 以降。`path`・`frame: "component"` は 0.17.0 以降。yanqirenshi/iHub#310・#316)
+ページの id (`PAGE_` で始まる大文字・数字・`_`) を鍵にしたオブジェクトで、各ページに `frame` (`"tabs"` か `"component"`。0.17.0 以降)・`path` (0.17.0 以降)・`component` (0.17.0 以降)・`tabs.selected`・`tabs.list[]` (`code` が必須。`label`・`panel`・`props`・`hidden`) を書きます。
 形は、`src/schemas/ui/pages.schema.json` で決めています。
 `additionalProperties: false` なので、書き間違いは止まります。
 
 - ファイルが無いときは、`{}` を返します。(`default` があるため。`ihub-srv check` も通ります。雛形の `data/` にも、置きません)
 - ルール: 1 つのページの中で、タブの `code` が重ならないこと。(別のページの同じ `code` は、かまいません。`ihub-srv check` と、書き込みの検証の、どちらも)
-- `panel` の名前が、画面の登録表にあるかは、確かめません。(登録表は、画面にしか無いため。無い名前は、画面に「パネル "X" がありません。」と出ます)
+- `path` (0.17.0 以降): 文字列か、空でない配列。`/` で始まり、区切りごとに、小文字・数字・`-`・`.` か `:パラメータ`。`/api/` で始まるもの・末尾の `/` は、スキーマが止めます。
+- ルール (0.17.0 以降): `path` の重なり (ページをまたぐものも、配列の中のものも)。`frame: "component"` で `component` が無い・`tabs` がある。`frame` が `"component"` でないのに `component` がある。
+- `path` が、既定のページ (ihub.core の `PAGE_DEFS`) と重ならないかは、確かめません。(既定のページの一覧は、画面にしか無いため。画面が、警告を出して、既定のページを残します)
+- `panel`・`component` の名前が、画面の登録表にあるかは、確かめません。(登録表は、画面にしか無いため。無い名前は、画面に「パネル "X" がありません。」「ページの部品 "X" がありません。」と出ます)
 - 読み書きは、汎用の API (`GET /api/data`・`GET`・`PATCH`・`PUT /api/ui/pages`) です。新しい API はありません。`PATCH` は JSON Merge Patch なので、ページを消すときは `{ "PAGE_MY": null }` を送ります。
-- 使い方と、画面での重ね方は、[カスタマイズ](https://github.com/yanqirenshi/iHub/blob/main/docs/src/content/customize.md) の「data/ でタブとパネルを変える」にあります。
+- 使い方と、画面での重ね方は、[カスタマイズ](https://github.com/yanqirenshi/iHub/blob/main/docs/src/content/customize.md) の「data/ でタブとパネルを変える」「ページの URL (path) とルート」にあります。
 
 ## ファイルが無くてもよいコレクション
 

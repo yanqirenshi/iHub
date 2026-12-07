@@ -46,7 +46,7 @@ npx --yes --package=@yanqirenshi/ihub.core --package=@yanqirenshi/ihub.srv -- ih
 |---|---|
 | `package.json` | 2 つのパッケージと、必要なパッケージ・`scripts`。(すでにあるときは、足りない項目だけを足します) 2 つのパッケージの版は、`init` に使った版の `^x.y.z` になります。(0.9.1 以降) |
 | `src/index.js` | 入り口。アプリの設定を組み立てて、iHub に渡します。([設定の渡し方](#/customize)) |
-| `src/Router.js` | ページの URL |
+| `src/Router.js` | ページの URL。(0.17.0 以降の雛形は、`<PageRoutes/>` 1 つ。URL は、ページの定義 `path` から作ります) |
 | `src/components/` | 自分で作る部品を置くフォルダ (`assemblies/`・`pages/`・`panels/`・`parts/`)。中身は、それぞれの `README.md` だけです |
 | `src/manegers/` | 自分で作るデータのマネージャを置くフォルダ。中身は `README.md` だけです (0.11.0 以降) |
 | `src/config/` | サイドメニューの項目・色・アイコン・アプリの配色・ドックのボタン |

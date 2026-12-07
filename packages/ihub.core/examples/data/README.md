@@ -30,3 +30,19 @@ data/ のフォーマットを変えたときは、ここも同じように変�
 - ページの id (`PAGE_BATCHS` など) は、既定のページの id です。(一覧は、ihub.core の README の「ページの id」)
 - 書いた項目だけが、既定のタブに重なります。`hidden: true` のタブは、消えます。
 - 書いたあとは、`npx ihub-srv check data` で確かめてください。
+
+ページを足すときは、`path` も書きます。(0.17.0 以降。ihub.core・ihub.srv の両方が 0.17 以上のとき)
+タブのあるページは `frame: "tabs"` で、タブの無いページは `frame: "component"` と `component` (ページの部品の名前。アプリの部品は、設定の `registry.pages` で登録します) を書きます。
+
+```json
+{
+    "PAGE_MY": {
+        "path": "/my-page",
+        "frame": "tabs",
+        "tabs": { "selected": "wbs", "list": [{ "code": "wbs", "label": "WBS", "panel": "Wbs" }] }
+    }
+}
+```
+
+- `path` は、`/` で始めます。`/api/` で始められません。同じ `path` を、2 つのページに書けません。
+- ルートは、`src/Router.js` が `<PageRoutes/>` のときに、作られます。

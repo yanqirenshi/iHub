@@ -27,6 +27,7 @@
 | [FrameWbsNode](#/components/assemblies/FrameWbsNode) | WBS のノードのページ (`/wbs/{id}`) の枠を描きます。 |
 | [FrameWbsNodeTabs](#/components/assemblies/FrameWbsNodeTabs) | タブのある、WBS のノードのページの枠を描きます。 |
 | [Link](#/components/assemblies/Link) | リンクを描きます。 |
+| [PageRoutes](#/components/assemblies/PageRoutes) | ページの定義から、ルートを作ります。 |
 | [TabbedPage](#/components/assemblies/TabbedPage) | タブのあるページを描きます。 |
 | [TabsSearchParam](#/components/assemblies/TabsSearchParam) | タブの並びを描きます。 |
 | [GithubOAuth](#/components/assemblies/GithubOAuth) | GitHub との接続の状態と、認証と切断のボタンを描きます。 |

@@ -10,7 +10,7 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は、`node_mod
 | `data/` | 設計のデータ (JSON)。git で共有します。 |
 | `data/local/` | 個人の設定。画面から変わります。git では共有しません。 |
 | `src/index.js` | 入り口。アプリの設定 (サイドメニュー・配色・ドック・WBS のページ・タブ・パネルなど) を組み立てて、`<IHub config={config}>` に渡し、`Router` を描きます。([設定の渡し方](#/customize)) |
-| `src/Router.js` | ページの URL |
+| `src/Router.js` | ページの URL。(0.17.0 以降の雛形は、`<PageRoutes/>` 1 つ。URL は、ページの定義 `path` から作ります) |
 | `src/config/` | サイドメニューの項目 (`ACCOUNT_MENUS.js`)・サイドメニューの色 (`ACCOUNT_MENU_COLORS.js`)・アプリの配色 (`COLORS.js`)・アイコン (`ICONS.js`)・ドックのボタン (`OPERATOR_ITEMS.js`) |
 | `src/components/` | 自分で作る部品 (`assemblies`・`pages`・`panels`・`parts`) |
 | `src/manegers/` | 自分で作るデータのマネージャ (0.11.0 以降) |

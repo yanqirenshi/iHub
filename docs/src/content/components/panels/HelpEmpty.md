@@ -22,7 +22,7 @@ iHub の中では、次のページの「Help」タブ (code は `help`) のパ�
 | `pages.Scrum` | `/scrum` | `PAGE_SCRUM` |
 | `pages.SystemEnvironment` | `/system-environment` | `PAGE_SYSTEMS` |
 
-(URL は、iHub のアプリ (`src/Router.js`) のものです)
+(URL は、ページの定義 (`definitions/pages.js` の `path`) のものです。0.16.x までは、iHub のアプリの `src/Router.js` に書いていました)
 
 - ソース: `packages/ihub.core/src/components/panels/HelpEmpty.js`
 

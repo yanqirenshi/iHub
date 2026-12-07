@@ -32,7 +32,7 @@
 | `overview/nodes.json` | ポンチ絵のノード (入れ子にでき、d3.unchi の形で書く) | 艦橋の Overview |
 | `overview/edges.json` | ノードの間の線 | 艦橋の Overview |
 | `systemic_design/sections.json` | 章とカード | Systemic Design |
-| `ui/pages.json` | 画面の定義 (ページのタブとパネル。無くてもよい。0.16.0 以降) | タブのあるページ |
+| `ui/pages.json` | 画面の定義 (ページのタブ・パネル・URL。無くてもよい。0.16.0 以降。URL は 0.17.0 以降) | 全部のページ |
 | `local/account_menus.json` | サイドメニューの on/off (個人の設定) | サイドメニュー |
 
 ## フォーマット
@@ -184,9 +184,9 @@
 
 ### 画面の定義 (`ui/pages`)
 
-タブのあるページの、タブとパネルを、`data/ui/pages.json` で変えられます。(0.16.0 以降)
+ページのタブとパネルを、`data/ui/pages.json` で変えられます。(0.16.0 以降) 0.17.0 以降は、ページの URL (`path`) と、タブの無いページの部品 (`frame: "component"`・`component`) も書けて、ページを足せます。
 ページの id (`PAGE_*`) を鍵にしたオブジェクトで、ファイルが無いときは、`{}` と同じです。
-形・重ね方・形が合わないときの出方は、[カスタマイズ](#/customize) の「data/ でタブとパネルを変える」にあります。
+形・重ね方・形が合わないときの出方は、[カスタマイズ](#/customize) の「data/ でタブとパネルを変える」「ページの URL (path) とルート」にあります。
 
 ```json
 {
@@ -202,9 +202,10 @@
 ```
 
 - タブの `code` は、同じページの中で重なってはいけません。(`ihub-srv check` が止めます)
-- `panel` の名前が、画面に無いかどうかは、`ihub-srv check` では分かりません。(画面で、「パネル "X" がありません。」と出ます)
+- `path` は、`/` で始まる文字列か配列で、`/api/` で始められません。同じ `path` が重なるときは、`ihub-srv check` が止めます。(0.17.0 以降)
+- `panel`・`component` の名前が、画面に無いかどうかは、`ihub-srv check` では分かりません。(画面で、「パネル "X" がありません。」「ページの部品 "X" がありません。」と出ます)
 - 読み書きは、ほかのコレクションと同じ API (`GET /api/ui/pages`・`PATCH /api/ui/pages`) です。
-- `ihub.core` と `ihub.srv` を、両方 0.16 以上にします。0.15 以前の `ihub-srv check` は、「ui/pages: スキーマがありません」で止まります。
+- `ihub.core` と `ihub.srv` を、両方 0.16 以上にします。(`path` などは 0.17 以上) 0.15 以前の `ihub-srv check` は、「ui/pages: スキーマがありません」で止まります。0.16 の `ihub-srv check` は、`path` を書いた `ui/pages` を止めます。
 
 ## id と参照のきまり
 

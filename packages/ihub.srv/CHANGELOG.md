@@ -4,6 +4,15 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.17.0 (2026-12)
+
+- `ui/pages` のスキーマに、`path`・`frame: "component"`・`component` を足した。(yanqirenshi/iHub#316) `path` は、文字列か、空でない配列。`/` で始まり、区切りごとに、小文字・数字・`-`・`.` か `:パラメータ`。`/api/` で始まるもの・末尾の `/` は止める。`component` は、大文字で始まる英数字。
+- `ihub-srv check`・書き込みの検証で、`path` の重なり (ページをまたぐもの・配列の中)・`frame: "component"` で `component` が無い・`tabs` がある・`frame` が `component` でないのに `component` がある、を誤りにする。
+- 既定のページ (ihub.core の `PAGE_DEFS`) と同じ `path` や、`component` の名前が登録表にあるかは、確かめない。(画面が確かめる)
+- 新しい API は無い。読み書きは、汎用の API (`GET /api/data`・`GET`・`PATCH`・`PUT /api/ui/pages`)。
+- 古い ihub-srv (0.16 以前) の `check` は、`path` を書いた `ui/pages` を止める。使うには、ihub.core と ihub.srv を、両方 0.17 以上にする。
+- `init --app` で作る `package.json` の iHub の版は、`^0.17.0` になる。
+
 ## 0.16.0 (2026-12)
 
 - `data/ui/pages.json` (ドメイン `ui`・コレクション `pages`) のスキーマを足した。(yanqirenshi/iHub#310) ページの id を鍵にしたオブジェクトで、各ページの `tabs.selected`・`tabs.list[]` (`code`・`label`・`panel`・`props`・`hidden`) を持つ。ファイルが無いときは `{}` で、`ihub-srv check` も通る。

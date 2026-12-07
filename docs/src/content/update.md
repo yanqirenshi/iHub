@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.16.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.16.0` は 0.16.x だけを指します。minor (0.17.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.17.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.17.0` は 0.17.x だけを指します。minor (0.18.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.16.0 @yanqirenshi/ihub.srv@^0.16.0
+npm install @yanqirenshi/ihub.core@^0.17.0 @yanqirenshi/ihub.srv@^0.17.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.16.0
-`-- @yanqirenshi/ihub.srv@0.16.0
++-- @yanqirenshi/ihub.core@0.17.0
+`-- @yanqirenshi/ihub.srv@0.17.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.16.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.17.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.16.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.17.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.16.0 --package=@yanqirenshi/ihub.srv@0.16.0 -- ihub-srv init --app ../ihub-template-0.16.0
+npx --yes --package=@yanqirenshi/ihub.core@0.17.0 --package=@yanqirenshi/ihub.srv@0.17.0 -- ihub-srv init --app ../ihub-template-0.17.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -366,3 +366,54 @@ module.exports = function (app) {
 - 形の合わない `data/ui/pages.json` は、`ihub-srv check` が止めます。ブラウザを読み直したときは、画面が崩れた所だけ捨てて、`console.warn` を出します。([カスタマイズ](#/customize) の「形の合わないファイルのとき」)
 
 設定の `tabs`・`panels`・`TabbedPage` の `panels` の形は、変わりません。(これまでの書き方は、そのまま動きます)
+
+## 0.16.x から 0.17.x に上げるとき
+
+0.17.0 では、データのフォーマットと設定の形は、0.16.x から変わっていません。
+(足したものだけです。`data/ui/pages.json` に `path` を書かず、`registry.pages` を書かないアプリは、画面もルートも、変わりません)
+`package.json` の 2 つのパッケージの範囲を `^0.17.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.16.0` は、0.17.x を入れません。`npm update` だけでは、0.16.x のままです)
+図のライブラリの版は、0.16.x から変わっていません。
+
+### できるようになったこと
+
+- ページの URL (`path`) を、`data/ui/pages.json` に書けます。ルートを、ページの定義から作れます。`frame: "component"` で、タブの無いページも足せます。([カスタマイズ](#/customize) の「ページの URL (path) とルート」)
+- アプリの `src/Router.js` を、`<PageRoutes/>` 1 つにできます。([PageRoutes](#/components/assemblies/PageRoutes))
+- アプリのページの部品を、設定の `registry.pages` に、名前で登録できます。ihub.core の名前と同じ名前は、起動時のエラーになります。
+- ihub.core のページの部品の名前の一覧 (`PAGE_COMPONENT_NAMES`) を、公開しました。
+- `@yanqirenshi/ihub.srv` の `ui/pages` のスキーマに、`path`・`frame: "component"`・`component` が入りました。`path` の重なりなどを見るルールも入りました。
+
+### 手書きの Router.js のまま使うとき
+
+何もしなくてかまいません。
+`pages.*`・`docPages.*` は、これまでどおり公開しているので、手書きの `src/Router.js` は、そのまま動きます。
+
+### Router.js を `<PageRoutes/>` に替えるとき
+
+`npx ihub-srv init --app --only src/Router.js` で、雛形の `Router.js` に上書きします。
+**この上書きは、アプリが `Router.js` に足した、手書きのルートも消します。**
+そのため、次の順に進めます。
+
+1. 先に、アプリが足したルートと、変えた URL を、書き写しておきます。(上書きしたあとでも、`git diff src/Router.js` か `git show HEAD:src/Router.js` で見られます)
+2. `npx ihub-srv init --app --only src/Router.js` で、上書きします。
+3. 書き写したルートを、`<PageRoutes>` の中に、`<Route>` として書きます。(定義のルートより先に見るので、同じ `path` なら、手書きが勝ちます)
+4. 全部のページの URL を開いて、前と同じページが出ることを確かめます。
+
+```jsx
+<PageRoutes>
+  <Route path='/my-page' element={<MyPage/>} />
+</PageRoutes>
+```
+
+### 手で直すところ
+
+- `@yanqirenshi/ihub.core` と `@yanqirenshi/ihub.srv` を、両方 0.17 以上にします。(`path` を書いた `ui/pages` を、0.16 以前の `ihub-srv check` は止めます。画面は、`ihub.core` が 0.16 以前のときは、`path` を読み飛ばします)
+- 参照アプリでは、サイドメニューから、`/ui-design` と `/next.js` の 2 項目を外しました。(ルートも、ページの部品も、もともとありませんでした) アプリの `src/config/ACCOUNT_MENUS.js` は、上書きされません。0.16 以前の雛形で作ったアプリが、この 2 項目を持っていて、開くと何も出ないときは、アプリで外してください。(個人の設定 `data/local/account_menus.json` に鍵が残っていても、無視されます)
+- docs の Class 図の URL を、`/classes` から `/class-diagram` に替えました。(`/classes` は、タブのページ (クラス) の URL です) docs の Class 図を `/classes` のまま使っていたアプリは、手書きの `Router.js` の URL と、`ACCOUNT_MENUS.js` の `docs.classes` の `url` を、`/class-diagram` に替えてください。`<PageRoutes/>` にしたときは、ルートは、ページの定義の `path` になります。
+
+### 変わるところ
+
+- 先頭がパラメータの `path` (`/:x`) は、知らない 1 段の URL を、すべて拾います。(新しい書き方なので、これまでのアプリには影響しません)
+- data/ で、既定のページの `path` を変えると、新しい URL で開けますが、サイドメニューの項目は、元の URL のままです。(メニューが、ページの id を指すようになるまでの注意です)
+
+設定の `tabs`・`panels`・`registry.panels` の形と、`data/ui/pages.json` のこれまでの書き方は、変わりません。
