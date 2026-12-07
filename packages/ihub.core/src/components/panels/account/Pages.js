@@ -6,6 +6,7 @@ import Container from '@mui/material/Container';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -40,7 +41,8 @@ const json = (value)=> value===undefined ? '' : JSON.stringify(value);
 // ページの一覧。(1 行押すと、そのページの中身を、下に出す)
 function PageList ({ pages, selected, onSelect }) {
     return (
-        <Table size="small">
+        <TableContainer sx={{ maxWidth: '100%' }}>
+<Table size="small">
           <TableHead>
             <TableRow>
               <TableCell>id</TableCell>
@@ -72,6 +74,7 @@ function PageList ({ pages, selected, onSelect }) {
             ))}
           </TableBody>
         </Table>
+</TableContainer>
     );
 }
 
@@ -80,23 +83,24 @@ function PageContents ({ page }) {
     return (
         <Box>
           <S variant="h6">{page.page_id}</S>
-          <S variant="body2" sx={{ mt: 0.5 }}>
+          <S component="div" variant="body2" sx={{ mt: 0.5 }}>
             path: {page.path.length===0 ? '-' : page.path.join(' , ')}<Source value={page.path_source}/>
           </S>
-          <S variant="body2">
+          <S component="div" variant="body2">
             frame: {page.frame}<Source value={page.frame_source}/>
             {page.component && <> / component: {page.component}<Source value={page.component_source}/></>}
             {page.missing_component && <Missing>登録表に無い</Missing>}
           </S>
 
           {page.tab_count===0 && page.tabs.hidden.length===0
-           ? <S variant="body2" sx={{ mt: 1 }}>タブはありません。</S>
+           ? <S component="div" variant="body2" sx={{ mt: 1 }}>タブはありません。</S>
            : (
                <>
-                 <S variant="body2" sx={{ mt: 1 }}>
+                 <S component="div" variant="body2" sx={{ mt: 1 }}>
                    初めに開くタブ: {page.tabs.selected ?? '-'}<Source value={page.tabs.selected_source}/>
                  </S>
-                 <Table size="small" sx={{ mt: 1 }}>
+                 <TableContainer sx={{ mt: 1, maxWidth: '100%' }}>
+<Table size="small">
                    <TableHead>
                      <TableRow>
                        <TableCell>code</TableCell>
@@ -113,8 +117,9 @@ function PageContents ({ page }) {
                            <TableCell>{tab.code}</TableCell>
                            <TableCell>{tab.label ?? ''}<Source value={tab.fields.label}/></TableCell>
                            <TableCell>
-                             {tab.panel ?? '-'}
-                             <Source value={tab.fields.panel}/>
+                             {tab.override_panel
+                              ? <>{tab.override_panel}<Source value="config"/><Chip size="small" label="設定の panels で差し替え" sx={{ ml: 0.5 }}/><S component="div" variant="caption">定義: {tab.panel ?? '-'}<Source value={tab.fields.panel}/></S></>
+                              : <>{tab.panel ?? '-'}<Source value={tab.fields.panel}/></>}
                              {tab.missing_panel && <Missing>登録表に無い</Missing>}
                            </TableCell>
                            <TableCell>{json(tab.props)}{tab.props!==undefined && <Source value={tab.fields.props}/>}</TableCell>
@@ -132,6 +137,7 @@ function PageContents ({ page }) {
                      ))}
                    </TableBody>
                  </Table>
+</TableContainer>
                </>
            )}
         </Box>
@@ -141,7 +147,8 @@ function PageContents ({ page }) {
 // パネルの一覧。(登録表の名前と、どのページのどのタブで使っているか)
 function PanelList ({ rows }) {
     return (
-        <Table size="small">
+        <TableContainer sx={{ maxWidth: '100%' }}>
+<Table size="small">
           <TableHead>
             <TableRow>
               <TableCell>パネル</TableCell>
@@ -156,6 +163,7 @@ function PanelList ({ rows }) {
                   <TableCell>
                     {row.source==='ihub.core' && 'ihub.core'}
                     {row.source==='app' && 'アプリ'}
+                    {row.source==='config' && '設定の panels で差し替え'}
                     {row.missing && <Missing>登録表に無い</Missing>}
                   </TableCell>
                   <TableCell>{row.used_by.length===0 ? '-' : row.used_by.map(u=> `${u.page_id} / ${u.code}`).join(' , ')}</TableCell>
@@ -163,6 +171,7 @@ function PanelList ({ rows }) {
             ))}
           </TableBody>
         </Table>
+</TableContainer>
     );
 }
 
@@ -173,7 +182,7 @@ function PanelList ({ rows }) {
 // 書き込みはしない。(編集は、あとの段階)
 // 窓が狭いときに、文字が左のサイドメニューの下に入らないよう、WbsGutter と同じ余白を付ける。
 export default function Pages (props) {
-    const { tabs: config_tabs, registry } = useConfig();
+    const { tabs: config_tabs, panels: config_panels, registry } = useConfig();
     const data_pages = useGetDataQuery().data?.collections?.['ui/pages'];
 
     const [view, setView] = React.useState('pages');
@@ -185,10 +194,11 @@ export default function Pages (props) {
     const pages = React.useMemo(()=> pageDefinitions({
         defs: PAGE_DEFS,
         config_tabs,
+        config_panels,
         data_pages,
         panel_names: [...PANEL_NAMES, ...app_panels],
         component_names: [...PAGE_COMPONENT_NAMES, ...app_pages],
-    }), [config_tabs, data_pages, app_panels, app_pages]);
+    }), [config_tabs, config_panels, data_pages, app_panels, app_pages]);
 
     const panels = React.useMemo(()=> panelUsage({ pages, panel_names: PANEL_NAMES, app_names: app_panels }),
                                  [pages, app_panels]);
@@ -204,7 +214,7 @@ export default function Pages (props) {
           <WbsGutter>
             <Container maxWidth="lg" sx={{ pt: 2, pb: 11 }}>
               <S variant="h5">Pages</S>
-              <S variant="body2" sx={{ mt: 0.5 }}>
+              <S component="div" variant="body2" sx={{ mt: 0.5 }}>
                 ページの定義を、読むだけで見せます。(既定 → 設定 → data/ui/pages の順に重ねた結果と、どこから来たか)
               </S>
 
@@ -220,7 +230,7 @@ export default function Pages (props) {
                     <Box sx={{ mt: 3 }}>
                       {page
                        ? <PageContents page={page}/>
-                       : <S variant="body2">ページの行を押すと、中身 (タブ) を見られます。</S>}
+                       : <S component="div" variant="body2">ページの行を押すと、中身 (タブ) を見られます。</S>}
                     </Box>
                   </Box>
               )}
