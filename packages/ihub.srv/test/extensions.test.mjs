@@ -1,6 +1,6 @@
-import { test, beforeEach } from 'node:test';
+import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,11 @@ let data_dir;
 let schemas;
 
 // アプリが足すドメイン (memo/notes) を持つ、雛形のデータとスキーマを作る。
+// 作った一時フォルダは、テストの終わりに消す。(失敗したテストでも、afterEach は呼ばれる)
+afterEach(()=> {
+    rmSync(dir, { recursive: true, force: true });
+});
+
 beforeEach(()=> {
     dir = mkdtempSync(join(tmpdir(), 'ihub-ext-'));
     data_dir = join(dir, 'data');

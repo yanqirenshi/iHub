@@ -24,6 +24,8 @@ beforeEach(()=> {
 
 afterEach(()=> {
     app.stopWatching?.();
+    // 一時フォルダを消す。(失敗したテストでも、afterEach は呼ばれる)
+    rmSync(dir, { recursive: true, force: true });
 });
 
 // SSE (GET /api/events) の応答から、通知を 1 つずつ取り出す。

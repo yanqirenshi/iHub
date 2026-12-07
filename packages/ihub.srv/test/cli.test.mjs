@@ -1,6 +1,6 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,6 +16,22 @@ const APP_TEMPLATE = fileURLToPath(new URL('../../ihub.core/examples/app/package
 const run = (...args)=> spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8' });
 const versionOf = (file)=> JSON.parse(readFileSync(file, 'utf8')).version;
 
+// 一時フォルダを作り、控える。ファイルの終わり (テストが失敗したときも) に、まとめて消す。
+const tmp_dirs = [];
+
+function makeTmp (prefix) {
+    const dir = mkdtempSync(join(tmpdir(), prefix));
+
+    tmp_dirs.push(dir);
+
+    return dir;
+}
+
+after(()=> {
+    for (const dir of tmp_dirs)
+        rmSync(dir, { recursive: true, force: true });
+});
+
 test('雛形の package.template.json の iHub の版は、パッケージの版とそろっている', ()=> {
     const deps = JSON.parse(readFileSync(APP_TEMPLATE, 'utf8')).dependencies;
 
@@ -25,7 +41,7 @@ test('雛形の package.template.json の iHub の版は、パッケージの版
 });
 
 test('check は、正しいデータで 0、壊れたデータで 1 で終わり、メッセージを出す', ()=> {
-    const dir = mkdtempSync(join(tmpdir(), 'ihub-cli-'));
+    const dir = makeTmp('ihub-cli-');
 
     cpSync(EXAMPLE, dir, { recursive: true });
     assert.equal(run('check', dir).status, 0);
@@ -39,7 +55,7 @@ test('check は、正しいデータで 0、壊れたデータで 1 で終わり
 });
 
 test('init は、雛形をコピーし、同じ名前のファイルがあれば何も書かずに 1 で終わる', ()=> {
-    const dir = mkdtempSync(join(tmpdir(), 'ihub-cli-'));
+    const dir = makeTmp('ihub-cli-');
 
     assert.equal(run('init', dir).status, 0);
     assert.ok(existsSync(join(dir, 'er', 'entities.json')));
@@ -49,7 +65,7 @@ test('init は、雛形をコピーし、同じ名前のファイルがあれば
 
 // 雛形のアプリは、@yanqirenshi/ihub.core のビルド (npm run build -w @yanqirenshi/ihub.core) で、参照アプリから作られる。
 test('init --app は、アプリのファイルを作り、package.json が無ければ作る', ()=> {
-    const dir = mkdtempSync(join(tmpdir(), 'ihub-cli-app-'));
+    const dir = makeTmp('ihub-cli-app-');
     const result = run('init', '--app', dir);
 
     assert.equal(result.status, 0, result.stderr);
@@ -82,7 +98,7 @@ test('init --app は、アプリのファイルを作り、package.json が無�
 });
 
 test('init --app は、package.json があれば、足りない項目だけを足す', ()=> {
-    const dir = mkdtempSync(join(tmpdir(), 'ihub-cli-app-'));
+    const dir = makeTmp('ihub-cli-app-');
 
     writeFileSync(join(dir, 'package.json'), JSON.stringify({
         name: 'mine',
@@ -106,7 +122,7 @@ test('convert-legacy と migrate-er は、引数が足りなければ 1 で終�
     assert.equal(run('convert-legacy').status, 1);
     assert.equal(run('migrate-er').status, 1);
 
-    const dir = mkdtempSync(join(tmpdir(), 'ihub-cli-'));
+    const dir = makeTmp('ihub-cli-');
 
     cpSync(EXAMPLE, dir, { recursive: true });
 
