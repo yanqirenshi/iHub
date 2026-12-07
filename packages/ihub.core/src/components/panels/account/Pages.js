@@ -18,6 +18,7 @@ import { useGetDataQuery } from '../../../redux/api/dataApi.js';
 import { PAGE_DEFS, PANEL_NAMES, PAGE_COMPONENT_NAMES } from '../../../definitions/pages.js';
 import { pageDefinitions, panelUsage } from '../../../definitions/provenance.js';
 
+import PANEL_REGISTRY from '../registry.js';
 import WbsGutter from '../../assemblies/WbsGutter.js';
 import Models from './Models.js';
 
@@ -190,6 +191,8 @@ export default function Pages (props) {
 
     const app_panels = React.useMemo(()=> Object.keys(registry.panels || {}), [registry]);
     const app_pages = React.useMemo(()=> Object.keys(registry.pages || {}), [registry]);
+    // 差し替えた部品の名前は、登録表から同じ参照を引いて決める。(Function.name は、本番ビルドで縮むので使わない)
+    const panel_registry = React.useMemo(()=> ({ ...PANEL_REGISTRY, ...(registry.panels || {}) }), [registry]);
 
     const pages = React.useMemo(()=> pageDefinitions({
         defs: PAGE_DEFS,
@@ -198,7 +201,8 @@ export default function Pages (props) {
         data_pages,
         panel_names: [...PANEL_NAMES, ...app_panels],
         component_names: [...PAGE_COMPONENT_NAMES, ...app_pages],
-    }), [config_tabs, config_panels, data_pages, app_panels, app_pages]);
+        panel_registry,
+    }), [config_tabs, config_panels, data_pages, app_panels, app_pages, panel_registry]);
 
     const panels = React.useMemo(()=> panelUsage({ pages, panel_names: PANEL_NAMES, app_names: app_panels }),
                                  [pages, app_panels]);
