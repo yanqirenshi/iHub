@@ -189,6 +189,31 @@ export function checkErEndpointColumns ({ entities = [], relationships = [] }, p
     return errors;
 }
 
+// ui/pages: 1 つのページの中で、タブの code が重ならないこと。(0.16.0 から。yanqirenshi/iHub#310)
+// タブの code は URL の ?tab= なので、重なると、どちらのタブか決まらない。
+// ihub.srv は、既定のページの定義 (ihub.core の PAGE_DEFS) を知らないので、ここでは、data/ に書いた list の中だけを見る。
+// (既定のタブと同じ code を書くのは、既定に重ねる印なので、誤りにしない)
+export function checkUiPages ({ pages = {} }, prefix = 'ui/') {
+    const errors = [];
+
+    for (const [page_id, page] of Object.entries(pages)) {
+        const seen = new Set();
+        const duplicated = new Set();
+
+        for (const tab of page?.tabs?.list || []) {
+            if (seen.has(tab.code))
+                duplicated.add(tab.code);
+
+            seen.add(tab.code);
+        }
+
+        for (const code of duplicated)
+            errors.push(`${prefix}pages: ${page_id} のタブの code が重なっています。(code=${code})`);
+    }
+
+    return errors;
+}
+
 export const RULES = {
     wbs:        checkWbs,
     master_schedule: checkMasterSchedule,
@@ -200,4 +225,5 @@ export const RULES = {
     sitemap:    (data)=> checkSitemap(data, 'sitemap/'),
     deployment: (data)=> checkDeployment(data, 'deployment/'),
     overview:   (data)=> checkUnchi(data, 'overview/'),
+    ui:         (data)=> checkUiPages(data, 'ui/'),
 };
