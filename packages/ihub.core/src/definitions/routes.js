@@ -2,6 +2,29 @@
 // <PageRoutes> (components/assemblies/PageRoutes.js) が使う。(yanqirenshi/iHub#316)
 import { normalizePage } from './tabs.js';
 
+// ページの 1 件分 (path・frame・component・tabs など) を、既定 → 設定 → data/ の順に重ねる。(項目ごとの上書き。右ほど強い)
+// pageRoutes と、Pages タブの出どころ (definitions/provenance.js) が、同じこの関数を使う。(重ね方を 2 つ書かない。yanqirenshi/iHub#328)
+// 戻り値: { page, sources }。sources は、項目名 → その項目を決めた段 ('defs'・'config'・'data')
+//   data_pages は、normalizePage を通す。(合わない項目は捨てて、warn を出す)
+export function layerPage (id, { defs, config_pages, data_pages, warn = console.warn } = {}) {
+    const isObject = (v)=> v!==null && typeof v==='object' && !Array.isArray(v);
+    const data = isObject(data_pages) ? data_pages : {};
+    const config = isObject(config_pages) ? config_pages : {};
+
+    const own = data[id]===undefined ? null : normalizePage(data[id], id, warn);
+    const page = {};
+    const sources = {};
+
+    for (const [source, layer] of [['defs', defs?.[id]], ['config', config[id]], ['data', own]]) {
+        for (const key of Object.keys(layer || {})) {
+            page[key] = layer[key];
+            sources[key] = source;
+        }
+    }
+
+    return { page, sources };
+}
+
 // ページの定義を、既定 → 設定 → data/ の順に重ねて、ルートの一覧を作る。(右ほど強い。重ね方は、項目ごとの上書き)
 //   defs         … ページの定義 (definitions/pages.js の PAGE_DEFS)
 //   config_pages … 設定のページの定義 ({ ページの id: { path, frame, component } })。いまの config には、置き場が無い
@@ -23,8 +46,7 @@ export function pageRoutes ({ defs, config_pages, data_pages, warn = console.war
     const routes = [];
 
     for (const id of ids) {
-        const own = data[id]===undefined ? null : normalizePage(data[id], id, warn);
-        const page = { ...defs?.[id], ...config[id], ...own };
+        const { page } = layerPage(id, { defs, config_pages: config, data_pages: data, warn });
 
         const paths = [page.path ?? []].flat();
 

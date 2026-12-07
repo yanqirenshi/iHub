@@ -1,38 +1,81 @@
 // タブの定義を扱う、素の関数。(import しない。node --test で、そのまま検査できる)
 // usePageTabs.js (hooks/) から、mergeTabs として公開している。(yanqirenshi/iHub#301)
 
-// 既定のタブ (def) に、アプリのタブ (override。設定の tabs[pageId]) を重ねる。
-//   selected … 上書きする
-//   list     … code が同じものは重ね (既定のタブの項目に、アプリのタブの項目を上書きする。panel・props は、アプリが書かないかぎり残る)、無いものは末尾に足す。{ code, hidden: true } は、そのタブを消す
-export function mergeTabs (def, override) {
-    const base = def || { selected: null, list: [] };
+// タブの重ねの 1 段分。(mergeTabs・pageTabs と、出どころを返す pageTabsWithSources が、同じこの関数を使う。重ね方を 2 つ書かない。yanqirenshi/iHub#328)
+// state は { tabs: { selected, list }, sources } で、sources は、項目ごとの出どころ。
+//   sources.selected … 初めのタブを決めた段の名前
+//   sources.tabs     … { タブの code: { source: そのタブを足した段, fields: { 項目名: その項目を決めた段 } } }
+//   sources.hidden   … 消されたタブ [{ code, source: 消した段 }]
+// 段の名前 (source) は、'defs' (ページの定義)・'config' (設定の tabs)・'data' (data/ui/pages) など。
+function initialTabs (def, source) {
+    const tabs = def || { selected: null, list: [] };
 
+    return {
+        tabs,
+        sources: {
+            selected: source,
+            tabs: Object.fromEntries(tabs.list.map(t=> [t.code, { source, fields: Object.fromEntries(Object.keys(t).map(k=> [k, source])) }])),
+            hidden: [],
+        },
+    };
+}
+
+function layerTabs (state, override, source) {
     if (!override)
-        return base;
+        return state;
 
+    const base = state.tabs;
     let list = [...base.list];
+    const tab_sources = { ...state.sources.tabs };
+    let hidden = [...state.sources.hidden];
 
     for (const tab of override.list || []) {
         const index = list.findIndex(t=> t.code===tab.code);
 
         if (tab.hidden) {
-            if (index >= 0)
+            if (index >= 0) {
                 list.splice(index, 1);
+                delete tab_sources[tab.code];
+                hidden.push({ code: tab.code, source });
+            }
         } else if (index >= 0) {
             list[index] = { ...list[index], ...tab };
+            tab_sources[tab.code] = {
+                ...tab_sources[tab.code],
+                // code は、タブの鍵なので、重ねても、出どころは変わらない。
+                fields: { ...tab_sources[tab.code].fields, ...Object.fromEntries(Object.keys(tab).filter(k=> k!=='code').map(k=> [k, source])) },
+            };
         } else {
             list.push(tab);
+            tab_sources[tab.code] = { source, fields: Object.fromEntries(Object.keys(tab).map(k=> [k, source])) };
+            hidden = hidden.filter(h=> h.code!==tab.code);
         }
     }
 
-    const selected = override.selected ?? base.selected;
+    const wanted = override.selected ?? base.selected;
+    const selected = list.some(t=> t.code===wanted) ? wanted : (list[0]?.code ?? null);
 
     return {
-        ...base,
-        // 既定のタブを消したときは、先頭のタブにする。
-        selected: list.some(t=> t.code===selected) ? selected : (list[0]?.code ?? null),
-        list,
+        tabs: {
+            ...base,
+            // 既定のタブを消したときは、先頭のタブにする。
+            selected,
+            list,
+        },
+        sources: {
+            // 重ねた段が決めたとき (override.selected があり、そのタブが残るとき・先頭に戻したとき) は、この段。
+            selected: (override.selected!=null && selected===override.selected) || selected!==wanted ? source : state.sources.selected,
+            tabs: tab_sources,
+            hidden,
+        },
     };
+}
+
+// 既定のタブ (def) に、アプリのタブ (override。設定の tabs[pageId]) を重ねる。
+//   selected … 上書きする
+//   list     … code が同じものは重ね (既定のタブの項目に、アプリのタブの項目を上書きする。panel・props は、アプリが書かないかぎり残る)、無いものは末尾に足す。{ code, hidden: true } は、そのタブを消す
+export function mergeTabs (def, override) {
+    return layerTabs(initialTabs(def, 'defs'), override, 'config').tabs;
 }
 
 // タブ (tab) に出すパネルの部品を引く。(yanqirenshi/iHub#300)
@@ -231,15 +274,24 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
 //   data_pages  … data/ui/pages.json の中身 ({ ページの id: { frame, tabs } })。undefined・null・オブジェクトでないときは、無いのと同じ
 //   warn        … normalizePage に渡す、警告を出す関数
 // どれも無いページは、{ selected: null, list: [] }。(既定が無いページを、data/ だけで足せる)
-export function pageTabs (page_id, { defs, config_tabs, data_pages, warn } = {}) {
-    const base = mergeTabs(defs?.[page_id]?.tabs, config_tabs?.[page_id]);
+// 項目ごとの出どころも要るときは、pageTabsWithSources。(重ね方は、これと同じ関数を使うので、結果がずれない)
+export function pageTabs (page_id, opts) {
+    return pageTabsWithSources(page_id, opts).tabs;
+}
+
+// pageTabs と同じ重ねで、{ tabs, sources } を返す。(Pages タブで、どこから来たかを見せる。yanqirenshi/iHub#328)
+//   tabs    … pageTabs と同じ { selected, list }
+//   sources … { selected: 初めのタブを決めた段, tabs: { code: { source: タブを足した段, fields: { 項目: 決めた段 } } }, hidden: [{ code, source }] }
+//             段は 'defs'・'config'・'data'
+export function pageTabsWithSources (page_id, { defs, config_tabs, data_pages, warn } = {}) {
+    let state = layerTabs(initialTabs(defs?.[page_id]?.tabs, 'defs'), config_tabs?.[page_id], 'config');
 
     const own = data_pages!==null && typeof data_pages==='object' && !Array.isArray(data_pages) ? data_pages[page_id] : undefined;
 
     if (own === undefined)
-        return base;
+        return state;
 
-    return mergeTabs(base, normalizePage(own, page_id, warn)?.tabs);
+    return layerTabs(state, normalizePage(own, page_id, warn)?.tabs, 'data');
 }
 
 // アプリが config の registry.panels (パネル)・registry.pages (ページの部品) で足す名前を確かめる。(resolveConfig が、起動時に呼ぶ)
