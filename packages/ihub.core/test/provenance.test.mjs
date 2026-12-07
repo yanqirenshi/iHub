@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { PAGE_DEFS, PANEL_NAMES, PAGE_COMPONENT_NAMES } from '../src/definitions/pages.js';
 import { mergeTabs, pageTabs, pageTabsWithSources } from '../src/definitions/tabs.js';
 import { layerPage, pageRoutes } from '../src/definitions/routes.js';
-import { pageDefinitions, panelUsage } from '../src/definitions/provenance.js';
+import { pageDefinitions, panelUsage, componentName } from '../src/definitions/provenance.js';
 
 const quiet = ()=> {};
 
@@ -144,7 +144,7 @@ test('pageDefinitions: 重ねた結果が、画面が使う定義 (pageTabs・pa
 
         assert.deepEqual(p.tabs.list.map(t=> t.code), tabs.list.map(t=> t.code), p.page_id);
         assert.equal(p.tabs.selected, tabs.selected, p.page_id);
-        assert.deepEqual(p.tabs.list.map(({ source, fields, missing_panel, ...tab })=> tab), tabs.list, p.page_id);
+        assert.deepEqual(p.tabs.list.map(({ source, fields, missing_panel, override_panel, ...tab })=> tab), tabs.list, p.page_id);
 
         // path は、ルートになったものと同じ。(path が重なって、ルートにならなかった分を除く)
         const route_paths = routes.filter(r=> r.page_id===p.page_id).map(r=> r.path);
@@ -205,4 +205,59 @@ test('panelUsage: 登録表の名前と、使っているページ・タブ。�
     assert.deepEqual(by.AppM.used_by, [{ page_id: 'PAGE_MY', code: 'm' }]);
     assert.equal(by.Classes.used_by.some(u=> u.page_id==='PAGE_API'), true);   // data/ が差し替えた
     assert.equal(panelUsage().length, 0);
+});
+
+test('mergeTabs: 上書きが無いときは、def をそのまま返す。形の崩れた def (list が無い・list に null) でも、例外にしない (公開 API の動きは変えない)', ()=> {
+    const no_list = { selected: 'x' };
+    const with_null = { selected: 'x', list: [null, { code: 'a' }] };
+
+    assert.equal(mergeTabs(no_list), no_list);
+    assert.equal(mergeTabs(no_list, undefined), no_list);
+    assert.equal(mergeTabs(no_list, null), no_list);
+    assert.equal(mergeTabs(with_null), with_null);
+    assert.deepEqual(mergeTabs(undefined, undefined), { selected: null, list: [] });
+    assert.deepEqual(mergeTabs(null), { selected: null, list: [] });
+
+    // 出どころ付きの重ねも、形の崩れた def で落ちない (上書きが無いとき)
+    assert.doesNotThrow(()=> pageTabsWithSources('PAGE_X', { defs: { PAGE_X: { tabs: no_list } } }));
+    assert.doesNotThrow(()=> pageTabsWithSources('PAGE_X', { defs: { PAGE_X: { tabs: with_null } } }));
+    assert.equal(pageTabs('PAGE_X', { defs: { PAGE_X: { tabs: no_list } } }), no_list);
+});
+
+// 設定の panels で差し替えたパネル (resolvePanel の 1 番目) は、実際に描かれるので、出す。
+function AppOrgHelp () { return null; }
+
+test('pageDefinitions: 設定の panels で差し替えたタブは、差し替えた部品の名前 (override_panel) が付く。タブに無い code は出ない', ()=> {
+    const config_panels = { PAGE_ORGANIZATIONS: { help: AppOrgHelp, extra: AppOrgHelp }, PAGE_NONE: { x: AppOrgHelp } };
+    const pages = pageDefinitions({ defs: PAGE_DEFS, panel_names: PANEL_NAMES, component_names: PAGE_COMPONENT_NAMES, config_panels });
+    const org = pages.find(p=> p.page_id==='PAGE_ORGANIZATIONS');
+
+    assert.equal(org.tabs.list.find(t=> t.code==='help').override_panel, 'AppOrgHelp');
+    assert.equal(org.tabs.list.find(t=> t.code==='help').panel, 'HelpEmpty');   // 定義の panel は、そのまま
+    assert.equal(org.tabs.list.find(t=> t.code==='wbs').override_panel, null);
+    assert.equal(org.tabs.list.some(t=> t.code==='extra'), false);
+    assert.ok(!pages.some(p=> p.page_id==='PAGE_NONE'));
+    assert.equal(pageDefinitions({ defs: PAGE_DEFS }).every(p=> p.tabs.list.every(t=> t.override_panel===null)), true);
+});
+
+test('pageDefinitions: 登録表に無い panel でも、設定の panels で差し替えていれば、missing_panel の印は付けない', ()=> {
+    const config_panels = { PAGE_MY: { m: AppOrgHelp } };
+    const [mine] = pageDefinitions({ defs: {}, data_pages: DATA_PAGES, panel_names: PANEL_NAMES, config_panels }).filter(p=> p.page_id==='PAGE_MY');
+
+    assert.equal(mine.tabs.list[0].missing_panel, false);
+    assert.equal(mine.tabs.list[0].override_panel, 'AppOrgHelp');
+    assert.equal(componentName(()=> null), '(名前なし)');
+    assert.equal(componentName(Object.assign(()=> null, { displayName: 'Shown' })), 'Shown');
+});
+
+test('panelUsage: 設定の panels で差し替えたパネルは、差し替えた部品の名前 (source: config) で、使っているタブに出る。定義の panel の名前では、数えない', ()=> {
+    const config_panels = { PAGE_ORGANIZATIONS: { help: AppOrgHelp } };
+    const pages = pageDefinitions({ defs: PAGE_DEFS, panel_names: PANEL_NAMES, config_panels });
+    const rows = Object.fromEntries(panelUsage({ pages, panel_names: PANEL_NAMES }).map(r=> [r.name, r]));
+
+    assert.equal(rows.AppOrgHelp.source, 'config');
+    assert.equal(rows.AppOrgHelp.missing, false);
+    assert.deepEqual(rows.AppOrgHelp.used_by, [{ page_id: 'PAGE_ORGANIZATIONS', code: 'help' }]);
+    assert.equal(rows.HelpEmpty.used_by.some(u=> u.page_id==='PAGE_ORGANIZATIONS' && u.code==='help'), false);
+    assert.equal(rows.HelpEmpty.used_by.some(u=> u.page_id==='PAGE_API' && u.code==='help'), true);
 });
