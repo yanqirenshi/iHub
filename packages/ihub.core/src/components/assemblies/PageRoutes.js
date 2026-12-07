@@ -9,6 +9,7 @@ import { pageRoutes } from '../../definitions/routes.js';
 import PAGE_REGISTRY from '../pages/registry.js';
 import UnknownPage from '../pages/UnknownPage.js';
 import TabbedPage from './TabbedPage.js';
+import { CurrentPageContext } from './CurrentPageContext.js';
 
 // ページの定義から、ルート (<Routes>) を作る。アプリの Router.js は、これ 1 つにできる。(yanqirenshi/iHub#316)
 //
@@ -31,14 +32,14 @@ export default function PageRoutes ({ children }) {
         <Routes>
           {children}
           {routes.map(route=> {
-              if (route.frame==='tabs')
-                  return <Route key={route.path} path={route.path} element={<TabbedPage pageId={route.page_id}/>} />;
-
-              const Component = page_registry[route.component];
+              // どのページかを、Frame に知らせる。(サイドメニューの強調。CurrentPageContext)
+              const element = route.frame==='tabs'
+                    ? <TabbedPage pageId={route.page_id}/>
+                    : (page_registry[route.component] ? React.createElement(page_registry[route.component]) : <UnknownPage name={route.component}/>);
 
               return <Route key={route.path}
                             path={route.path}
-                            element={Component ? <Component/> : <UnknownPage name={route.component}/>} />;
+                            element={<CurrentPageContext.Provider value={route.page_id}>{element}</CurrentPageContext.Provider>} />;
           })}
         </Routes>
     );
