@@ -68,23 +68,42 @@ export function panelKey (tab) {
 
 // data/ui/pages.json の 1 ページ分 (page) を、重ねられる形に整える。形の崩れた所は捨てて、console.warn を出す。
 // ihub-srv の GET /api/data は、検証せずにファイルを返す。(エディタで直したファイルを、スキーマに合わないまま読み直したとき)
-// そのため、画面の側でも形を確かめ、描けるものだけで描く。
-//   - page がオブジェクトでない … ページごと捨てる (null を返す)
-//   - tabs がオブジェクトでない … tabs を捨てる
-//   - tabs.selected が空でない文字列でない … selected を捨てる
-//   - tabs.list が配列でない … list を捨てる
-//   - list の項目が、オブジェクトでない・code が空でない文字列でない … そのタブを捨てる
-//   - 項目の label・panel が文字列でない・props がオブジェクトでない・hidden が true でない … その項目だけ捨てる
+// そのため、画面の側でも、スキーマ (ihub.srv の schemas/ui/pages.schema.json) と同じ決まりで確かめ、描けるものだけで描く。
+// この確かめは、data/ の定義だけに掛ける。(設定の tabs と PAGE_DEFS は、これまでどおり。アプリが設定で大文字の code などを使っていても、壊さない)
+//   - ページの id が ^PAGE_[A-Z0-9_]+$ に合わない・page がオブジェクトでない … ページごと捨てる (null を返す)
+//   - ページの項目が frame・tabs 以外 / tabs の項目が selected・list 以外 / タブの項目が code・label・panel・props・hidden 以外 … その項目を捨てる (書き間違いを知らせる)
+//   - frame が "tabs" でない・tabs がオブジェクトでない … その項目を捨てる
+//   - tabs.selected が空でない文字列でない … 捨てる。tabs.list が配列でない … 捨てる
+//   - list の項目が、オブジェクトでない・code が ^[a-z0-9][a-z0-9-]*$ に合わない … そのタブを捨てる
+//   - 項目の label が文字列でない・panel が ^[A-Z][A-Za-z0-9]*$ に合わない・props がオブジェクトでない・hidden が true でない … その項目だけ捨てる
 // 戻り値: { frame?, tabs? } か null。(warn は、警告を出す関数。既定は console.warn。テスト用に差し替えられる)
+const PAGE_ID_PATTERN = /^PAGE_[A-Z0-9_]+$/;
+const TAB_CODE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const PANEL_NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
+
 export function normalizePage (page, page_id = '', warn = console.warn) {
     const where = `ui/pages ${page_id}`.trim();
     const isObject = (v)=> v!==null && typeof v==='object' && !Array.isArray(v);
     const isText = (v)=> typeof v==='string' && v.length > 0;
 
+    // 知らない項目 (書き間違い) を知らせる。
+    const unknownKeys = (object, known, label)=> {
+        for (const key of Object.keys(object))
+            if (!known.includes(key))
+                warn(`${where}: ${label}に知らない項目 ${key} があるので、読み飛ばします。(書き間違いではありませんか)`);
+    };
+
+    if (page_id && !PAGE_ID_PATTERN.test(page_id)) {
+        warn(`${where}: ページの id は、PAGE_ で始まる大文字・数字・_ にしてください。読み飛ばします。`);
+        return null;
+    }
+
     if (!isObject(page)) {
         warn(`${where}: ページの定義がオブジェクトではないので、読み飛ばします。`);
         return null;
     }
+
+    unknownKeys(page, ['frame', 'tabs'], 'ページの定義');
 
     const result = {};
 
@@ -99,6 +118,8 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
         if (!isObject(page.tabs)) {
             warn(`${where}: tabs がオブジェクトではないので、読み飛ばします。`);
         } else {
+            unknownKeys(page.tabs, ['selected', 'list'], 'tabs');
+
             const tabs = {};
 
             if (page.tabs.selected !== undefined) {
@@ -115,21 +136,27 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
                     tabs.list = [];
 
                     page.tabs.list.forEach((tab, i)=> {
-                        if (!isObject(tab) || !isText(tab.code)) {
-                            warn(`${where}: tabs.list[${i}] は、code (文字列) の無いタブなので、読み飛ばします。`);
+                        if (!isObject(tab) || typeof tab.code!=='string' || !TAB_CODE_PATTERN.test(tab.code)) {
+                            warn(`${where}: tabs.list[${i}] は、code が小文字・数字・- の文字列ではないタブなので、読み飛ばします。(code=${JSON.stringify(tab?.code)})`);
                             return;
                         }
 
+                        unknownKeys(tab, ['code', 'label', 'panel', 'props', 'hidden'], `タブ ${tab.code} `);
+
                         const item = { code: tab.code };
 
-                        for (const key of ['label', 'panel']) {
-                            if (tab[key] === undefined)
-                                continue;
-
-                            if (typeof tab[key]==='string')
-                                item[key] = tab[key];
+                        if (tab.label !== undefined) {
+                            if (typeof tab.label==='string')
+                                item.label = tab.label;
                             else
-                                warn(`${where}: タブ ${tab.code} の ${key} が文字列ではないので、読み飛ばします。`);
+                                warn(`${where}: タブ ${tab.code} の label が文字列ではないので、読み飛ばします。`);
+                        }
+
+                        if (tab.panel !== undefined) {
+                            if (typeof tab.panel==='string' && PANEL_NAME_PATTERN.test(tab.panel))
+                                item.panel = tab.panel;
+                            else
+                                warn(`${where}: タブ ${tab.code} の panel は、大文字で始まる英数字にしてください。(${JSON.stringify(tab.panel)}) 読み飛ばします。`);
                         }
 
                         if (tab.props !== undefined) {
