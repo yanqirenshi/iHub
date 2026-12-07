@@ -11,7 +11,7 @@ const GROUPS = [
         dir: 'assemblies',
         names: [
             'Frame', 'FrameTabs', 'FrameWbsNode', 'FrameWbsNodeTabs',
-            'Link', 'TabbedPage', 'TabsSearchParam',
+            'Link', 'PageRoutes', 'TabbedPage', 'TabsSearchParam',
             'GithubOAuth', 'ProjectItemForm',
             'AddWbsNode', 'WBSTable', 'TableTMRelationships',
         ],

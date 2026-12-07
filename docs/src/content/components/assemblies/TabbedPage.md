@@ -17,6 +17,7 @@ iHub のタブのあるページ (`pages.Data` など) は、この部品で描�
 3. [FrameTabs](#/components/assemblies/FrameTabs) で枠とタブを描き、その中に、見つけたパネルを描きます。タブの `props` があれば、パネルに渡します。
 
 タブを押すと、URL の `?tab=` が、押したタブの `code` になります。(例: `/batchs?tab=dfd`)
+ページの URL (ルート) は、[PageRoutes](#/components/assemblies/PageRoutes) が、ページの定義の `path` から作ります。(0.17.0 以降)
 設定の `tabs`・`panels` の書き方は、[カスタマイズ](#/customize) の「ページのタブとパネルを足す」を見てください。
 
 ## import のしかた

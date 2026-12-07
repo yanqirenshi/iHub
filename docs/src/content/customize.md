@@ -43,7 +43,7 @@ root.render(
 | `wbs` | WBS のノードのページ。`page` はページを読み込む関数、`NotFoundData` はデータに無いとき、`NotFoundComponent` はページのファイルが無いときの表示です | (必須) |
 | `tabs` | ページのタブ。`{ ページの id: { selected, list } }`。既定のタブに重ねる (下の「ページのタブとパネルを足す」) | `{}` |
 | `panels` | タブの code → パネルの部品。`{ ページの id: { code: 部品 } }`。既定に重ねる | `{}` |
-| `registry` | アプリのパネルを名前で登録する。`{ panels: { 名前: 部品 } }`。タブの `panel` で使う (下の「自分のパネルを名前で登録する」。0.16.0 以降) | `{ panels: {} }` |
+| `registry` | アプリのパネルとページの部品を、名前で登録する。`{ panels: { 名前: 部品 }, pages: { 名前: 部品 } }`。`panels` はタブの `panel` で、`pages` は `frame: "component"` の `component` で使う (下の「自分のパネルを名前で登録する」「ページの URL (path) とルート」。`pages` は 0.17.0 以降) | `{ panels: {}, pages: {} }` |
 | `help` | Help の内容 (`sections`。部品の配列) | iHub の 3 つ |
 | `github` | GitHub の個人用アクセストークン (`token`) | 無し |
 | `diagrams` | d3.* で描く 7 つの図の設定。`{ er, tm, classes, std, scd, overview, schedule }` のそれぞれに `{ grid }`。`grid` は、グリッド線の設定 (下の「図のグリッド線を描く」。既定では描かない)。`classes.header` は、クラス図の見出しの色 ([クラス図の見出しの色](#/customize)) | 渡さない |
@@ -235,7 +235,8 @@ export default function MyPage () {
 | 項目 | 内容 |
 |---|---|
 | (鍵) | ページの id。`PAGE_` で始まる、大文字・数字・`_` |
-| `frame` | `"tabs"` だけ。(タブのあるページ。書かなくてもかまいません) |
+| `frame` | `"tabs"` (タブのあるページ。書かなくてもかまいません) か `"component"` (0.17.0 以降。下の「ページの URL (path) とルート」) |
+| `path`・`component` | ページの URL と、ページの部品の名前。(0.17.0 以降。下の「ページの URL (path) とルート」) |
 | `tabs.selected` | 初めに開くタブの `code` |
 | `tabs.list[]` | タブの一覧 |
 | `tabs.list[].code` | 必須。タブの `code`。(URL の `?tab=`)。小文字・数字・`-` |
@@ -251,9 +252,9 @@ export default function MyPage () {
 
 - ファイルが無いときは、`{}` と同じです。何も変わりません。(ファイルは、雛形にも置いてありません)
 - 既定のページ (`PAGE_DEFS` にある id) に書いたときは、既定のタブに重ねます。`code` が同じタブは、書いた項目だけが変わります。(`panel`・`props` を書かなければ、既定のまま残ります。`props` は、書くと丸ごと置き換わります) 無い `code` は、末尾に足します。`hidden: true` は、そのタブを消します。`selected` は、上書きします。
-- 既定に無いページの id を書くと、新しいページとして足せます。描くには、アプリの Router に、`<TabbedPage pageId="PAGE_MY"/>` のルートを書きます。(ルートとメニューの項目は、data/ では足せません)
+- 既定に無いページの id を書くと、新しいページとして足せます。0.17.0 以降は、`path` も書くと、ルートも作られます。(下の「ページの URL (path) とルート」) `path` を書かないときは、アプリの Router に、`<TabbedPage pageId="PAGE_MY"/>` のルートを書きます。サイドメニューの項目は、data/ では足せません。
 - 既定のタブを、全部入れ替えるときは、既定のタブを `hidden: true` で消して、新しいタブを足します。
-- `frame` は、`"tabs"` だけです。ページの URL (`path`)・タブの無いページ・ページの部品を名前で指す書き方は、まだありません。
+- タブの無いページの外枠 (plain)・メニューを data/ で決めることは、まだありません。
 - 個人ごとに変える定義 (`data/local/pages`) は、まだありません。(`data/local/` は、サイドメニューの on/off など、ほかの個人の設定で使っています)`data/ui/pages.json` は、プロジェクトで共有します。
 
 ### 重なる順
@@ -282,6 +283,10 @@ data/ が、いちばん強いです。
   - 書き方の合わない `panel` は、`panel` だけを捨てます。(タブは残ります。既定のタブに重ねるときは、既定の `panel` が残ります)
   - `label`・`props`・`hidden`・`selected`・`frame` の型の違うものは、その項目を捨てます。
   - ページがオブジェクトでないときは、そのページを捨てます。
+- `path` が書き方に合わないとき (`/api/` で始まる・末尾が `/` など) は、`path` だけを捨てます。(`path` の重なりは、先のページを残します)
+- `tabs` と `component` を両方書いた `frame: "component"` のページは、`tabs` を捨てます。`frame` が `"component"` でないのに `component` があるときは、`component` を捨てます。`frame: "component"` で、`component` が (既定にも) 無いページは、ルートを作りません。
+- `component` だけを書いて `frame` が無い新しいページは、警告が出ます。`component` を捨てるので、タブの無い空の枠が出ます。
+- 開発時 (`npm start`) は、同じ警告が、1 回の読み込みで 2 回ずつ出ることがあります。
 - ページの id の書き方 (`PAGE_` で始まる大文字・数字・`_`) が合わないときは、`ihub-srv check` は止めます。画面では、警告を出さずに、使われないだけです。(画面は、描くページの id でだけ、定義を探すため)
 
 ## 自分のパネルを名前で登録する
@@ -308,6 +313,123 @@ const config = {
 - 部品が無い (`undefined`) ときも、起動したときに、エラーで止まります。
 - 部品は、`({ ...props, tab })` を受け取る関数の部品です。(`panels` で渡すものと同じ)
 - ihub.core の名前の一覧は、`import { PANEL_NAMES } from '@yanqirenshi/ihub.core'` で読めます。(文字列の配列。部品の表そのものは、公開していません)
+
+## ページの URL (path) とルート
+
+0.17.0 以降は、ページの URL (`path`) も、`data/ui/pages.json` に書けます。
+ルートは、ページの定義から作ります。(コードで `<Route>` を書かなくても、ページを足せます)
+使うには、`@yanqirenshi/ihub.core` と `@yanqirenshi/ihub.srv` を、両方 0.17 以上にします。
+
+```json
+{
+    "PAGE_MY": {
+        "path": "/my-page",
+        "frame": "tabs",
+        "tabs": { "list": [{ "code": "wbs", "label": "WBS", "panel": "Wbs" }] }
+    },
+    "PAGE_MY_NOTE": {
+        "path": "/my-note/:name",
+        "frame": "component",
+        "component": "AppNote"
+    }
+}
+```
+
+| 項目 | 内容 |
+|---|---|
+| `path` | ページの URL。文字列か、空でない配列。配列のときは、先頭が、そのページの URL です。(ほかの要素も、同じページを開く URL です) |
+| `frame` | `"tabs"` (タブのあるページ。`<TabbedPage pageId/>` で描く) か `"component"` (ページの部品を、名前で指す)。書かないときは、`"tabs"` です |
+| `component` | `frame` が `"component"` のときの、ページの部品の名前。大文字で始まる英数字 |
+
+`path` の書き方:
+
+- `/` で始めます。区切りごとに、小文字・数字・`-`・`.` か、`:名前` (URL のパラメータ。小文字と `_`) を書きます。(例: `/my-page`・`/my-note/:name`)
+- 末尾に `/` は付けられません。`/api/` で始まる `path` も、書けません。(API の URL と重なるため)
+- `frame: "component"` には、`tabs` を一緒に書けません。`frame` が `"component"` でないときは、`component` を書けません。`frame: "component"` には、`component` が要ります。
+
+### ルートを作る (`<PageRoutes>`)
+
+アプリの `src/Router.js` は、`<PageRoutes/>` 1 つにできます。(0.17.0 以降の雛形の `Router.js` は、これです)
+
+```jsx
+import React from 'react';
+import { Route } from 'react-router-dom';
+import { PageRoutes } from '@yanqirenshi/ihub.core';
+import MyPage from './components/pages/MyPage.js';
+
+export default function Router () {
+    return (
+        <PageRoutes>
+          {/* アプリが手書きで足すルート。定義のルートより先に見る */}
+          <Route path='/my-page' element={<MyPage/>} />
+        </PageRoutes>
+    );
+}
+```
+
+- `<PageRoutes>` の中に書いた `<Route>` は、定義のルートより先に見ます。同じ `path` なら、手書きが勝ちます。
+- ルートに合わない URL は、これまでどおり、何も描きません。
+- 手書きの `Router.js` (`pages.*`・`docPages.*` を `<Route>` で並べる形) も、そのまま動きます。(`pages.*`・`docPages.*` は、これまでどおり公開しています)
+- 設定 (`config`) には、ページ (`path`) を書く場所は、まだありません。ページを足すのは、data/ か、`<PageRoutes>` の中の `<Route>` です。
+
+### ページの部品を名前で登録する (`registry.pages`)
+
+`frame: "component"` のページの部品は、設定の `registry.pages` に、名前で登録します。
+
+```jsx
+import Note from './components/pages/Note.js';
+
+// 部品は、モジュールの中で 1 つだけ作る。
+const config = {
+    // (省略)
+    registry: { pages: { AppNote: Note } },
+};
+```
+
+- 名前は、大文字で始まる英数字です。(例: `AppNote`)
+- ihub.core のページの部品の名前 (下の一覧。`PAGE_COMPONENT_NAMES`) と同じ名前は、使えません。起動したときに、「IHub の設定の registry.pages の Wbs は、iHub のページの部品と同じ名前です。…」のエラーで止まります。アプリの名前を前に付ける (`AppNote` など) ことをお勧めします。
+- ページの部品は、props を受け取りません。(`<Note/>` と描きます) URL のパラメータは、部品が `useParams()` で読みます。
+- 登録表に無い名前のページは、枠 (サイドメニューとドック) は出したまま、「ページの部品 "X" がありません。」と出ます。
+- ihub.core の名前の一覧は、`import { PAGE_COMPONENT_NAMES } from '@yanqirenshi/ihub.core'` で読めます。(文字列の配列)
+
+### ihub.core のページの id
+
+`PAGE_DEFS` には、タブのページ 18 個に加えて、タブの無いページ (`frame: "component"`) 20 個があります。
+タブのページの `path` は、下の「ページの id」の表 (ihub.core の README) のとおりです。(`PAGE_SCRUM` だけは、`path` が 7 本の配列で、先頭が `/scrum` です)
+
+| ページの id | `path` | `component` |
+|---|---|---|
+| `PAGE_HELP` | `/help` | `Help` |
+| `PAGE_WBS` | `/wbs` | `Wbs` |
+| `PAGE_WBS_NODE` | `/wbs/:wbs_id` | `WbsNode` |
+| `PAGE_SCRUM_PROJECT` | `/scrum/users/:login/projects/:number` | `ScrumProject` |
+| `PAGE_SCRUM_PROJECT_ITEM` | `/scrum/users/:login/projects/:number/items/:id` | `ScrumProjectItem` |
+| `PAGE_SYSTEMIC_DESIGN` | `/systemic-design` | `SystemicDesign` |
+| `PAGE_SYSTEMIC_DESIGN_CONTENTS` | `/systemic-design/:name` | `SystemicDesignContents` |
+| `PAGE_ACTIONS` | `/actions` | `Actions` |
+| `PAGE_SYSTEM_DYNAMICS` | `/system-dynamics` | `SystemDynamics` |
+| `PAGE_AUTH` | `/auth` | `Auth` |
+| `PAGE_DOCS_CLASSES` | `/class-diagram` | `DocsClasses` |
+| `PAGE_DOCS_CUSTOMER_JOURNEY_MAP` | `/customer-journey-map` | `DocsCustomerJourneyMap` |
+| `PAGE_DOCS_ER` | `/er` | `DocsER` |
+| `PAGE_DOCS_PAD` | `/pad` | `DocsPAD` |
+| `PAGE_DOCS_PROCEDURES` | `/procedures` | `DocsProcedures` |
+| `PAGE_DOCS_SCREEN_TRANSITION_DIAGRAM` | `/screen-transition-diagram` | `DocsScreenTransitionDiagram` |
+| `PAGE_DOCS_TM` | `/tm` | `DocsTM` |
+| `PAGE_DOCS_UML` | `/uml` | `DocsUML` |
+| `PAGE_DOCS_USE_CASE` | `/use-case` | `DocsUseCase` |
+| `PAGE_DOCS_USER_SCENARIO` | `/user-scenario` | `DocsUserScenario` |
+
+(`Docs` で始まる部品の名前は、`docPages.*` の名前の前に `Docs` を付けたものです。docs の Class 図の URL は、`/classes` ではなく、`/class-diagram` です)
+
+### 決まりと注意
+
+- `path` が重なるときは、`ihub-srv check` が止めます。(別のページの間でも、配列の中でも)
+- 既定のページと同じ `path` を data/ に書いたときは、`ihub-srv check` は通ります。画面は、警告を出して、既定のページを残します。(data/ のページは、使われません)
+- 既定の `frame: "component"` のページの部品を差し替えるときは、`frame: "component"` も一緒に書きます。(`component` だけを書くと、`ihub-srv check` が止めます)
+- data/ で、既定のページの `path` を変えると、新しい URL で開けます。ただし、サイドメニューの項目の URL は、元のままです。メニューから行くと、何も出ません。(メニューが、ページの id を指すようになるまでの注意です。`src/config/ACCOUNT_MENUS.js` の `url` も、同じ URL に替えてください)
+- `/:x` のように、先頭がパラメータの `path` は、`ihub-srv check` を通ります。知らない 1 段の URL を、すべて拾います。
+- 古い `ihub-srv` (0.16 以前) の `check` は、`path` を書いた `ui/pages` を止めます。
 
 ## Help を差し替える
 
@@ -374,12 +496,28 @@ export default function MyPage () {
 
 ### 2. URL を決める
 
-`src/Router.js` に、ルートを足します。
+0.17.0 以降は、`data/ui/pages.json` に、`path` とページの部品の名前を書きます。
+部品は、設定の `registry.pages` に、名前で登録します。(詳しくは、上の「ページの URL (path) とルート」)
+
+```jsx
+// src/index.js の設定
+registry: { pages: { AppMyPage: MyPage } },
+```
+
+```json
+{ "PAGE_MY": { "path": "/my-page", "frame": "component", "component": "AppMyPage" } }
+```
+
+`src/Router.js` が `<PageRoutes/>` のときは、これだけで、ルートが出来ます。
+(ihub.core と ihub.srv を、両方 0.17 以上にします)
+
+これまでどおり、`src/Router.js` に、ルートを足すこともできます。
+`<PageRoutes>` の中に書くと、定義のルートより先に見ます。
 
 ```jsx
 import MyPage from './components/pages/MyPage.js';
 
-// <Routes> の中に足す
+// <PageRoutes> の中 (手書きの Router.js のときは <Routes> の中) に足す
 <Route path='/my-page' element={<MyPage/>} />
 ```
 

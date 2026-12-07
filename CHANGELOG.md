@@ -10,6 +10,15 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.17.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: ページの URL (`path`) を `data/ui/pages.json` に書けるようにし、ルートを、ページの定義から作れるようにした。(yanqirenshi/iHub#316) 詳しくは、各パッケージの CHANGELOG。
+- 参照アプリ・雛形の `src/Router.js` を、`<PageRoutes/>` 1 つにした。手書きの `Router.js` も、そのまま動く。
+- サイドメニューから `/ui-design`・`/next.js` を外した。(ルートもページの部品も無かった) docs の Class 図の URL を、`/classes` から `/class-diagram` にした。(`/classes` は、タブのページ (クラス) の URL)
+- `path` を使うには、ihub.core と ihub.srv を、両方 0.17 以上にする。(古い ihub-srv の `check` は、`path` を書いた `ui/pages` を止める)
+- `data/ui/pages.json` に `path` を書かず、config の `registry.pages` を書かないアプリは、画面もルートも変わらない。
+- docs (カスタマイズ・データの管理・更新のしかた・コピー版からの移行・PageRoutes) と、各 README を、0.17.0 に合わせた。更新のしかたに、「0.16.x から 0.17.x に上げるとき」を足した。
+
 ## 0.16.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`: ページのタブとパネルを、`data/ui/pages.json` (画面の定義) で変えられるようにした。(yanqirenshi/iHub#310) 詳しくは、各パッケージの CHANGELOG。

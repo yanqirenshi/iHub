@@ -4,6 +4,23 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.17.0 (2026-12)
+
+### 追加 (ルートを、ページの定義から作る。yanqirenshi/iHub#316)
+
+- `PAGE_DEFS` の 18 のタブのページに、`path` を足した。(`PAGE_SCRUM` だけは、7 本の URL の配列。先頭が `/scrum`) タブの無いページを、`frame: 'component'` と `component` で、20 足した。新しい id: `PAGE_HELP`・`PAGE_WBS`・`PAGE_WBS_NODE`・`PAGE_SCRUM_PROJECT`・`PAGE_SCRUM_PROJECT_ITEM`・`PAGE_SYSTEMIC_DESIGN`・`PAGE_SYSTEMIC_DESIGN_CONTENTS`・`PAGE_ACTIONS`・`PAGE_SYSTEM_DYNAMICS`・`PAGE_AUTH`・`PAGE_DOCS_*` (Class 図・Customer Journey Map・ER・PAD・Procedures・Screen Transition Diagram・TM・UML・Use Case・User Scenario)。既存の id・タブの code・メニューの code は変えていない。
+- `<PageRoutes>` を公開した。ページの定義 (`PAGE_DEFS` → data/ の `ui/pages`) の `path` から、ルート (`<Routes>`) を作る。`frame: 'tabs'` は `<TabbedPage pageId/>` で、`frame: 'component'` は、ページの登録表の部品で描く。`<PageRoutes>` の中の `<Route>` は、定義のルートより先に見る。(同じ `path` なら、手書きが勝つ) 同じ `path` を 2 つのページが持つときは、先のページを残して警告する。登録表に無い名前のページは、枠は出したまま、「ページの部品 "X" がありません。」と出る。
+- data/ の `ui/pages` に、`path` (文字列か配列。配列の先頭が、そのページの URL)・`frame: "component"`・`component` を書ける。合わない項目は、捨てて `console.warn` を出す。(`path` の書き方が合わない・`/api/` で始まる `path`・`tabs` と `component` の同居 (`tabs` を捨てる)・`frame` が `component` でないのに `component` がある (`component` を捨てる)・`frame: "component"` で `component` が無い (ルートを作らない))
+- config に `registry.pages` を足した。アプリのページの部品を名前で登録し、`frame: "component"` の `component` で使える。ihub.core の名前と同じ名前・書き方の合わない名前・部品の無い名前は、起動時のエラーになる。
+- `PAGE_COMPONENT_NAMES` (ihub.core のページの登録表の名前の一覧) を公開した。
+- 参照アプリと雛形の `src/Router.js` を、`<PageRoutes/>` 1 つにした。手書きの `Router.js` (`pages.*`・`docPages.*` を並べる形) も、そのまま動く。`pages.*`・`docPages.*` は、これまでどおり公開している。
+- 参照アプリの `src/config/ACCOUNT_MENUS.js` から、`/ui-design`・`/next.js` の 2 項目を外した。(ルートもページの部品も無かった) docs の Class 図の URL を、`/classes` から `/class-diagram` にした。(メニューの `docs.classes` の `url` も)
+- data/ で、既定のページの `path` を変えると、新しい URL で開ける。サイドメニューの項目の URL は、元のまま。(メニューが、ページの id を指すようになるまでの注意)
+- `frame` は、`tabs` と `component` だけ。タブの無いページの外枠 (`plain`)・メニューを data/ で決めること・個人ごとの定義 (`local/pages`) は、まだ無い。config には、ページ (`path`) を書く場所は、まだ無い。
+- `path` を使うには、ihub.core と ihub.srv を、両方 0.17 以上にする。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.17.0` にした。
+- docs (`customize.md`・`data.md`・`update.md`・`migrate.md`・`PageRoutes.md` など) と、この README を、0.17.0 に合わせた。`examples/data/README.md` に、`path` の例を足した。
+
 ## 0.16.0 (2026-12)
 
 ### 追加 (data/ の画面の定義・アプリのパネルの登録。yanqirenshi/iHub#310)

@@ -26,7 +26,7 @@ iHub の中では、次のページの「WBS」タブ (code は `wbs`) のパネ
 | `pages.Screens` | `/screens` | `PAGE_SCREENS` | `"1"` |
 | `pages.ExternalResources` | `/external-resources` | `PAGE_EXTERNAL_RESOURCES` | `"1"` |
 
-(URL は、iHub のアプリ (`src/Router.js`) のものです)
+(URL は、ページの定義 (`definitions/pages.js` の `path`) のものです。0.16.x までは、iHub のアプリの `src/Router.js` に書いていました)
 
 - ソース: `packages/ihub.core/src/components/panels/Wbs.js`
 
