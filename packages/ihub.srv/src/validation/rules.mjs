@@ -189,13 +189,9 @@ export function checkErEndpointColumns ({ entities = [], relationships = [] }, p
     return errors;
 }
 
-// ui/pages: 1 つのページの中で、タブの code が重ならないこと。(0.16.0 から。yanqirenshi/iHub#310)
-// タブの code は URL の ?tab= なので、重なると、どちらのタブか決まらない。
-// ihub.srv は、既定のページの定義 (ihub.core の PAGE_DEFS) を知らないので、ここでは、data/ に書いた list の中だけを見る。
-// (既定のタブと同じ code を書くのは、既定に重ねる印なので、誤りにしない)
-export function checkUiPages ({ pages = {} }, prefix = 'ui/') {
+// ui/pages・local/pages 共通: 1 つのページの中で、タブの code が重ならないこと。
+function checkTabCodes (pages, prefix) {
     const errors = [];
-    const paths = new Map();
 
     for (const [page_id, page] of Object.entries(pages)) {
         const seen = new Set();
@@ -210,7 +206,27 @@ export function checkUiPages ({ pages = {} }, prefix = 'ui/') {
 
         for (const code of duplicated)
             errors.push(`${prefix}pages: ${page_id} のタブの code が重なっています。(code=${code})`);
+    }
 
+    return errors;
+}
+
+// local/pages: 自分だけのタブの表示と並び。(0.20.0 から。yanqirenshi/iHub#328)
+// 形はスキーマが見る。ここでは、タブの code の重なりだけを見る。
+// (既定のタブの一覧は、ihub.srv は知らないので、code が既定にあるかは、画面が見る)
+export function checkLocalPages ({ pages = {} } = {}, prefix = 'local/') {
+    return checkTabCodes(pages, prefix);
+}
+
+// ui/pages: 1 つのページの中で、タブの code が重ならないこと。(0.16.0 から。yanqirenshi/iHub#310)
+// タブの code は URL の ?tab= なので、重なると、どちらのタブか決まらない。
+// ihub.srv は、既定のページの定義 (ihub.core の PAGE_DEFS) を知らないので、ここでは、data/ に書いた list の中だけを見る。
+// (既定のタブと同じ code を書くのは、既定に重ねる印なので、誤りにしない)
+export function checkUiPages ({ pages = {} }, prefix = 'ui/') {
+    const errors = checkTabCodes(pages, prefix);
+    const paths = new Map();
+
+    for (const [page_id, page] of Object.entries(pages)) {
         if (page?.frame === 'component') {
             if (!page.component)
                 errors.push(`${prefix}pages: ${page_id} は frame が component なので、component が要ります。`);
@@ -244,4 +260,5 @@ export const RULES = {
     deployment: (data)=> checkDeployment(data, 'deployment/'),
     overview:   (data)=> checkUnchi(data, 'overview/'),
     ui:         (data)=> checkUiPages(data, 'ui/'),
+    local:      (data)=> checkLocalPages(data, 'local/'),
 };
