@@ -4,6 +4,23 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.19.0 (2026-12)
+
+### 追加 (Pages タブで、画面の定義を見る。yanqirenshi/iHub#328 の 4-A)
+
+- アカウントのページの Pages タブ (`AccountPages`) を、ページの定義を、読むだけで見る画面にした。「ページ」と「パネル」を、切り替えて見る。書き込み・編集の操作は無い。
+  - ページの一覧: id・`path` (複数のときは「+ 個数」)・`frame`・`component`・タブの数・どこから来たか。行を押すと、そのページの中身 (`path`・`frame`・`component`・初めに開くタブ・タブの `code`・`label`・`panel`・`props`・`hidden`) が出る。消されたタブは、薄く「消されています」と、消した段を出す。
+  - 出どころの印: 既定 (`PAGE_DEFS`)・設定 (config の `tabs`)・data/ (`data/ui/pages`)。項目ごとに、決めた段を出す。登録表に無い `panel`・`component` には、「登録表に無い」の印を出す。
+  - パネルの一覧: 登録表 (ihub.core の `PANEL_NAMES` と、設定の `registry.panels`) の名前と、どのページのどのタブで使っているか。登録表に無い名前を使っているものも出す。
+  - 設定の `panels` で差し替えたタブは、差し替えた部品の名前と、もとの定義の `panel` を並べて出す。部品の名前は、登録表に同じ部品があれば登録名、無ければ `displayName`、どちらも無ければ「(設定の部品)」。(関数の名前は使わない。本番のビルドで縮むため)
+  - `data/ui/pages.json` を直すと、読み直さなくても追いつく。(`data/` がフォーマットに合っていない間は、反映されない。これまでの決まり)
+  - 窓が狭いとき、文字が左のサイドメニューの下に入らないよう、左右に 111px の余白を取る。
+- 重ねる処理を、出どころを持つ 1 つの関数にまとめた。(`layerTabs`・`layerPage`・`pageTabsWithSources`。公開しない) `mergeTabs`・`pageTabs`・`pageRoutes` の結果は、変わらない。
+- 公開 API は足していない。
+- Pages タブの、これまでの下書きの見出し (Structures・Actions・Events) をなくした。モデル図は、画面の下に残してある。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.19.0` にした。
+- docs (`customize.md`・`screens.md`・`troubleshooting.md`・`update.md`) と、この README を、0.19.0 に合わせた。
+
 ## 0.18.0 (2026-12)
 
 ### 追加 (サイドメニューの項目の page。yanqirenshi/iHub#322)

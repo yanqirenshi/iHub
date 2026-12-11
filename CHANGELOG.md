@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.19.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`: アカウントのページ (`/account`) の Pages タブで、画面の定義を見られるようにした。(yanqirenshi/iHub#328 の 4-A) ページの一覧・1 ページの中身・パネルの一覧を、読むだけで見せる。項目ごとに、既定・設定・data/ のどこで決まったかの印と、登録表に無い名前の印を付ける。詳しくは、ihub.core の CHANGELOG。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
+- データの形・設定の形・公開 API は変わらない。
+- docs (カスタマイズ・画面の見方・困ったとき・更新のしかた) と、ihub.core の README を、0.19.0 に合わせた。更新のしかたに、「0.18.x から 0.19.x に上げるとき」を足した。
+
 ## 0.18.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: サイドメニューの項目に、`url` のかわりに、`page` (ページの id) を書けるようにした。(yanqirenshi/iHub#322) `url` は、ページの定義の `path` (配列なら先頭) から作る。data/ で `path` を変えても、メニューが追いつく。詳しくは、ihub.core の CHANGELOG。
