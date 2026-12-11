@@ -4,17 +4,18 @@
 // 重ね方は、ルート (pageRoutes) とタブ (pageTabs) が使うものと同じ関数 (layerPage・pageTabsWithSources) で、ここでは書かない。
 // そのため、ここで返すページの定義は、画面が実際に使う定義と、ずれない。(test/provenance.test.mjs で確かめている)
 import { layerPage } from './routes.js';
-import { pageTabsWithSources } from './tabs.js';
+import { pageTabsWithSources, isProtectedTab } from './tabs.js';
 
 const PAGE_ID_PATTERN = /^PAGE_[A-Z0-9_]+$/;
 
-// 段 (出どころ) の名前: 'defs' (ihub.core のページの定義 PAGE_DEFS)・'config' (アプリの設定の tabs)・'data' (data/ui/pages)
+// 段 (出どころ) の名前: 'defs' (ihub.core のページの定義 PAGE_DEFS)・'config' (アプリの設定の tabs)・'data' (data/ui/pages)・'local' (local/pages。自分だけのタブの表示と並び。タブにだけ重なる)
 
 // ページの一覧。(ページの id ごとに、重ねた結果と、項目ごとの出どころ)
 //   defs         … ページの定義 (PAGE_DEFS)
 //   config_tabs  … 設定の tabs ({ ページの id: { selected, list } })
 //   config_pages … 設定のページの定義 ({ ページの id: { path, frame, component } })。いまの config には、置き場が無い
 //   data_pages   … data/ui/pages.json の中身
+//   local_pages  … data/local/pages.json の中身 (自分だけのタブの表示と並び)。path・frame・component には重ならない。local/pages にしか無いページ id は、ページとして数えない
 //   panel_names  … 登録表にあるパネルの名前 (PANEL_NAMES + 設定の registry.panels の名前)。登録表に無いパネルの印 (missing_panel) に使う。無いときは、印を付けない
 //   component_names … 登録表にあるページの部品の名前 (PAGE_COMPONENT_NAMES + registry.pages の名前)。同じく missing_component
 //   panel_registry … パネルの登録表 ({ 名前: 部品 }。ihub.core の登録表 + 設定の registry.panels)。差し替えた部品の名前を、同じ参照から引く
@@ -24,7 +25,7 @@ const PAGE_ID_PATTERN = /^PAGE_[A-Z0-9_]+$/;
 //   page_id, origin ('defs' | 'config' | 'data': そのページを最初に足した段), layers (重なっている段の並び),
 //   path (配列。無ければ []), path_source, frame ('tabs' | 'component'。書いていなければ 'tabs'), frame_source (書いていなければ null),
 //   component (無ければ null), component_source, missing_component,
-//   tabs: { selected, selected_source, list: [{ ...タブの項目, source (タブを足した段), fields (項目名 → 決めた段), missing_panel,
+//   tabs: { selected, selected_source, order_source (並びを決めた段。無ければ null), list: [{ ...タブの項目, source (タブを足した段), fields (項目名 → 決めた段), missing_panel, protected (隠せないタブ),
 //           override_panel (設定の panels で差し替えた部品の名前。無ければ null。実際に描かれるのは、これ),
 //           override_source ('registry': 登録表の名前 | 'display_name': 部品の displayName | 'unnamed': 名前が決まらない。無ければ null) }], hidden: [{ code, source }] },
 //   tab_count,
@@ -48,7 +49,7 @@ export function overrideName (Component, panel_registry) {
     return { name: UNNAMED_COMPONENT, source: 'unnamed' };
 }
 
-export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, panel_names, component_names, panel_registry, config_panels, warn = ()=> {} } = {}) {
+export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, local_pages, panel_names, component_names, panel_registry, config_panels, warn = ()=> {} } = {}) {
     const isObject = (v)=> v!==null && typeof v==='object' && !Array.isArray(v);
     const keys = (o)=> isObject(o) ? Object.keys(o) : [];
 
@@ -61,13 +62,14 @@ export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, 
 
     return [...keys(defs), ...extra].map(id=> {
         const { page, sources } = layerPage(id, { defs, config_pages, data_pages, warn });
-        const { tabs, sources: tab_sources } = pageTabsWithSources(id, { defs, config_tabs, data_pages, warn });
+        const { tabs, sources: tab_sources } = pageTabsWithSources(id, { defs, config_tabs, data_pages, local_pages, warn });
 
         const in_defs = !!defs?.[id];
         const in_config = isObject(config_tabs) && id in config_tabs || isObject(config_pages) && id in config_pages;
         const in_data = isObject(data_pages) && id in data_pages;
+        const in_local = isObject(local_pages) && id in local_pages;
 
-        const layers = [in_defs && 'defs', in_config && 'config', in_data && 'data'].filter(Boolean);
+        const layers = [in_defs && 'defs', in_config && 'config', in_data && 'data', in_local && 'local'].filter(Boolean);
         const component = page.component ?? null;
 
         return {
@@ -84,6 +86,7 @@ export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, 
             tabs: {
                 selected: tabs.selected,
                 selected_source: tab_sources.selected,
+                order_source: tab_sources.order ?? null,
                 list: tabs.list.map(tab=> {
                     // 設定の panels[ページの id][タブの code] があれば、実際には、その部品が描かれる。(resolvePanel の 1 番目)
                     const override = config_panels?.[id]?.[tab.code];
@@ -96,6 +99,7 @@ export function pageDefinitions ({ defs, config_tabs, config_pages, data_pages, 
                         override_panel: named?.name ?? null,
                         override_source: named?.source ?? null,
                         missing_panel: !!(!override && tab.panel && panels && !panels.has(tab.panel)),
+                        protected: isProtectedTab(id, tab.code),
                     };
                 }),
                 hidden: tab_sources.hidden,

@@ -19,12 +19,13 @@ import { PAGE_DEFS, PANEL_NAMES, PAGE_COMPONENT_NAMES } from '../../../definitio
 import { pageDefinitions, panelUsage } from '../../../definitions/provenance.js';
 
 import PANEL_REGISTRY from '../registry.js';
+import PageTabsEditor from './PageTabsEditor.js';
 import WbsGutter from '../../assemblies/WbsGutter.js';
 import Models from './Models.js';
 
-// 出どころの印。(defs … ihub.core の既定・config … アプリの設定の tabs・data … data/ui/pages)
-const SOURCE_LABELS = { defs: '既定', config: '設定', data: 'data/' };
-const SOURCE_COLORS = { defs: 'default', config: 'info', data: 'success' };
+// 出どころの印。(defs … ihub.core の既定・config … アプリの設定の tabs・data … data/ui/pages・local … local/pages (自分だけ))
+const SOURCE_LABELS = { defs: '既定', config: '設定', data: 'data/', local: 'local/' };
+const SOURCE_COLORS = { defs: 'default', config: 'info', data: 'success', local: 'secondary' };
 
 function Source ({ value }) {
     if (!value)
@@ -100,6 +101,11 @@ function PageContents ({ page }) {
                  <S component="div" variant="body2" sx={{ mt: 1 }}>
                    初めに開くタブ: {page.tabs.selected ?? '-'}<Source value={page.tabs.selected_source}/>
                  </S>
+                 {page.tabs.order_source && (
+                     <S component="div" variant="body2">
+                       並び: 順番を書いた段<Source value={page.tabs.order_source}/>
+                     </S>
+                 )}
                  <TableContainer sx={{ mt: 1, maxWidth: '100%' }}>
 <Table size="small">
                    <TableHead>
@@ -115,7 +121,7 @@ function PageContents ({ page }) {
                    <TableBody>
                      {page.tabs.list.map(tab=> (
                          <TableRow key={tab.code}>
-                           <TableCell>{tab.code}</TableCell>
+                           <TableCell>{tab.code}{tab.protected && <Chip size="small" variant="outlined" label="守るタブ" sx={{ ml: 0.5 }}/>}</TableCell>
                            <TableCell>{tab.label ?? ''}<Source value={tab.fields.label}/></TableCell>
                            <TableCell>
                              {tab.override_panel
@@ -176,15 +182,17 @@ function PanelList ({ rows }) {
     );
 }
 
-// アカウントのページの Pages タブ。ページの定義 (ihub.core の PAGE_DEFS → 設定の tabs → data/ui/pages) を、読むだけで見せる。(yanqirenshi/iHub#328 の 4-A)
+// アカウントのページの Pages タブ。ページの定義 (ihub.core の PAGE_DEFS → 設定の tabs → data/ui/pages → local/pages) を見せる。(yanqirenshi/iHub#328 の 4-A・4-B)
 //   ページの一覧 … id・path・frame・component・タブの数・どこから来たか
 //   1 ページの中身 … タブの一覧と、項目ごとの出どころ。登録表に無いパネル・部品には印
 //   パネルの一覧 … 登録表の名前 (ihub.core + 設定の registry.panels) と、使っているタブ
-// 書き込みはしない。(編集は、あとの段階)
+// 書き込めるのは、自分だけのタブの表示と並び (local/pages) だけ。(PageTabsEditor。共有の定義 (data/ui/pages) の編集は、あとの段階)
 // 窓が狭いときに、文字が左のサイドメニューの下に入らないよう、WbsGutter と同じ余白を付ける。
 export default function Pages (props) {
     const { tabs: config_tabs, panels: config_panels, registry } = useConfig();
     const data_pages = useGetDataQuery().data?.collections?.['ui/pages'];
+    // 自分だけのタブの表示と並び。(古い ihub.srv で無いときは undefined。無いのと同じ)
+    const local_pages = useGetDataQuery().data?.collections?.['local/pages'];
 
     const [view, setView] = React.useState('pages');
     const [selected, setSelected] = React.useState(null);
@@ -199,10 +207,11 @@ export default function Pages (props) {
         config_tabs,
         config_panels,
         data_pages,
+        local_pages,
         panel_names: [...PANEL_NAMES, ...app_panels],
         component_names: [...PAGE_COMPONENT_NAMES, ...app_pages],
         panel_registry,
-    }), [config_tabs, config_panels, data_pages, app_panels, app_pages, panel_registry]);
+    }), [config_tabs, config_panels, data_pages, local_pages, app_panels, app_pages, panel_registry]);
 
     const panels = React.useMemo(()=> panelUsage({ pages, panel_names: PANEL_NAMES, app_names: app_panels }),
                                  [pages, app_panels]);
@@ -219,7 +228,7 @@ export default function Pages (props) {
             <Container maxWidth="lg" sx={{ pt: 2, pb: 11 }}>
               <S variant="h5">Pages</S>
               <S component="div" variant="body2" sx={{ mt: 0.5 }}>
-                ページの定義を、読むだけで見せます。(既定 → 設定 → data/ui/pages の順に重ねた結果と、どこから来たか)
+                ページの定義を見せます。(既定 → 設定 → data/ui/pages → local/pages の順に重ねた結果と、どこから来たか。タブの表示と並びは、自分だけ変えられます)
               </S>
 
               <ToggleButtonGroup exclusive size="small" value={view} sx={{ mt: 2 }}
@@ -233,7 +242,7 @@ export default function Pages (props) {
                     <PageList pages={pages} selected={selected} onSelect={setSelected}/>
                     <Box sx={{ mt: 3 }}>
                       {page
-                       ? <PageContents page={page}/>
+                       ? <><PageContents page={page}/>{page.frame==='tabs' && <PageTabsEditor key={page.page_id} page_id={page.page_id}/>}</>
                        : <S component="div" variant="body2">ページの行を押すと、中身 (タブ) を見られます。</S>}
                     </Box>
                   </Box>

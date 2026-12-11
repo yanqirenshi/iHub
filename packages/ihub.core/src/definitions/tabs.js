@@ -6,7 +6,8 @@
 //   sources.selected … 初めのタブを決めた段の名前
 //   sources.tabs     … { タブの code: { source: そのタブを足した段, fields: { 項目名: その項目を決めた段 } } }
 //   sources.hidden   … 消されたタブ [{ code, source: 消した段 }]
-// 段の名前 (source) は、'defs' (ページの定義)・'config' (設定の tabs)・'data' (data/ui/pages) など。
+//   sources.order    … 並び (tabs.order) を決めた段。書いた段が無ければ null
+// 段の名前 (source) は、'defs' (ページの定義)・'config' (設定の tabs)・'data' (data/ui/pages)・'local' (local/pages) など。
 function initialTabs (def, source) {
     const tabs = def || { selected: null, list: [] };
 
@@ -17,11 +18,56 @@ function initialTabs (def, source) {
             // 出どころは、形の整ったタブだけ控える。(形の崩れた def でも、落ちない。mergeTabs が、これまでどおり def をそのまま返せるように)
             tabs: Object.fromEntries((Array.isArray(tabs.list) ? tabs.list : []).filter(t=> t && typeof t==='object').map(t=> [t.code, { source, fields: Object.fromEntries(Object.keys(t).map(k=> [k, source])) }])),
             hidden: [],
+            order: null,
         },
     };
 }
 
-function layerTabs (state, override, source) {
+// 重ねたあとのタブ (list) を、order の並びにする。(書いていないタブは、後ろに、元の並びで)
+// 次の order は、読み飛ばして、warn を出す。(結果は、そのほかの code だけで決まる)
+//   - 配列でない … order ごと
+//   - 文字列でない要素 / 重なった code (先の 1 つを使う) / list に無い code (この段で hidden にしたタブは、無くて当たり前なので、黙る)
+// order が無い (undefined) ときは、何もしない。
+function applyOrder (list, order, { warn, where, hidden_codes }) {
+    if (order===undefined)
+        return list;
+
+    const label = `${where ? `${where}: ` : ''}tabs.order`;
+
+    if (!Array.isArray(order)) {
+        warn(`${label} が配列ではないので、読み飛ばします。`);
+        return list;
+    }
+
+    const picked = [];
+    const used = new Set();
+
+    for (const code of order) {
+        if (typeof code!=='string') {
+            warn(`${label} に、文字列ではない要素 (${JSON.stringify(code)}) があるので、読み飛ばします。`);
+            continue;
+        }
+
+        if (used.has(code)) {
+            warn(`${label} に、code ${code} が重なっているので、先の 1 つだけ使います。`);
+            continue;
+        }
+
+        used.add(code);
+
+        const tab = list.find(t=> t.code===code);
+
+        if (tab)
+            picked.push(tab);
+        else if (!hidden_codes.has(code))
+            warn(`${label} の code ${code} のタブはないので、読み飛ばします。`);
+    }
+
+    return [...picked, ...list.filter(t=> !picked.includes(t))];
+}
+
+// opts は { warn (既定は console.warn), where (警告の頭に付ける、ページの id など) }。
+function layerTabs (state, override, source, { warn = console.warn, where = '' } = {}) {
     if (!override)
         return state;
 
@@ -53,6 +99,10 @@ function layerTabs (state, override, source) {
         }
     }
 
+    // 並び (tabs.order)。タブを重ねたあと、初めのタブ (selected) を決める前に、並べ替える。(先頭のタブに戻すときの「先頭」は、並べたあとの先頭)
+    // (隠されたタブ — この段で隠したものも、前の段が隠したものも — の code は、list に無くて当たり前なので、警告しない)
+    list = applyOrder(list, override.order, { warn, where, hidden_codes: new Set(hidden.map(h=> h.code)) });
+
     const wanted = override.selected ?? base.selected;
     const selected = list.some(t=> t.code===wanted) ? wanted : (list[0]?.code ?? null);
 
@@ -68,6 +118,8 @@ function layerTabs (state, override, source) {
             selected: (override.selected!=null && selected===override.selected) || selected!==wanted ? source : state.sources.selected,
             tabs: tab_sources,
             hidden,
+            // 並びを決めた段。(order を書いた、いちばん後ろの段。書いていないときは null)
+            order: Array.isArray(override.order) ? source : (state.sources.order ?? null),
         },
     };
 }
@@ -75,12 +127,15 @@ function layerTabs (state, override, source) {
 // 既定のタブ (def) に、アプリのタブ (override。設定の tabs[pageId]) を重ねる。
 //   selected … 上書きする
 //   list     … code が同じものは重ね (既定のタブの項目に、アプリのタブの項目を上書きする。panel・props は、アプリが書かないかぎり残る)、無いものは末尾に足す。{ code, hidden: true } は、そのタブを消す
-export function mergeTabs (def, override) {
+//   order    … 重ねたあとの並び (タブの code の配列)。書いていないタブは、後ろに、元の並びで。(0.20.0 から)
+//              配列でない・文字列でない要素・重なった code・list に無い code は、警告 (warn) を出して読み飛ばす
+// warn は、警告を出す関数。(既定は console.warn。order を書かないかぎり、警告は出ない)
+export function mergeTabs (def, override, warn = console.warn) {
     // 上書きが無いときは、これまでどおり、def をそのまま返す。(形を確かめない。公開 API の動きは変えない)
     if (!override)
         return def || { selected: null, list: [] };
 
-    return layerTabs(initialTabs(def, 'defs'), override, 'config').tabs;
+    return layerTabs(initialTabs(def, 'defs'), override, 'config', { warn: typeof warn==='function' ? warn : console.warn }).tabs;
 }
 
 // タブ (tab) に出すパネルの部品を引く。(yanqirenshi/iHub#300)
@@ -133,16 +188,25 @@ const PANEL_NAME_PATTERN = /^[A-Z][A-Za-z0-9]*$/;
 // ページの URL (path)。/ で始まり、各区切りは小文字・数字・- . か :パラメータ。/api/ で始まるものは、API の URL と重なるので使えない。(ihub.srv の ui/pages のスキーマと同じ)
 export const PATH_PATTERN = /^\/(?!api\/)([a-z0-9.-]+|:[a-z_]+)?(\/([a-z0-9.-]+|:[a-z_]+))*$/;
 
-export function normalizePage (page, page_id = '', warn = console.warn) {
-    const where = `ui/pages ${page_id}`.trim();
+// opts は、local/pages 用の切り替え。(省くと、data/ui/pages として確かめる)
+//   name  … 警告の頭に付ける名前。(既定は 'ui/pages')
+//   local … true のとき、local/pages として確かめる。書けるのは、tabs の selected・order・list (各タブは code・hidden) だけ。
+//           path・frame・component・label・panel・props は、知らない項目として捨てる。(ihub.srv の schemas/local/pages.schema.json と同じ)
+// tabs.order (タブの code の並び) は、どちらでも書ける。配列でない … 捨てる / code の書き方が合わない要素 … その要素を捨てる / 重なった code … 先の 1 つだけ使う
+export function normalizePage (page, page_id = '', warn = console.warn, { name = 'ui/pages', local = false } = {}) {
+    const where = `${name} ${page_id}`.trim();
     const isObject = (v)=> v!==null && typeof v==='object' && !Array.isArray(v);
     const isText = (v)=> typeof v==='string' && v.length > 0;
+
+    const PAGE_KEYS = local ? ['tabs'] : ['path', 'frame', 'component', 'tabs'];
+    const TAB_KEYS = local ? ['code', 'hidden'] : ['code', 'label', 'panel', 'props', 'hidden'];
+    const hint = local ? ' (local/pages に書けるのは、tabs の selected・order・list の hidden だけです)' : '';
 
     // 知らない項目 (書き間違い) を知らせる。
     const unknownKeys = (object, known, label)=> {
         for (const key of Object.keys(object))
             if (!known.includes(key))
-                warn(`${where}: ${label}に知らない項目 ${key} があるので、読み飛ばします。(書き間違いではありませんか)`);
+                warn(`${where}: ${label}に知らない項目 ${key} があるので、読み飛ばします。(書き間違いではありませんか)${hint}`);
     };
 
     if (page_id && !PAGE_ID_PATTERN.test(page_id)) {
@@ -155,18 +219,18 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
         return null;
     }
 
-    unknownKeys(page, ['path', 'frame', 'component', 'tabs'], 'ページの定義');
+    unknownKeys(page, PAGE_KEYS, 'ページの定義');
 
     const result = {};
 
-    if (page.frame !== undefined) {
+    if (!local && page.frame !== undefined) {
         if (page.frame==='tabs' || page.frame==='component')
             result.frame = page.frame;
         else
             warn(`${where}: frame は "tabs" か "component" です。(${JSON.stringify(page.frame)}) 読み飛ばします。`);
     }
 
-    if (page.path !== undefined) {
+    if (!local && page.path !== undefined) {
         const paths = [page.path].flat().filter(p=> {
             const ok = typeof p==='string' && PATH_PATTERN.test(p);
 
@@ -180,7 +244,7 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
             result.path = Array.isArray(page.path) ? paths : paths[0];
     }
 
-    if (page.component !== undefined) {
+    if (!local && page.component !== undefined) {
         if (typeof page.component==='string' && PANEL_NAME_PATTERN.test(page.component))
             result.component = page.component;
         else
@@ -191,7 +255,7 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
         if (!isObject(page.tabs)) {
             warn(`${where}: tabs がオブジェクトではないので、読み飛ばします。`);
         } else {
-            unknownKeys(page.tabs, ['selected', 'list'], 'tabs');
+            unknownKeys(page.tabs, ['selected', 'order', 'list'], 'tabs');
 
             const tabs = {};
 
@@ -200,6 +264,23 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
                     tabs.selected = page.tabs.selected;
                 else
                     warn(`${where}: tabs.selected が文字列ではないので、読み飛ばします。`);
+            }
+
+            if (page.tabs.order !== undefined) {
+                if (!Array.isArray(page.tabs.order)) {
+                    warn(`${where}: tabs.order が配列ではないので、読み飛ばします。`);
+                } else {
+                    tabs.order = [];
+
+                    for (const code of page.tabs.order) {
+                        if (typeof code!=='string' || !TAB_CODE_PATTERN.test(code))
+                            warn(`${where}: tabs.order に、code が小文字・数字・- の文字列ではない要素があるので、読み飛ばします。(${JSON.stringify(code)})`);
+                        else if (tabs.order.includes(code))
+                            warn(`${where}: tabs.order に、code ${code} が重なっているので、先の 1 つだけ使います。`);
+                        else
+                            tabs.order.push(code);
+                    }
+                }
             }
 
             if (page.tabs.list !== undefined) {
@@ -214,25 +295,25 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
                             return;
                         }
 
-                        unknownKeys(tab, ['code', 'label', 'panel', 'props', 'hidden'], `タブ ${tab.code} `);
+                        unknownKeys(tab, TAB_KEYS, `タブ ${tab.code} `);
 
                         const item = { code: tab.code };
 
-                        if (tab.label !== undefined) {
+                        if (!local && tab.label !== undefined) {
                             if (typeof tab.label==='string')
                                 item.label = tab.label;
                             else
                                 warn(`${where}: タブ ${tab.code} の label が文字列ではないので、読み飛ばします。`);
                         }
 
-                        if (tab.panel !== undefined) {
+                        if (!local && tab.panel !== undefined) {
                             if (typeof tab.panel==='string' && PANEL_NAME_PATTERN.test(tab.panel))
                                 item.panel = tab.panel;
                             else
                                 warn(`${where}: タブ ${tab.code} の panel は、大文字で始まる英数字にしてください。(${JSON.stringify(tab.panel)}) 読み飛ばします。`);
                         }
 
-                        if (tab.props !== undefined) {
+                        if (!local && tab.props !== undefined) {
                             if (isObject(tab.props))
                                 item.props = tab.props;
                             else
@@ -273,10 +354,84 @@ export function normalizePage (page, page_id = '', warn = console.warn) {
     return result;
 }
 
-// ページ (page_id) のタブを、既定 → 設定 → data/ の順に重ねる。(右ほど強い)
+// local/pages (自分だけのタブの表示と並び) の 1 ページ分 (page) を、重ねられる形に整える。(normalizePage の local 版)
+// 書けるのは、tabs の selected・order・list ({ code, hidden: true }) だけ。形の崩れた所は捨てて、warn を出す。
+// 戻り値: { tabs? } か null
+export function normalizeLocalPage (page, page_id = '', warn = console.warn) {
+    return normalizePage(page, page_id, warn, { name: 'local/pages', local: true });
+}
+
+// 自分でも戻れなくなるのを防ぐ、隠せないタブ。(アカウントのページの Pages タブ。local/pages で隠そうとしても、隠さない)
+// 画面の操作も、このタブには出さない。(definitions/localPages.js)
+export const PROTECTED_TABS = { PAGE_ACCOUNT: ['pages'] };
+
+export function isProtectedTab (page_id, code) {
+    return !!PROTECTED_TABS[page_id]?.includes(code);
+}
+
+// local/pages を、そのまま重ねてよいかを見て、重ねてはいけないものを取り除いた tabs を返す。(もとの tabs は変えない。取り除くものは、warn を出す)
+// local/pages は、自分だけの「表示と並び」なので、重ねられるのは、いまあるタブの hidden と、order と、selected だけ。
+//   1. list … hidden: true で、いまあるタブ (state.tabs.list) を指すものだけ残す。
+//      hidden でない項目は、何も重ねないので捨てる。(タブは足せない。足すと、panel の無いタブができる)
+//      いまのタブに無い code は、捨てる。(前の段が隠したタブへの hidden は、黙って捨てる。どの段にも無い code は、warn)
+//   2. 隠せないタブ (PROTECTED_TABS) の hidden … 取り除く
+//   3. 取り除いたあと、重ねるとそのページのタブが 1 つも残らないとき … hidden を全部取り除く。(空のページにしない)
+//   4. selected が、重ねたあとに残らないタブ (隠れた・無い) を指すとき … selected を取り除く。(前の段の selected が、残っていれば、それを使う)
+function guardLocalTabs (page_id, state, local_tabs, warn, where) {
+    if (!local_tabs)
+        return local_tabs;
+
+    const base_codes = (Array.isArray(state.tabs?.list) ? state.tabs.list : []).map(t=> t.code);
+    const earlier_hidden = new Set(state.sources.hidden.map(h=> h.code));
+    const result = { ...local_tabs };
+
+    if (Array.isArray(local_tabs.list)) {
+        let list = local_tabs.list.filter(tab=> {
+            if (!base_codes.includes(tab.code)) {
+                if (!earlier_hidden.has(tab.code))
+                    warn(`${where}: タブ ${tab.code} はないので、読み飛ばします。`);
+
+                return false;
+            }
+
+            if (!tab.hidden)
+                return false;
+
+            if (isProtectedTab(page_id, tab.code)) {
+                warn(`${where}: タブ ${tab.code} は、隠せません。読み飛ばします。(このタブから、定義を直すため)`);
+                return false;
+            }
+
+            return true;
+        });
+
+        if (base_codes.length > 0 && base_codes.every(code=> list.some(t=> t.code===code))) {
+            warn(`${where}: すべてのタブを隠すことはできません。hidden を読み飛ばします。`);
+            list = [];
+        }
+
+        result.list = list;
+    }
+
+    if (result.selected !== undefined) {
+        const hidden = new Set((result.list || []).map(t=> t.code));
+
+        if (!base_codes.includes(result.selected) || hidden.has(result.selected)) {
+            warn(`${where}: 初めに開くタブ ${result.selected} は、ないか隠れているので、読み飛ばします。`);
+            delete result.selected;
+        }
+    }
+
+    return result;
+}
+
+// ページ (page_id) のタブを、既定 → 設定 → data/ → local/ の順に重ねる。(右ほど強い)
 //   defs        … ページの定義 (definitions/pages.js の PAGE_DEFS)
-//   config_tabs … 設定の tabs ({ ページの id: { selected, list } })
+//   config_tabs … 設定の tabs ({ ページの id: { selected, order, list } })
 //   data_pages  … data/ui/pages.json の中身 ({ ページの id: { frame, tabs } })。undefined・null・オブジェクトでないときは、無いのと同じ
+//   local_pages … data/local/pages.json の中身 ({ ページの id: { tabs: { selected, order, list } } })。自分だけのタブの表示と並び。
+//                 undefined・null・オブジェクトでないとき (古い ihub.srv・ファイルが無い) は、無いのと同じ。
+//                 path・frame・component・label・panel・props は、書いてあっても使わない。ルート (pageRoutes)・メニュー (pagePaths) は、local/pages を見ない
 //   warn        … normalizePage に渡す、警告を出す関数
 // どれも無いページは、{ selected: null, list: [] }。(既定が無いページを、data/ だけで足せる)
 // 項目ごとの出どころも要るときは、pageTabsWithSources。(重ね方は、これと同じ関数を使うので、結果がずれない)
@@ -286,17 +441,30 @@ export function pageTabs (page_id, opts) {
 
 // pageTabs と同じ重ねで、{ tabs, sources } を返す。(Pages タブで、どこから来たかを見せる。yanqirenshi/iHub#328)
 //   tabs    … pageTabs と同じ { selected, list }
-//   sources … { selected: 初めのタブを決めた段, tabs: { code: { source: タブを足した段, fields: { 項目: 決めた段 } } }, hidden: [{ code, source }] }
-//             段は 'defs'・'config'・'data'
-export function pageTabsWithSources (page_id, { defs, config_tabs, data_pages, warn } = {}) {
-    let state = layerTabs(initialTabs(defs?.[page_id]?.tabs, 'defs'), config_tabs?.[page_id], 'config');
+//   sources … { selected: 初めのタブを決めた段, tabs: { code: { source: タブを足した段, fields: { 項目: 決めた段 } } }, hidden: [{ code, source }], order: 並びを決めた段 }
+//             段は 'defs'・'config'・'data'・'local'
+export function pageTabsWithSources (page_id, { defs, config_tabs, data_pages, local_pages, warn } = {}) {
+    const opts = { warn, where: page_id };
+    const own_of = (pages)=> pages!==null && typeof pages==='object' && !Array.isArray(pages) ? pages[page_id] : undefined;
 
-    const own = data_pages!==null && typeof data_pages==='object' && !Array.isArray(data_pages) ? data_pages[page_id] : undefined;
+    let state = layerTabs(initialTabs(defs?.[page_id]?.tabs, 'defs'), config_tabs?.[page_id], 'config', opts);
 
-    if (own === undefined)
-        return state;
+    const own = own_of(data_pages);
 
-    return layerTabs(state, normalizePage(own, page_id, warn)?.tabs, 'data');
+    if (own !== undefined)
+        state = layerTabs(state, normalizePage(own, page_id, warn)?.tabs, 'data', opts);
+
+    // 自分だけの設定は、いちばん最後 (いちばん強い)。
+    const own_local = own_of(local_pages);
+
+    if (own_local !== undefined) {
+        const log = warn ?? console.warn;
+        const local_tabs = normalizeLocalPage(own_local, page_id, log)?.tabs;
+
+        state = layerTabs(state, guardLocalTabs(page_id, state, local_tabs, log, `local/pages ${page_id}`), 'local', { warn: log, where: `local/pages ${page_id}` });
+    }
+
+    return state;
 }
 
 // アプリが config の registry.panels (パネル)・registry.pages (ページの部品) で足す名前を確かめる。(resolveConfig が、起動時に呼ぶ)

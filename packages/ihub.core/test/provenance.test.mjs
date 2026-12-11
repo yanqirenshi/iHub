@@ -144,7 +144,7 @@ test('pageDefinitions: 重ねた結果が、画面が使う定義 (pageTabs・pa
 
         assert.deepEqual(p.tabs.list.map(t=> t.code), tabs.list.map(t=> t.code), p.page_id);
         assert.equal(p.tabs.selected, tabs.selected, p.page_id);
-        assert.deepEqual(p.tabs.list.map(({ source, fields, missing_panel, override_panel, override_source, ...tab })=> tab), tabs.list, p.page_id);
+        assert.deepEqual(p.tabs.list.map(({ source, fields, missing_panel, override_panel, override_source, protected: is_protected, ...tab })=> tab), tabs.list, p.page_id);
 
         // path は、ルートになったものと同じ。(path が重なって、ルートにならなかった分を除く)
         const route_paths = routes.filter(r=> r.page_id===p.page_id).map(r=> r.path);
