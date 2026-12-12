@@ -52,8 +52,10 @@ export const dataApi = createApi({
             query: ()=> 'data',
         }),
         // オブジェクトのコレクション (個人の設定など) を、JSON Merge Patch で部分的に書き換える。
+        // etag (省いてよい) を渡すと、読み込んだときの ETag として If-Match で送る。そのあとに、ほかで書き換えられていたら、API サーバーは 412 で断る。
+        // (省いたときは、これまでどおり If-Match を送らない)
         patchCollection: build.mutation({
-            query: ({ name, patch })=> ({ url: name, method: 'PATCH', body: patch }),
+            query: ({ name, patch, etag })=> ({ url: name, method: 'PATCH', body: patch, ...(etag ? { headers: { 'If-Match': etag } } : {}) }),
             onQueryStarted: onWritten,
         }),
         // レコードを追加する。(id は API サーバーが振る)
