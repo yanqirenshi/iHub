@@ -1,0 +1,40 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "画面 (ページ) のタブの表示と並び (個人の設定)",
+    "description": "自分だけの、タブの表示/非表示・並び・初めに開くタブ。{ ページの id: { tabs: { selected, order, list } } } の形で、既定 (ihub.core の PAGE_DEFS・設定の tabs・data/ui/pages を重ねたもの) との違いだけを持つ。重ねる順は、いちばん最後 (いちばん強い)。書けるのは、tabs.selected (初めに開くタブの code)・tabs.order (タブの code の並び)・tabs.list の { code, hidden: true } だけ。path・frame・component・タブの label・panel・props・タブの追加は、書けない (個人ごとに URL やパネルが変わると、リンクや話が通じなくなるため)。git で共有しない。",
+    "type": "object",
+    "default": {},
+    "propertyNames": { "pattern": "^PAGE_[A-Z0-9_]+$" },
+    "additionalProperties": { "$ref": "#/$defs/page" },
+    "$defs": {
+        "page": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "tabs": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "selected": { "type": "string", "minLength": 1 },
+                        "order": {
+                            "type": "array",
+                            "uniqueItems": true,
+                            "items": { "$ref": "#/$defs/code" }
+                        },
+                        "list": { "type": "array", "items": { "$ref": "#/$defs/tab" } }
+                    }
+                }
+            }
+        },
+        "code": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "tab": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code"],
+            "properties": {
+                "code": { "$ref": "#/$defs/code" },
+                "hidden": { "const": true }
+            }
+        }
+    }
+}
