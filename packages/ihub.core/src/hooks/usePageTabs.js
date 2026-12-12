@@ -2,7 +2,7 @@ import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 
 import { useConfig } from '../config.js';
-import { mergeTabs, pageTabs } from '../definitions/tabs.js';
+import { mergeTabs, pageTabs, checkLocalPages } from '../definitions/tabs.js';
 import { useGetDataQuery } from '../redux/api/dataApi.js';
 import { PAGE_DEFS } from '../definitions/pages.js';
 
@@ -18,6 +18,9 @@ export function usePageTabs (pageId) {
     const data_pages = useGetDataQuery().data?.collections?.['ui/pages'];
     // 自分だけのタブの表示と並び (local/pages)。いちばん最後に重ねる。古い ihub.srv・ファイルが無い (undefined・{}) ときは、無いのと同じ
     const local_pages = useGetDataQuery().data?.collections?.['local/pages'];
+
+    // ファイル全体が合わない形のときは、warn を 1 行出して、無いのと同じにする。(local/pages が変わったときだけ)
+    React.useMemo(()=> checkLocalPages(local_pages), [local_pages]);
 
     const def = React.useMemo(()=> pageTabs(pageId, { defs: PAGE_DEFS, config_tabs: tabs_config, data_pages, local_pages }),
                               [pageId, tabs_config, data_pages, local_pages]);

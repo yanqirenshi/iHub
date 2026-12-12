@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mergeTabs, normalizePage, normalizeLocalPage, pageTabs, pageTabsWithSources, isProtectedTab, PROTECTED_TABS } from '../src/definitions/tabs.js';
+import { mergeTabs, normalizePage, normalizeLocalPage, pageTabs, pageTabsWithSources, isProtectedTab, PROTECTED_TABS, checkLocalPages } from '../src/definitions/tabs.js';
 import { pageRoutes } from '../src/definitions/routes.js';
 import { pageDefinitions } from '../src/definitions/provenance.js';
 import { PAGE_DEFS } from '../src/definitions/pages.js';
@@ -509,4 +509,26 @@ test('saveErrorMessage: 412 は読み込み直し・404 は ihub.srv を上げ�
     assert.ok(bad.includes('フォーマットやルール') && bad.includes('local/pages/PAGE_X'));
     assert.ok(saveErrorMessage({ status: 'FETCH_ERROR' }).includes('API サーバーが起動しているか'));
     assert.ok(saveErrorMessage(undefined).includes('保存できませんでした'));
+});
+
+test('checkLocalPages: ファイル全体がオブジェクトでないときは、warn を 1 行出す。無い・{} のときは出さない', ()=> {
+    for (const ok of [undefined, null, {}, { PAGE_X: {} }, { PAGE_X: 'x' }]) {
+        const { log, warn } = collect();
+
+        assert.equal(checkLocalPages(ok, warn), true, JSON.stringify(ok));
+        assert.deepEqual(log, []);
+    }
+
+    for (const bad of ['garbage', '', [], [{ PAGE_X: {} }], 12, 0, true]) {
+        const { log, warn } = collect();
+
+        assert.equal(checkLocalPages(bad, warn), false, JSON.stringify(bad));
+        assert.equal(log.length, 1);
+        assert.ok(log[0].startsWith('local/pages:') && log[0].includes('ファイル全体'));
+    }
+});
+
+test('pageTabs: ファイル全体が合わない形の local/pages は、いままでどおり無いのと同じ結果 (warn は、checkLocalPages が 1 行出す)', ()=> {
+    for (const bad of ['garbage', [], 12])
+        assert.deepEqual(pageTabs('PAGE_ACCOUNT', { defs: PAGE_DEFS, local_pages: bad, warn: ()=> {} }), pageTabs('PAGE_ACCOUNT', { defs: PAGE_DEFS, warn: ()=> {} }));
 });

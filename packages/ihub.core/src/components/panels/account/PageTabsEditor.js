@@ -121,7 +121,7 @@ export default function PageTabsEditor ({ page_id }) {
                           <TableCell align="center">
                             <Radio size="small" checked={draft.selected===code} disabled={hidden}
                                    onChange={()=> edit(d=> selectTab(d, code))}
-                                   inputProps={{ 'aria-label': `${code} を初めに開く` }}/>
+                                   slotProps={{ input: { 'aria-label': `${code} を初めに開く` } }}/>
                           </TableCell>
                           <TableCell sx={{ whiteSpace: 'nowrap' }}>
                             {guarded

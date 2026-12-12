@@ -425,6 +425,21 @@ function guardLocalTabs (page_id, state, local_tabs, warn, where) {
     return result;
 }
 
+// local/pages のファイル全体の形を確かめる。(オブジェクトでなければ、warn を 1 行出して false を返す)
+// 無い (undefined・null。古い ihub.srv・ファイルが無い) ときと、{} のときは、warn を出さずに true を返す。
+// ページごとの形は、重ねるとき (normalizeLocalPage) に、ページごとに確かめる。
+export function checkLocalPages (local_pages, warn = console.warn) {
+    if (local_pages===undefined || local_pages===null)
+        return true;
+
+    if (typeof local_pages==='object' && !Array.isArray(local_pages))
+        return true;
+
+    warn('local/pages: ファイル全体がオブジェクトではないので、読み飛ばします。({ ページの id: { tabs: {...} } } の形にしてください)');
+
+    return false;
+}
+
 // ページ (page_id) のタブを、既定 → 設定 → data/ → local/ の順に重ねる。(右ほど強い)
 //   defs        … ページの定義 (definitions/pages.js の PAGE_DEFS)
 //   config_tabs … 設定の tabs ({ ページの id: { selected, order, list } })
