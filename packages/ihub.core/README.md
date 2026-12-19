@@ -354,18 +354,20 @@ export default function MyPage () {
 
 ```json
 {
-    "PAGE_BATCHS": {
+    "PAGE_DATA": {
         "tabs": {
-            "order": ["wbs", "dfd"]
+            "order": ["help", "er-diagram"]
         }
     }
 }
 ```
 
+この例は、/data (`PAGE_DATA`。既定のタブは `er-diagram`・`wbs`・`help`) の並びを、Help・ER図・WBS にします。(`wbs` は、書いていないので、後ろに付きます)
+
 - 設定の `tabs[ページの id]` にも、`data/ui/pages.json` にも、`data/local/pages.json` にも書けます。
 - 重なる順は、タブの一覧と同じです。(後ろの段ほど強い) いちばん後ろに書いた段の並びで決まります。
 - タブを重ねたあとに並べます。`hidden: true` で消したタブは、並びに書いても、消えたままです。(警告は出ません)
-- 初めに開くタブ (`selected`) が書かれていないときは、並べたあとの先頭のタブです。
+- 初めに開くタブ (`selected`) が書かれていないときは、並べたあとの先頭のタブです。ただし、既定のページは、どれも `selected` を書いているので、並べ替えただけでは、初めに開くタブは変わりません。(例: /data で `order: ["help"]` だけを書くと、Help が先頭に並びますが、初めに開くのは、ER図のままです) 初めに開くタブを変えるときは、`selected` も書いてください。
 - 次のものは、読み飛ばして、ブラウザのコンソールに `console.warn` を出します。(残りの `code` だけで、並びが決まります)
   - 配列でない `order`。(`order` ごと読み飛ばします)
   - 文字列でない要素。
@@ -379,19 +381,20 @@ export default function MyPage () {
 
 ```json
 {
-    "PAGE_BATCHS": {
+    "PAGE_DATA": {
         "tabs": {
-            "selected": "wbs",
-            "order": ["wbs", "dfd"],
+            "selected": "help",
+            "order": ["help", "er-diagram"],
             "list": [
-                { "code": "help", "hidden": true }
+                { "code": "wbs", "hidden": true }
             ]
         }
     }
 }
 ```
 
-(`code` は、そのページのタブの `code` です)
+この例は、/data で、WBS を隠して、並びを Help・ER図 にし、初めに Help を開きます。
+(`code` は、そのページのタブの `code` です。無い `code` を書くと、読み飛ばして `console.warn` を出します)
 
 | 書けるもの | 内容 |
 |---|---|
@@ -441,6 +444,8 @@ export default function MyPage () {
 
 保存は、編集を始めたときの内容に対して書きます。
 そのあとに、ほかで書き換えられていたときは、保存が止まり、「読み込み直してください」と出ます。(上書きはしません。下書きは残ります)
+- 書き換えを、画面が先に知ったとき: 保存を押す前に、「編集を始めたあとに、ほかで変更されました。読み込み直してください。」と出て、「保存」が押せなくなります。
+- 知らずに保存したとき: 保存が 412 で断られて、「読み込んだあとに、ほかで変更されています。読み込み直してください。」と出ます。
 「読み込み直す」を押すと、いまのファイルで、下書きを始め直します。
 
 ### 古い ihub.srv と組んだとき
