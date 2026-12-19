@@ -4,6 +4,25 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.20.0 (2026-12)
+
+### 追加 (自分だけの、タブの表示と並び。yanqirenshi/iHub#328 の 4-B)
+
+- アカウントのページの Pages タブで、自分だけのタブの表示を変えられるようにした。(`PageTabsEditor`)
+  - 隠す・出す・並べ替え (上へ・下へ)・初めに開くタブ・変更を捨てる・元に戻す (そのページの自分だけの表示を消す)。
+  - 「保存」を押すまで書き込まず、保存で 1 回だけ、`data/local/pages.json` に書く。`data/ui/pages.json` は変えない。既定との違いだけを書く。読み直さなくても反映される。
+  - 編集を始めたあとに、ほかで書き換えられていたら、保存を止める。(If-Match の ETag。412。上書きしない)
+  - Pages タブは、「守るタブ」。隠す・動かす操作を出さない。すべてのタブは隠せない。
+  - Pages タブの出どころの印に、「local/」を足した。並びを書いた段も出す。
+- タブを重ねる順に、`local/pages` を足した。(既定 → 設定の `tabs` → `data/ui/pages` → `local/pages`。ルート・サイドメニューは、`local/pages` を見ない)
+  - `local/pages` で書けるのは、`tabs` の `selected`・`order`・`list` の { `code`, `hidden: true` } だけ。(`path`・`frame`・`component`・`label`・`panel`・`props`・タブの追加は、書いてあっても使わない)
+  - 守るタブの `hidden`・すべてを隠す指定・隠れた (無い) タブを指す `selected` は、読み飛ばして `console.warn` を出す。
+  - ファイル全体がオブジェクトでないときは、`console.warn` を出して、無いのと同じにする。古い ihub.srv (0.19 以前) と組んだときも、落ちずに既定のまま。
+- タブの並び (`tabs.order`) を、設定の `tabs`・`data/ui/pages` でも書けるようにした。書いていないタブは、後ろに元の並びで付く。配列でない・文字列でない要素・タブに無い `code` は、読み飛ばして `console.warn` を出す。重なった `code` は、先の 1 つだけ使う。
+- 公開 API は、名前を増やしていない。`mergeTabs` の 3 つ目の引数 `warn`・設定の `tabs` の `order`・`usePatchCollectionMutation` の `etag` を、省いてよい形で足した。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.20.0` にした。
+- docs (`customize.md`・`data.md`・`screens.md`・`troubleshooting.md`・`update.md`) と、この README を、0.20.0 に合わせた。
+
 ## 0.19.0 (2026-12)
 
 ### 追加 (Pages タブで、画面の定義を見る。yanqirenshi/iHub#328 の 4-A)

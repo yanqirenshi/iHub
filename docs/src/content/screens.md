@@ -33,7 +33,7 @@ Docs のページは、モデリングの手法などの参考資料をまとめ
 | データ | `/data` | タブ: ER図・WBS・HELP |
 | システム構成 | `/system-environment` | タブ: システム構成図・WBS・Help |
 | Scrum | `/scrum` | タブ: Repositories・Projects・Account (GitHub との接続)・Help。GitHub の Projects・リポジトリ・Issue などを見ます。 |
-| アカウント | `/account` | タブ: Menus・Operators・Pages。Pages タブは、画面の定義 (ページのタブ・パネル・URL) が、既定・設定・data/ のどこで決まったかを、読むだけで見せます (0.19.0 以降。[カスタマイズ](#/customize) の「Pages タブで、画面の定義を見る」) |
+| アカウント | `/account` | タブ: Menus・Operators・Pages。Pages タブは、画面の定義 (ページのタブ・パネル・URL) が、既定・設定・data/ のどこで決まったかを見せます (0.19.0 以降)。0.20.0 以降は、自分だけの、タブの表示・並び・初めに開くタブを変えられます (保存を押すまで書き込みません。[カスタマイズ](#/customize) の「タブの並びと、自分だけのタブの表示」)。([カスタマイズ](#/customize) の「Pages タブで、画面の定義を見る」) |
 | WBS | `/wbs` | WBS の一覧です。ノードのページは `/wbs/{id}` です。 |
 | Systemic Design | `/systemic-design` | Systemic Design のツールキットのカードを並べます。 |
 

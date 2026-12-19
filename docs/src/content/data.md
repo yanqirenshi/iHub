@@ -34,6 +34,7 @@
 | `systemic_design/sections.json` | 章とカード | Systemic Design |
 | `ui/pages.json` | 画面の定義 (ページのタブ・パネル・URL。無くてもよい。0.16.0 以降。URL は 0.17.0 以降) | 全部のページ |
 | `local/account_menus.json` | サイドメニューの on/off (個人の設定) | サイドメニュー |
+| `local/pages.json` | 自分だけの、タブの表示・並び・初めに開くタブ (個人の設定。0.20.0 以降。画面の Pages タブから変わります) | タブのあるページ |
 
 ## フォーマット
 
@@ -206,6 +207,15 @@
 - `panel`・`component` の名前が、画面に無いかどうかは、`ihub-srv check` では分かりません。(画面で、「パネル "X" がありません。」「ページの部品 "X" がありません。」と出ます)
 - 読み書きは、ほかのコレクションと同じ API (`GET /api/ui/pages`・`PATCH /api/ui/pages`) です。
 - `ihub.core` と `ihub.srv` を、両方 0.16 以上にします。(`path` などは 0.17 以上) 0.15 以前の `ihub-srv check` は、「ui/pages: スキーマがありません」で止まります。0.16 の `ihub-srv check` は、`path` を書いた `ui/pages` を止めます。
+
+### 自分だけのタブの表示 (`local/pages`)
+
+`data/local/pages.json` に、自分だけの、タブの表示/非表示・並び・初めに開くタブを書けます。(0.20.0 以降)
+ページの id (`PAGE_*`) を鍵にしたオブジェクトで、書けるのは、`tabs` の `selected`・`order`・`list` ({ `code`, `hidden: true` }) だけです。
+`path`・`frame`・`component`・タブの `label`・`panel`・`props`・タブを足すことは、書けません。
+`data/local/` は、git で共有しません。
+画面の Pages タブからも変えられます。
+形・重ね方・困ったときは、[カスタマイズ](#/customize) の「タブの並びと、自分だけのタブの表示」にあります。
 
 ## id と参照のきまり
 

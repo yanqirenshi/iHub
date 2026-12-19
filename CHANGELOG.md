@@ -10,6 +10,14 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.20.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`: アカウントのページの Pages タブで、自分だけの、タブの表示/非表示・並べ替え・初めに開くタブを変えられるようにした。(yanqirenshi/iHub#328 の 4-B) 「保存」を押すまで書き込まず、`data/local/pages.json` だけに書く。タブの並び (`tabs.order`) も、設定の `tabs`・`data/ui/pages` に書ける。
+- `@yanqirenshi/ihub.srv`: `local/pages` のスキーマと、`ui/pages` の `tabs.order`、`ihub-srv check` の検査を足した。
+- データの形に、`local/pages` と `tabs.order` が増えた。どちらも、書かなければ、これまでどおり。公開 API の名前は、増えていない。
+- ihub.core と ihub.srv は、そろえて上げる。(ihub.srv が 0.19 以前のときは、画面は既定のままで、保存はできない)
+- docs (カスタマイズ・データ・画面の見方・困ったとき・更新のしかた) と、ihub.core の README を、0.20.0 に合わせた。更新のしかたに、「0.19.x から 0.20.x に上げるとき」を足した。
+
 ## 0.19.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: アカウントのページ (`/account`) の Pages タブで、画面の定義を見られるようにした。(yanqirenshi/iHub#328 の 4-A) ページの一覧・1 ページの中身・パネルの一覧を、読むだけで見せる。項目ごとに、既定・設定・data/ のどこで決まったかの印と、登録表に無い名前の印を付ける。詳しくは、ihub.core の CHANGELOG。
