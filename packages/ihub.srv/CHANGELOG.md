@@ -4,6 +4,14 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.20.0 (2026-12)
+
+- ihub.core 0.20.0 と、版をそろえる。(yanqirenshi/iHub#328 の 4-B)
+- データに、`local/pages` (自分だけの、タブの表示・並び・初めに開くタブ) を足した。(`data/local/pages.json`。スキーマ `schemas/local/pages.schema.json`) 書けるのは、`tabs` の `selected`・`order`・`list` の { `code`, `hidden: true` } だけ。
+- `ui/pages` に、`tabs.order` (タブの `code` の並び) を足した。
+- `ihub-srv check` が、`local/pages` と `ui/pages` の、タブの `code` の重なりを止める。(`local/pages` の書けない項目は、スキーマが止める)
+- `init --app` で作る `package.json` の iHub の版は、`^0.20.0` になる。
+
 ## 0.19.0 (2026-12)
 
 - ihub.core 0.19.0 と、版をそろえる。(yanqirenshi/iHub#328) コードの変更は無い。

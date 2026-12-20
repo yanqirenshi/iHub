@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.19.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.19.0` は 0.19.x だけを指します。minor (0.20.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.20.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.20.0` は 0.20.x だけを指します。minor (0.21.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.19.0 @yanqirenshi/ihub.srv@^0.19.0
+npm install @yanqirenshi/ihub.core@^0.20.0 @yanqirenshi/ihub.srv@^0.20.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.19.0
-`-- @yanqirenshi/ihub.srv@0.19.0
++-- @yanqirenshi/ihub.core@0.20.0
+`-- @yanqirenshi/ihub.srv@0.20.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.19.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.20.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.19.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.20.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.19.0 --package=@yanqirenshi/ihub.srv@0.19.0 -- ihub-srv init --app ../ihub-template-0.19.0
+npx --yes --package=@yanqirenshi/ihub.core@0.20.0 --package=@yanqirenshi/ihub.srv@0.20.0 -- ihub-srv init --app ../ihub-template-0.20.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -475,7 +475,7 @@ module.exports = function (app) {
 ### できるようになったこと
 
 - アカウントのページの Pages タブで、画面の定義を見られます。ページの一覧 (id・path・frame・component・タブの数)・1 ページの中身 (タブの `code`・`label`・`panel`・`props`・`hidden`)・パネルの一覧 (どのタブで使っているか) が出ます。項目ごとに、既定・設定・data/ のどこで決まったかの印が付き、登録表に無い名前には「登録表に無い」の印が付きます。([カスタマイズ](#/customize) の「Pages タブで、画面の定義を見る」)
-- 読むだけです。書き込みはしません。`data/ui/pages.json` を直すと、読み直さなくても、表が追いつきます。
+- 読むだけです。書き込みはしません。(0.20.0 以降は、自分だけの表示を書けます) `data/ui/pages.json` を直すと、読み直さなくても、表が追いつきます。
 - 設定の `panels` で差し替えたタブは、差し替えた部品の名前 (登録表の名前・`displayName`・どちらも無ければ「(設定の部品)」) と、もとの定義の `panel` が、並んで出ます。名前を出したいときは、部品を `registry.panels` に登録するか、`displayName` を付けます。
 
 ### 手で直すところ
@@ -487,3 +487,30 @@ ihub.core を上げるだけで、Pages タブが変わります。
 
 - Pages タブの、これまでの下書きの見出し (Structures・Actions・Events) は、なくなりました。モデル図は、画面の下に残っています。
 - パネルの名前 (`AccountPages`)・タブの `code` (`pages`) は、変わっていません。設定の `tabs`・`panels` で、このタブを差し替えていたアプリは、そのまま動きます。
+
+## 0.19.x から 0.20.x に上げるとき
+
+0.20.0 では、データのフォーマットに、`data/local/pages.json` (自分だけのタブの表示と並び) と、`tabs.order` (タブの並び) が増えました。
+どちらも、書かなければ、これまでどおりです。
+`package.json` の 2 つのパッケージの範囲を `^0.20.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.19.0` は、0.20.x を入れません。`npm update` だけでは、0.19.x のままです)
+`@yanqirenshi/ihub.core` と `@yanqirenshi/ihub.srv` は、そろえて上げてください。
+図のライブラリの版は、0.19.x から変わっていません。
+
+### できるようになったこと
+
+- アカウントのページの Pages タブで、自分だけの、タブの表示/非表示・並べ替え (上へ・下へ)・初めに開くタブを変えられます。「保存」を押すまで書き込まず、保存で 1 回だけ、`data/local/pages.json` に書きます。`data/ui/pages.json` は、変わりません。
+- 変更を捨てる・元に戻す (そのページの自分だけの表示を消す) もできます。読み直さなくても、反映されます。
+- タブの並び (`tabs.order`) を、設定の `tabs`・`data/ui/pages.json` にも書けます。
+- `npx ihub-srv check data` が、`local/pages` の書けない項目と、`order` の重なりを止めます。
+
+### 手で直すところ
+
+何もありません。
+ihub.core と ihub.srv を、そろえて上げるだけです。
+
+### 変わるところ
+
+- ihub.core だけを 0.20 に上げて、ihub.srv が 0.19 以前のときは、画面は落ちずに、既定のままです。保存しようとすると、「ihub.srv を上げてください」と出ます。
+- Pages タブの「出どころの印」に、「local/」が増えました。
+- 公開 API の名前は、増えていません。(`mergeTabs` の 3 つ目の引数 `warn`・設定の `tabs` の `order`・`usePatchCollectionMutation` の `etag` は、どれも省けます)
