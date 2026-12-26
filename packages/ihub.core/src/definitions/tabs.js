@@ -75,16 +75,32 @@ function layerTabs (state, override, source, { warn = console.warn, where = '' }
     let list = [...base.list];
     const tab_sources = { ...state.sources.tabs };
     let hidden = [...state.sources.hidden];
+    // この段で消したタブ。({ code: { tab, sources } }) 同じ段で、同じ code のタブを足し直したときに、消す前の項目を引き継ぐ。(yanqirenshi/iHub#335)
+    // 並びを変えるために「消して、足し直す」書き方 (0.14.0 までの設定) で、既定の panel・props が落ちないように。
+    // 控えるのは、この段のあいだだけ。(別の段では、引き継がない)
+    const removed = {};
 
     for (const tab of override.list || []) {
         const index = list.findIndex(t=> t.code===tab.code);
 
         if (tab.hidden) {
             if (index >= 0) {
+                removed[tab.code] = { tab: list[index], sources: tab_sources[tab.code] };
                 list.splice(index, 1);
                 delete tab_sources[tab.code];
                 hidden.push({ code: tab.code, source });
             }
+        } else if (index < 0 && removed[tab.code]) {
+            // 足し直し。消す前のタブに重ねて、末尾に足す。(設定が書いた項目が勝つ)
+            // 出どころ: タブを足した段 (source) は、もとの段のまま。(Pages タブで、新しいタブに見せない) 設定が書いた項目だけ、この段。
+            const prev = removed[tab.code];
+
+            list.push({ ...prev.tab, ...tab });
+            tab_sources[tab.code] = {
+                source: prev.sources?.source ?? source,
+                fields: { ...prev.sources?.fields, ...Object.fromEntries(Object.keys(tab).filter(k=> k!=='code').map(k=> [k, source])) },
+            };
+            hidden = hidden.filter(h=> h.code!==tab.code);
         } else if (index >= 0) {
             list[index] = { ...list[index], ...tab };
             tab_sources[tab.code] = {
@@ -127,6 +143,7 @@ function layerTabs (state, override, source, { warn = console.warn, where = '' }
 // 既定のタブ (def) に、アプリのタブ (override。設定の tabs[pageId]) を重ねる。
 //   selected … 上書きする
 //   list     … code が同じものは重ね (既定のタブの項目に、アプリのタブの項目を上書きする。panel・props は、アプリが書かないかぎり残る)、無いものは末尾に足す。{ code, hidden: true } は、そのタブを消す
+//              消したタブを、同じ list の中で、同じ code で足し直したときは、消す前のタブの項目 (panel・props など) を引き継いで、末尾に足す。(0.20.1 から)
 //   order    … 重ねたあとの並び (タブの code の配列)。書いていないタブは、後ろに、元の並びで。(0.20.0 から)
 //              配列でない・文字列でない要素・重なった code・list に無い code は、警告 (warn) を出して読み飛ばす
 // warn は、警告を出す関数。(既定は console.warn。order を書かないかぎり、警告は出ない)
