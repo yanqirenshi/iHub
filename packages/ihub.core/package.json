@@ -1,6 +1,6 @@
 {
   "name": "@yanqirenshi/ihub.core",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "description": "iHub のコア (画面の部品)。設計データを、図や表で見て、編集する。",
   "keywords": [
     "ihub",
@@ -64,7 +64,7 @@
     "@yanqirenshi/model.core": "^0.1.2",
     "@yanqirenshi/model.deployment": "^0.1.1",
     "@yanqirenshi/model.er": "^0.2.3",
-    "@yanqirenshi/model.sitemap": "^0.1.1",
+    "@yanqirenshi/model.sitemap": "^0.1.3",
     "@yanqirenshi/model.tm": "^0.1.5",
     "@yanqirenshi/model.unchi": "^0.1.3",
     "@yanqirenshi/model.yabane": "^0.2.0",
