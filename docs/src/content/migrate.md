@@ -321,13 +321,8 @@ const config = {
     tabs: {
         PAGE_BATCHS: {
             selected: 'dfd',                                   // 初めに DFD を開く
-            list: [
-                { code: 'wbs',  hidden: true },                // 足したタブは末尾に付くので、
-                { code: 'help', hidden: true },                // WBS と Help を、いったん消して、
-                { code: 'dfd',  label: 'DFD' },                // DFD を足してから、
-                { code: 'wbs',  label: 'WBS' },                // 足し直して、先頭に出す
-                { code: 'help', label: 'Help' },
-            ],
+            list: [{ code: 'dfd', label: 'DFD' }],             // DFD を足して (足したタブは、末尾に付きます)
+            order: ['dfd', 'wbs', 'help'],                     // 先頭に出す (0.20.0 以降)
         },
     },
     panels: { PAGE_BATCHS: { dfd: Dfd } },
@@ -335,6 +330,21 @@ const config = {
 ```
 
 (DFD のタブが末尾でよいときは、`tabs` は `PAGE_BATCHS: { list: [{ code: 'dfd', label: 'DFD' }] }` だけで足ります)
+- `order` は、タブの並びです。(0.20.0 以降。[カスタマイズ](#/customize) の「タブの並びと、自分だけのタブの表示」) 書いていないタブは、後ろに、元の並びで付きます。
+- 0.19.x までは `order` が無いので、WBS と Help を、いったん消して、DFD のあとに足し直す書き方をしていました。
+
+```jsx
+list: [
+    { code: 'wbs',  hidden: true },                // WBS と Help を、いったん消して、
+    { code: 'help', hidden: true },
+    { code: 'dfd',  label: 'DFD' },                // DFD を足してから、
+    { code: 'wbs',  label: 'WBS' },                // 足し直す
+    { code: 'help', label: 'Help' },
+],
+```
+
+- この書き方は、0.20.1 以降なら、そのまま動きます。(足し直した WBS と Help が、消す前のタブのパネルを引き継ぎます)
+- 0.15.0〜0.20.0 では、足し直した WBS と Help のタブの中身が、空になります。(足し直したタブが、新しいタブとして扱われ、既定のパネルの名前 (`panel`) が落ちるためです) この書き方をしているときは、0.20.1 以降に上げるか、上の `order` の形に書き換えてください。
 
 **例: WBS のタブの `start_id` を変えていたとき**
 
