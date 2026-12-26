@@ -10,6 +10,14 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.20.1 (2026-12)
+
+- `@yanqirenshi/ihub.core`: 設定の `tabs` で、既定のタブを `hidden: true` で消してから、同じ `code` で足し直したとき、そのタブのパネルが出なかったのを直した。(yanqirenshi/iHub#335) 0.15.0〜0.20.0 では、設定の `panels` に部品を書いていないタブは、中身が空になっていた。いまは、消す前のタブの `panel`・`props` などを引き継ぐ。並び (足し直したタブは末尾) は変えていない。
+- この書き方をしていないアプリでは、何も変わらない。
+- `@yanqirenshi/ihub.core`: 雛形の版を `^0.20.1` にそろえた。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。
+- データの形・設定の形・公開 API は変わらない。
+
 ## 0.20.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: アカウントのページの Pages タブで、自分だけの、タブの表示/非表示・並べ替え・初めに開くタブを変えられるようにした。(yanqirenshi/iHub#328 の 4-B) 「保存」を押すまで書き込まず、`data/local/pages.json` だけに書く。タブの並び (`tabs.order`) も、設定の `tabs`・`data/ui/pages` に書ける。
