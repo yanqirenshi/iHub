@@ -4,6 +4,21 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.21.0 (2026-12)
+
+### 画面遷移図のインスペクタに、URL パスと余白を足した (yanqirenshi/iHub#339)
+
+- 画面遷移図 (`ScreenTransitionDiagram`) のノードを Ctrl + クリック (Mac は ⌘ + クリック) したときのインスペクタに、「URL パス」(`path.contents`。「URL」の次) と「余白」(`padding`。「高さ」の次) の欄が出る。(項目は 9 → 11。子のノードも同じ)
+- 項目を決める `@yanqirenshi/model.sitemap` を、`^0.1.1` から `^0.1.3` に上げた。(Foolsgolds/Assholes#361) `ScreenTransitionDiagram.js` は変えていない。
+- URL パス: 保存する形は、もとの形のまま。
+  - `path` が文字列のノードは、文字列で書く。`path` の無いノードに入れたときも、文字列で書く。
+  - `path` がオブジェクト (`{ contents, link, font }`) のノードは、`contents` だけを変える。(`link`・`font` は残る)
+  - 空にして適用すると、`path` を消す。(オブジェクトの形のときも、`link`・`font` ごと消える)
+- 余白: 0 以上の整数。(小数は丸める) 書いていないノードは、0 と出る。変えなければ、書かない。空・数でない・負の数で適用すると、図の上に知らせを出し、書かない。
+  - 余白は、子のノードの並びと、親の大きさ (幅・高さが 0 のとき) に効く。子の無いノードでは、見た目は変わらない。
+- `withDefaults` が返すノードの `path` は、いつも `{ contents, … }` の形になった。(model.sitemap 0.1.3) iHub では、インスペクタに渡す値だけに使っている。保存する patch は、もとのレコードから作る。
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.21.0` にした。
+
 ## 0.20.1 (2026-12)
 
 ### 修正 (設定の tabs で、消して足し直したタブのパネルが出ない。yanqirenshi/iHub#335)

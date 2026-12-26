@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.21.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`: 画面遷移図のインスペクタで、ノードの「URL パス」(`path`) と「余白」(`padding`) を変えられるようにした。(yanqirenshi/iHub#339) 項目を決める `@yanqirenshi/model.sitemap` を、0.1.3 に上げた。(`^0.1.1` → `^0.1.3`)
+- `@yanqirenshi/ihub.core`: 雛形の版を `^0.21.0` にそろえた。
+- `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。(`ihub-srv check` の検査は変わらない)
+- データの形・設定の形・公開 API は変わらない。(`path`・`padding` は、これまでも `data/sitemap/nodes.json` に書けた)
+
 ## 0.20.1 (2026-12)
 
 - `@yanqirenshi/ihub.core`: 設定の `tabs` で、既定のタブを `hidden: true` で消してから、同じ `code` で足し直したとき、そのタブのパネルが出なかったのを直した。(yanqirenshi/iHub#335) 0.15.0〜0.20.0 では、設定の `panels` に部品を書いていないタブは、中身が空になっていた。いまは、消す前のタブの `panel`・`props` などを引き継ぐ。並び (足し直したタブは末尾) は変えていない。
