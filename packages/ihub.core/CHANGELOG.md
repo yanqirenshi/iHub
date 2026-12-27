@@ -17,6 +17,16 @@
 - 余白: 0 以上の整数。(小数は丸める) 書いていないノードは、0 と出る。変えなければ、書かない。空・数でない・負の数で適用すると、図の上に知らせを出し、書かない。
   - 余白は、子のノードの並びと、親の大きさ (幅・高さが 0 のとき) に効く。子の無いノードでは、見た目は変わらない。
 - `withDefaults` が返すノードの `path` は、いつも `{ contents, … }` の形になった。(model.sitemap 0.1.3) iHub では、インスペクタに渡す値だけに使っている。保存する patch は、もとのレコードから作る。
+
+### 画面遷移図の背景の色を #f8f8f8 にした (yanqirenshi/iHub#342)
+
+- 画面遷移図 (`ScreenTransitionDiagram`) の背景 (svg) の色を、白 (`#ffffff`) から `#f8f8f8` にした。
+  - これまでは d3.sitemap (`Rectum`) に `svg` を渡しておらず、assh0le の既定の白がインラインで付いていた。いまは `svg: { style: { background: '#f8f8f8' } }` を渡す。
+  - 図を包む `Box` の背景 (`#f3f3f3`) も、同じ `#f8f8f8` にした。(色は 1 つの定数)
+- 変えたのは画面遷移図だけ。ほかの図 (システム構成図・艦橋の Overview・TM・WBS のスケジュール) の背景、ノードの背景色、グリッド (設定の `diagrams.std.grid`) は変わらない。設定で色を変えることはできない。
+
+### 雛形
+
 - 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.21.0` にした。
 
 ## 0.20.1 (2026-12)
