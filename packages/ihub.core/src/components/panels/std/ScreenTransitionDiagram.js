@@ -18,8 +18,12 @@ import DiagramBoundary from '../DiagramBoundary.js';
 // 左と上を空ける。(0 だと、左上の箱が、左のサイドメニュー (左から 8〜73px) の下になる。艦橋の Overview と同じ。#298)
 const INITIAL_VIEW = { k: 1.0, x: 120.0, y: 120.0 };
 
+// 図の背景色。svg (d3.sitemap に渡す) と、それを包む Box を同じ色にする。(#342)
+// 渡さないと、svg には assh0le の既定の白 (#ffffff) がインラインで付き、Box の色は見えない。
+const BACKGROUND = '#f8f8f8';
+
 const style = {
-    background: '#f3f3f3',
+    background: BACKGROUND,
     width: '100%',
     height: '100%',
     overflow: 'hidden',
@@ -146,6 +150,7 @@ function Diagram (props) {
         const r = new Rectum({
             transform: INITIAL_VIEW,
             grid,
+            svg: { style: { background: BACKGROUND } },
             // コールバックの core は入力のレコードそのもの。(子のノードも、線も)
             // インスペクタは Ctrl + クリック (Mac は ⌘ + クリック) で開く。(0.11.0 から。右クリックでは、ブラウザのメニューが出る)
             // リンクのアイコン (a.link-alt) の上でも、Ctrl + クリック (Mac は ⌘ + クリック) ならインスペクタを開き、リンクは開かない。(inspectClick が preventDefault する。修飾キーの無いクリックは、いまのままリンクを開く)

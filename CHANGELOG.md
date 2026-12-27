@@ -13,6 +13,7 @@
 ## 0.21.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: 画面遷移図のインスペクタで、ノードの「URL パス」(`path`) と「余白」(`padding`) を変えられるようにした。(yanqirenshi/iHub#339) 項目を決める `@yanqirenshi/model.sitemap` を、0.1.3 に上げた。(`^0.1.1` → `^0.1.3`)
+- `@yanqirenshi/ihub.core`: 画面遷移図 (`/screens?tab=screen-transition-diagram`) の背景の色を、白 (`#ffffff`) から `#f8f8f8` にした。(yanqirenshi/iHub#342) ほかの図の背景・ノードの色・グリッドは変わらない。
 - `@yanqirenshi/ihub.core`: 雛形の版を `^0.21.0` にそろえた。
 - `@yanqirenshi/ihub.srv`: コードの変更は無い。版をそろえた。(`ihub-srv check` の検査は変わらない)
 - データの形・設定の形・公開 API は変わらない。(`path`・`padding` は、これまでも `data/sitemap/nodes.json` に書けた)
