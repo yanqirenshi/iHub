@@ -4,6 +4,20 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.21.3 (2026-12)
+
+- ihub.core 0.21.3 と、版をそろえる。(yanqirenshi/iHub#354)
+- 範囲を上げた。
+  - `@yanqirenshi/model.sitemap`: `^0.1.4` → `^0.1.6`
+  - `@yanqirenshi/model.deployment`: `^0.1.0` → `^0.1.3`
+  - `@yanqirenshi/model.unchi`: `^0.1.3` → `^0.1.4`
+- コードとスキーマの変更は無い。`ihub-srv check` の結果も変わらない。
+  - `ihub-srv check` が使う 3 つの model の `check` は、id の重複と参照先を見るだけで、新しい版でも変わっていない。(model が新しく持った「説明」の型の決まりは、model の `SCHEMAS` にあり、`ihub-srv` は使っていない)
+  - `ihub-srv` のスキーマは、画面遷移図・システム構成図・艦橋の Overview の `description` の型を見ない。文字列でない `description` も、これまでどおり通る。
+  - 艦橋の Schedule の `description` は、これまでどおり、文字列か、文字列の配列だけを通す。
+- 保存 (PATCH) で、「説明」を書くこと・`null` で消すことが、スキーマに止められないことを確かめた。
+- `init --app` で作る `package.json` の iHub の版は、`^0.21.3` になる。
+
 ## 0.21.2 (2026-12)
 
 - ihub.core 0.21.2 と、版をそろえる。(yanqirenshi/iHub#350)

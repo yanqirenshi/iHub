@@ -10,6 +10,18 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.21.3 (2026-12)
+
+- `@yanqirenshi/ihub.core`: インスペクタに「説明」の欄が増えた。(画面遷移図のノードと線・システム構成図の線・艦橋の Overview の線・艦橋の Schedule) 画面遷移図のノードには、「URL パスの位置 X・Y」の欄も増え、URL パスの文字を動かせる。(yanqirenshi/iHub#354) 次の 5 つを上げた。
+  - `@yanqirenshi/d3.sitemap`: `^0.9.7`
+  - `@yanqirenshi/model.sitemap`: `^0.1.6`
+  - `@yanqirenshi/model.yabane`: `^0.2.1`
+  - `@yanqirenshi/model.deployment`: `^0.1.3`
+  - `@yanqirenshi/model.unchi`: `^0.1.4`
+- `@yanqirenshi/ihub.srv`: model.sitemap・model.deployment・model.unchi の範囲を上げた。コードとスキーマの変更は無く、`ihub-srv check` の結果も変わらない。
+- `@yanqirenshi/ihub.core`: 雛形の版を `^0.21.3` にそろえた。
+- データの形・設定の形・公開 API・`ihub-srv` の API と検査は変わらないので、patch を上げた。
+
 ## 0.21.2 (2026-12)
 
 - `@yanqirenshi/ihub.core`: インスペクタを広げたとき (220〜640px) も、図の上の知らせがインスペクタに隠れないようにした。(yanqirenshi/iHub#350) 画面遷移図・システム構成図・艦橋の Overview・艦橋の Schedule・ER 図・TM の図・クラス図の 7 つ。艦橋の Schedule の右上のボタンも、インスペクタの幅に付いて動く。クラス図の知らせは、0.21.1 で直し漏れていた (左右とも 8px のままだった) ので、ほかの図にそろえた。
