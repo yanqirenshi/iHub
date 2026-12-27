@@ -1,6 +1,5 @@
 import React from 'react';
 
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 
 import D3Er, { Rectum } from '@yanqirenshi/d3.er';
