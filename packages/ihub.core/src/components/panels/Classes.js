@@ -1,6 +1,5 @@
 import React from 'react';
 
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 
 import { ClassDiagram } from '@yanqirenshi/d3.classes';
@@ -13,6 +12,8 @@ import { inspectClick } from '../../manegers/inspectClick.js';
 import { CLASSES_COLLECTIONS, buildClassesData } from '../../manegers/classes.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../redux/api/dataApi.js';
 import DiagramBoundary from './DiagramBoundary.js';
+import DiagramErrorAlert from './DiagramErrorAlert.js';
+import { INSPECTOR_WIDTH, useInspectorWidth } from './inspector.js';
 
 // 'classes' / 'relationships' を、data/ のコレクション名にする。
 const collectionName = (collection)=> `classes/${collection}`;
@@ -36,6 +37,8 @@ export default function Classes () {
     // Ctrl + クリック (Mac は ⌘ + クリック) した要素。{ collection: 'classes' | 'relationships', id }
     const [target, setTarget] = React.useState(null);
     const [error, setError] = React.useState(null);
+    // インスペクタのいまの幅。(ドラッグで 220〜640px に変わる。知らせなどを、その左へずらす。#350)
+    const [inspectorWidth, setInspectorWidth] = useInspectorWidth();
 
     // レコードは、読み込んだデータ (保存のたびに差し替わる) から id で引く。
     const latest = React.useRef(collections);
@@ -110,16 +113,17 @@ export default function Classes () {
           <ModelInspector target={current}
                           fields={fieldsOf}
                           title={titleOf}
-                          width={320}
+                          width={INSPECTOR_WIDTH}
+                          onWidthChange={setInspectorWidth}
                           onApply={onApply}
                           onClose={()=> setTarget(null)}
                           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
-          {(error || skipped) &&
-           <Alert severity={error ? 'error' : 'warning'} onClose={()=> setError(null)}
-                  sx={{ position: 'absolute', top: 8, left: 8, right: 8, whiteSpace: 'pre-wrap' }}>
-             {error || skipped}
-           </Alert>}
+          {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#350) */}
+          <DiagramErrorAlert error={error || skipped}
+                             severity={error ? 'error' : 'warning'}
+                             inspectorWidth={current ? inspectorWidth : 0}
+                             onClose={()=> setError(null)}/>
         </Box>
     );
 }
