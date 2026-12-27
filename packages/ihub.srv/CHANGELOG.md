@@ -4,6 +4,12 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、API・データのフォーマット・CLI を変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.21.1 (2026-12)
+
+- ihub.core 0.21.1 と、版をそろえる。(yanqirenshi/iHub#344)
+- `@yanqirenshi/model.sitemap` の範囲を、`^0.1.0` から `^0.1.3` に上げた。(yanqirenshi/iHub#341) lock に前の版 (0.1.1 など) が残っているアプリでも、ihub.srv を上げると 0.1.3 以上になる。コードの変更は無い。(`ihub-srv check` が使う `check` とスキーマは、0.1.3 でも変わらない)
+- `init --app` で作る `package.json` の iHub の版は、`^0.21.1` になる。
+
 ## 0.21.0 (2026-12)
 
 - ihub.core 0.21.0 と、版をそろえる。(yanqirenshi/iHub#339) コードの変更は無い。

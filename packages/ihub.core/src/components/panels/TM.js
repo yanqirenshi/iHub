@@ -13,6 +13,7 @@ import { inspectClick } from '../../manegers/inspectClick.js';
 import { TM_COLLECTIONS, buildTmData, entityMovePatch } from '../../manegers/tm.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../redux/api/dataApi.js';
 import DiagramBoundary from './DiagramBoundary.js';
+import DiagramErrorAlert, { INSPECTOR_WIDTH } from './DiagramErrorAlert.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 0.7, x: 400.0, y: 400.0 };
@@ -103,16 +104,13 @@ export default function TM () {
           <ModelInspector target={current}
                           fields={(t)=> fieldsOf(t, target?.collection, { attributes: collections['tm/attributes'] ?? [] })}
                           title={titleOf}
-                          width={320}
+                          width={INSPECTOR_WIDTH}
                           onApply={onApply}
                           onClose={()=> setTarget(null)}
                           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
-          {error &&
-           <Alert severity="error" onClose={()=> setError(null)}
-                  sx={{ position: 'absolute', top: 8, left: 8, right: 8, whiteSpace: 'pre-wrap' }}>
-             {error}
-           </Alert>}
+          {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
+          <DiagramErrorAlert error={error} inspector={!!current} onClose={()=> setError(null)}/>
         </Box>
     );
 }
