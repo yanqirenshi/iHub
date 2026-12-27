@@ -16,7 +16,8 @@ import { useDockOperator } from '../../../assemblies/frames/dockOperators.js';
 
 import AddOverviewNode, { useAddOverviewNode } from './AddOverviewNode.js';
 import DiagramBoundary from '../../DiagramBoundary.js';
-import DiagramErrorAlert, { INSPECTOR_WIDTH } from '../../DiagramErrorAlert.js';
+import DiagramErrorAlert from '../../DiagramErrorAlert.js';
+import { INSPECTOR_WIDTH, useInspectorWidth } from '../../inspector.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 1.0, x: 120, y: 120 };
@@ -48,6 +49,8 @@ export default function Overview () {
     // Ctrl + クリック (Mac は ⌘ + クリック) した要素。{ collection: 'nodes' | 'edges', id }
     const [target, setTarget] = React.useState(null);
     const [error, setError] = React.useState(null);
+    // インスペクタのいまの幅。(ドラッグで 220〜640px に変わる。知らせなどを、その左へずらす。#350)
+    const [inspectorWidth, setInspectorWidth] = useInspectorWidth();
 
     const rectum = React.useRef(null);
 
@@ -160,12 +163,13 @@ export default function Overview () {
                           title={titleOf}
                           hide={['type']}
                           width={INSPECTOR_WIDTH}
+                          onWidthChange={setInspectorWidth}
                           onApply={onApply}
                           onClose={()=> setTarget(null)}
                           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
-          <DiagramErrorAlert error={error} inspector={!!current} onClose={()=> setError(null)}/>
+          <DiagramErrorAlert error={error} inspectorWidth={current ? inspectorWidth : 0} onClose={()=> setError(null)}/>
         </Box>
     );
 }

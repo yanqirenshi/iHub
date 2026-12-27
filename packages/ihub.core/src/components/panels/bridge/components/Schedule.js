@@ -23,6 +23,8 @@ import {
 } from '../../../../manegers/schedule.js';
 import { inspectClick } from '../../../../manegers/inspectClick.js';
 import DiagramBoundary from '../../DiagramBoundary.js';
+import DiagramErrorAlert from '../../DiagramErrorAlert.js';
+import { INSPECTOR_WIDTH, useInspectorWidth } from '../../inspector.js';
 
 // 図のスタイル (d3.yabane のスタイル)。stage.w は、時間の目盛りの全体の幅。(表示する期間に比例させる)
 // row.w は、名前を測れなかった列の幅。(d3.yabane 0.5.0 は、名前の列の幅を、描いた名前の幅に合わせる。manegers/schedule.js の rowColumnWidth)
@@ -51,9 +53,6 @@ function initialScale (width, total) {
 // 見出しは、図の座標で、日・週が -112、月が約 -51 まで上に伸びる。(d3.yabane 0.3.0) 拡大の度合いは 0.4 までなので、60px に収まる。
 const INITIAL_LEFT = 100;
 const INITIAL_TOP = 60;
-
-// インスペクタの幅。(Overview と同じ)
-const INSPECTOR_WIDTH = 320;
 
 // model.yabane のコレクション ('projects' / 'wbs' / 'workpackages' / 'milestones') を、data/ のコレクション名にする。
 const collectionName = (collection)=> `master_schedule/${collection}`;
@@ -94,6 +93,8 @@ export default function Schedule () {
     // サイクルや幅を変えても (図を作り直しても)、開いたまま。
     const [target, setTarget] = React.useState(null);
     const [error, setError] = React.useState(null);
+    // インスペクタのいまの幅。(ドラッグで 220〜640px に変わる。知らせなどを、その左へずらす。#350)
+    const [inspectorWidth, setInspectorWidth] = useInspectorWidth();
 
     // レコードは、読み込んだデータ (保存のたびに差し替わる) から id で引く。
     // d3.yabane に渡したデータ (コールバックの core) は、名前を省略したり、親を付け替えたりしているので、使わない。
@@ -214,7 +215,7 @@ export default function Schedule () {
           {/* 図の右上。(図にかぶらないように、背景を付ける。左はサイドメニューがあるので、右に置く)
               インスペクタを開いているあいだは、その左へずらす。(インスペクタに隠れずに、押せるように) */}
           <Stack direction="row" spacing={1}
-                 sx={{ position: 'absolute', top: 8, right: current ? INSPECTOR_WIDTH + 16 : 16 }}>
+                 sx={{ position: 'absolute', top: 8, right: current ? inspectorWidth + 16 : 16 }}>
             <WidthControl width={width}
                           onNarrow={stepWidth(width, -1)===null ? null : ()=> changeWidth(-1)}
                           onWiden={stepWidth(width, 1)===null ? null : ()=> changeWidth(1)}/>
@@ -236,16 +237,13 @@ export default function Schedule () {
                           title={titleOf}
                           hide={['order']}
                           width={INSPECTOR_WIDTH}
+                          onWidthChange={setInspectorWidth}
                           onApply={onApply}
                           onClose={()=> setTarget(null)}
                           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 右上のボタンにかからないように、その下に出す。左は、サイドメニューにかからないようにする。(予定が無いときの知らせと同じ) */}
-          {error &&
-           <Alert severity="error" onClose={()=> setError(null)}
-                  sx={{ position: 'absolute', top: 56, left: 111, right: current ? INSPECTOR_WIDTH + 8 : 8, whiteSpace: 'pre-wrap' }}>
-             {error}
-           </Alert>}
+          <DiagramErrorAlert error={error} top={56} inspectorWidth={current ? inspectorWidth : 0} onClose={()=> setError(null)}/>
         </Box>
     );
 }

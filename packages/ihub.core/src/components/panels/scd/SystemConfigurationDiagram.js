@@ -12,7 +12,8 @@ import { useConfig } from '../../../config.js';
 import { DEPLOYMENT_COLLECTIONS, buildDeploymentData } from '../../../manegers/deployment.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../../redux/api/dataApi.js';
 import DiagramBoundary from '../DiagramBoundary.js';
-import DiagramErrorAlert, { INSPECTOR_WIDTH } from '../DiagramErrorAlert.js';
+import DiagramErrorAlert from '../DiagramErrorAlert.js';
+import { INSPECTOR_WIDTH, useInspectorWidth } from '../inspector.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 0.3, x: 1800.0, y: 700.0 };
@@ -35,6 +36,8 @@ export default function SystemConfigurationDiagram () {
     // Ctrl + クリック (Mac は ⌘ + クリック) した要素。{ collection: 'nodes' | 'edges', id }
     const [target, setTarget] = React.useState(null);
     const [error, setError] = React.useState(null);
+    // インスペクタのいまの幅。(ドラッグで 220〜640px に変わる。知らせなどを、その左へずらす。#350)
+    const [inspectorWidth, setInspectorWidth] = useInspectorWidth();
 
     // レコードは、読み込んだデータ (保存のたびに差し替わる) から id で引く。(子のノードも探す)
     // d3.deployment に渡した複製 (コールバックの core) は、保存しても変わらないため。
@@ -102,12 +105,13 @@ export default function SystemConfigurationDiagram () {
                           fields={fieldsOf}
                           title={titleOf}
                           width={INSPECTOR_WIDTH}
+                          onWidthChange={setInspectorWidth}
                           onApply={onApply}
                           onClose={()=> setTarget(null)}
                           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
-          <DiagramErrorAlert error={error} inspector={!!current} onClose={()=> setError(null)}/>
+          <DiagramErrorAlert error={error} inspectorWidth={current ? inspectorWidth : 0} onClose={()=> setError(null)}/>
         </Box>
     );
 }
