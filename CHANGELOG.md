@@ -13,8 +13,9 @@
 ## 0.21.2 (2026-12)
 
 - `@yanqirenshi/ihub.core`: インスペクタを広げたとき (220〜640px) も、図の上の知らせがインスペクタに隠れないようにした。(yanqirenshi/iHub#350) 画面遷移図・システム構成図・艦橋の Overview・艦橋の Schedule・ER 図・TM の図・クラス図の 7 つ。艦橋の Schedule の右上のボタンも、インスペクタの幅に付いて動く。クラス図の知らせは、0.21.1 で直し漏れていた (左右とも 8px のままだった) ので、ほかの図にそろえた。
+- `@yanqirenshi/ihub.core`: 画面遷移図の線の「線の種類」(実線・破線・点線) を、インスペクタで変えられ、図にも描かれるようにした。(yanqirenshi/iHub#350) `@yanqirenshi/d3.sitemap` を `^0.9.6` に、`@yanqirenshi/model.sitemap` を `^0.1.4` に上げた。
 - `@yanqirenshi/ihub.core`: 雛形の版を `^0.21.2` にそろえた。
-- `@yanqirenshi/ihub.srv`: 版をそろえた。
+- `@yanqirenshi/ihub.srv`: `@yanqirenshi/model.sitemap` の範囲を `^0.1.4` に上げた。コードの変更は無い。(`ihub-srv check` の検査は変わらない)
 - データの形・設定の形・公開 API は変わらない。
 
 ## 0.21.1 (2026-12)

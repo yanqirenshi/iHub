@@ -17,6 +17,14 @@
   - 艦橋の Schedule の知らせも、同じ部品にした。(上の位置は、右上のボタンの下のまま)
 - インスペクタの初めの幅 (320px) と、幅を持つフック (`useInspectorWidth`) は、`components/panels/inspector.js` (公開しない) の 1 か所にまとめた。(Schedule が持っていた分も)
 
+### 画面遷移図の線の種類 (yanqirenshi/iHub#350)
+
+- 画面遷移図の線を Ctrl + クリック (Mac は ⌘ + クリック) したときのインスペクタに、「線の種類」(`stroke.type`) の欄が出る。(線の項目は 7 → 8) `solid`・`dashed`・`dotted` を入れて適用すると、図の線が実線・破線・点線になる。`stroke.type` を書いていない線は `solid` と出て、見た目は変わらない。3 つのどれでもない文字は、図の上に知らせを出し、書かない。
+- `@yanqirenshi/d3.sitemap` を `^0.9.5` から `^0.9.6` に、`@yanqirenshi/model.sitemap` を `^0.1.3` から `^0.1.4` に上げた。(Foolsgolds/Assholes#363) `ScreenTransitionDiagram.js` は変えていない。
+  - 0.21.1 では、新しく入れたアプリ・lock を作り直したアプリで、model.sitemap だけが 0.1.4 になり、「線の種類」が出ても図には描かれなかった。2 つをそろえて上げたので、描かれる。
+  - model.sitemap 0.1.4 は、線の太さ 0 を「線なし」として、0 のまま通す。(これまでは既定の 1.5 になった)
+  - d3.sitemap 0.9.6 は、`stroke` を書いていない線も、落ちずに描く。
+
 ### 雛形
 
 - 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.21.2` にした。
