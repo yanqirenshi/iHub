@@ -4,6 +4,36 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.21.3 (2026-12)
+
+### 説明と URL パスの位置 (yanqirenshi/iHub#354)
+
+- 5 つのパッケージを上げた。iHub のコードは変えていない。(5 つの図は、`fieldsOf`・`withDefaults`・`applyPatch` をつないでいるだけ)
+
+| パッケージ | 前 | 後 |
+| --- | --- | --- |
+| `@yanqirenshi/d3.sitemap` | `^0.9.6` | `^0.9.7` |
+| `@yanqirenshi/model.sitemap` | `^0.1.4` | `^0.1.6` |
+| `@yanqirenshi/model.yabane` | `^0.2.0` | `^0.2.1` |
+| `@yanqirenshi/model.deployment` | `^0.1.1` | `^0.1.3` |
+| `@yanqirenshi/model.unchi` | `^0.1.3` | `^0.1.4` |
+
+- インスペクタに「説明」(`description`) の欄が増えた。図には描かない。前後の空白は切り落とし、空にして適用すると項目ごと消える。
+  - 画面遷移図のノード (11 → 14 項目) と線 (8 → 9 項目)
+  - システム構成図の線 (8 → 9 項目。ノードは前からある)
+  - 艦橋の Overview の線 (11 → 12 項目。ノードは前からある)
+  - 艦橋の Schedule のプロジェクト・WBS・作業・マイルストーン (それぞれ 1 項目増える)
+- 画面遷移図のノードに、「URL パスの位置 X」「URL パスの位置 Y」の欄が増えた。(「URL パス」の次) URL パスの文字の位置 (`path.position`) で、書いていなければ、これまでと同じ 0・-8。
+  - 文字列の形の `path` のノードで位置を変えると、`{ contents, position: { x, y } }` の形で書く。文字だけを変えたときは、位置は残る。
+  - 空・数でない値は、図の上に知らせを出し、書かない。
+  - iHub の既定のリンクのアイコン (横が -20〜13) に文字が重ならないのは、X が 15 以上のとき。既定の位置を iHub で変えることは、していない。
+- 艦橋の Schedule の `description` を段落ごとの文字列の配列で書いたレコードでは、インスペクタに「説明」の欄が出ない。(colonoscope の `ModelInspector` が、配列の値の項目を外すため) ほかの項目を変えて適用しても、配列はそのまま残る。
+- 項目の数を決め打ちにしているテストは無かった。
+
+### 雛形
+
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.21.3` にした。
+
 ## 0.21.2 (2026-12)
 
 ### 修正 (インスペクタを広げると、図の上の知らせが隠れる。yanqirenshi/iHub#350)

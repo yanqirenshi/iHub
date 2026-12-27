@@ -1,6 +1,6 @@
 {
   "name": "@yanqirenshi/ihub.srv",
-  "version": "0.21.2",
+  "version": "0.21.3",
   "description": "iHub の API サーバー。data/ の JSON を、スキーマとルールで検証しながら読み書きする。",
   "keywords": [
     "ihub",
@@ -46,11 +46,11 @@
   "dependencies": {
     "@hono/node-server": "^2.1.5",
     "@yanqirenshi/model.classes": "^0.1.0",
-    "@yanqirenshi/model.deployment": "^0.1.0",
+    "@yanqirenshi/model.deployment": "^0.1.3",
     "@yanqirenshi/model.er": "^0.2.3",
-    "@yanqirenshi/model.sitemap": "^0.1.4",
+    "@yanqirenshi/model.sitemap": "^0.1.6",
     "@yanqirenshi/model.tm": "^0.1.5",
-    "@yanqirenshi/model.unchi": "^0.1.3",
+    "@yanqirenshi/model.unchi": "^0.1.4",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "ajv-i18n": "^4.2.0",
