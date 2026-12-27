@@ -10,11 +10,11 @@ iHub 本体 (`@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv`) は `node_modul
 npm update @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
-- `package.json` の範囲 (例: `^0.20.0`) の中で、新しい版に上がります。
-- 0.x の間は、`^0.20.0` は 0.20.x だけを指します。minor (0.21.0 など) に上げるときは、範囲を書き換えます。
+- `package.json` の範囲 (例: `^0.21.0`) の中で、新しい版に上がります。
+- 0.x の間は、`^0.21.0` は 0.21.x だけを指します。minor (0.22.0 など) に上げるときは、範囲を書き換えます。
 
 ```
-npm install @yanqirenshi/ihub.core@^0.20.0 @yanqirenshi/ihub.srv@^0.20.0
+npm install @yanqirenshi/ihub.core@^0.21.0 @yanqirenshi/ihub.srv@^0.21.0
 ```
 
 - 2 つのパッケージは、同じ版にそろえてください。
@@ -27,12 +27,12 @@ npm ls @yanqirenshi/ihub.core @yanqirenshi/ihub.srv
 ```
 
 ```
-+-- @yanqirenshi/ihub.core@0.20.0
-`-- @yanqirenshi/ihub.srv@0.20.0
++-- @yanqirenshi/ihub.core@0.21.0
+`-- @yanqirenshi/ihub.srv@0.21.0
 ```
 
 - 出力の最初の行には、アプリの名前と場所が出ます。
-その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.20.0 の例です)
+その下の 2 行の `@` のあとの版が、同じになっていれば大丈夫です。(上は 0.21.0 の例です)
 - 版が違うときは、片方に、`package.json` の範囲に合わない版として `invalid` が付くことがあります。
 上の `npm install` で、同じ版を指定して、入れ直してください。
 
@@ -79,10 +79,10 @@ npx ihub-srv init --app ../ihub-template
 そのため、ihub.core が入っているところ (アプリのフォルダ) で実行します。
 作る雛形は、入っている ihub.core の版のものです。(`package.json` に書く 2 つのパッケージの版も、入っている版です)
 - ihub.core が入っていないところで実行すると、「雛形 (examples/app) が見つかりません。」と出て、止まります。(`npx -p @yanqirenshi/ihub.srv ihub-srv init --app` のように、ihub.srv だけを入れて実行したときも同じです)
-- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.20.0 の例)
+- 上げる前に、新しい版の雛形を見たいときは、[導入のしかた](#/setup) と同じ形で、2 つのパッケージの版を指定して実行します。(0.21.0 の例)
 
 ```
-npx --yes --package=@yanqirenshi/ihub.core@0.20.0 --package=@yanqirenshi/ihub.srv@0.20.0 -- ihub-srv init --app ../ihub-template-0.20.0
+npx --yes --package=@yanqirenshi/ihub.core@0.21.0 --package=@yanqirenshi/ihub.srv@0.21.0 -- ihub-srv init --app ../ihub-template-0.21.0
 ```
 
 (アプリのフォルダの中で実行しても、指定した版の雛形を作ります。アプリに入っている版は、変わりません)
@@ -526,3 +526,28 @@ ihub.core と ihub.srv を、そろえて上げるだけです。
   - 引き継ぐのは、同じ `list` の中だけです。設定の `tabs` で消したタブを、`data/ui/pages` が同じ `code` で足したときは、これまでどおり、新しいタブです。
   - アカウントのページの Pages タブでは、足し直したタブと、引き継いだ項目の出どころは、もとの段 (既定) です。足し直したときに書いた項目は、設定です。「消されています」には出ません。
   - この書き方をしていないアプリでは、何も変わりません。ihub.srv は、版だけが上がりました。
+
+## 0.20.x から 0.21.x に上げるとき
+
+0.21.0 では、データのフォーマットと設定の形は、0.20.x から変わっていません。
+変わるのは、画面遷移図のインスペクタの項目と、画面遷移図の背景の色だけです。
+`@yanqirenshi/ihub.srv` は、コードの変更はありません。(版だけ、そろえました)
+`package.json` の 2 つのパッケージの範囲を `^0.21.0` に書き換えて、上の「新しくする」の `npm install` で入れ直します。
+(0.x の `^0.20.0` は、0.21.x を入れません。`npm update` だけでは、0.20.x のままです)
+`@yanqirenshi/ihub.core` が使う `@yanqirenshi/model.sitemap` の範囲が、`^0.1.1` から `^0.1.3` になりました。
+(iHub 本体が持つパッケージなので、アプリの `package.json` に書く必要はありません)
+d3.* の版は、0.20.x から変わっていません。
+
+### できるようになったこと
+
+- 画面遷移図のノードのインスペクタで、URL パス (`path`) と余白 (`padding`) を変えられます。項目は、9 個から 11 個になりました。子のノードも同じです。([図の編集](#/diagrams) の「画面遷移図で名称・URL・色を変える」)
+- `path`・`padding` は、これまでも `data/sitemap/nodes.json` に書けました。`ihub-srv check` の検査は、変わっていません。
+
+### 手で直すところ
+
+何もありません。
+ihub.core と ihub.srv を、そろえて上げるだけです。
+
+### 見え方が変わるところ (直さなくてよいもの)
+
+- 画面遷移図の背景の色が、白 (`#ffffff`) から `#f8f8f8` (薄い灰色) になりました。ほかの図の背景は、白のままです。設定で色を変えることは、できません。
