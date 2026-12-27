@@ -4,6 +4,21 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.21.1 (2026-12)
+
+### 修正 (図の上のエラーの知らせが、サイドメニューとインスペクタに隠れる。yanqirenshi/iHub#344)
+
+- 図の上に出るエラーの知らせ (保存できなかったとき・インスペクタの値が正しくないときなど) の位置を変えた。
+  - 左は、サイドメニュー (左から 8〜73px) にかからない 111px から出す。(艦橋の Schedule の知らせと同じ)
+  - 右は、インスペクタ (幅 320px) が開いている間は、その幅ぶん空ける。閉じているときは、これまでどおり右端から 8px。
+  - これまでは左右とも 8px で、左の端 (アイコンと文の頭) がサイドメニューの下に、右の 320px がインスペクタの下になっていた。インスペクタが開いている間は、知らせの「閉じる」ボタンを押せなかった。
+- 直したのは、画面遷移図 (`ScreenTransitionDiagram`)・システム構成図 (`SystemConfigurationDiagram`)・艦橋の Overview・ER 図・TM の図の 5 つ。知らせは、1 つの部品 (`components/panels/DiagramErrorAlert.js`。公開しない) にまとめた。インスペクタの幅も、同じ所の定数を使う。
+- 艦橋の Schedule の知らせは、変えていない。(もとから、サイドメニューとインスペクタを避けている)
+
+### 雛形
+
+- 雛形の `examples/app/package.template.json` の `@yanqirenshi/ihub.core`・`@yanqirenshi/ihub.srv` を、`^0.21.1` にした。
+
 ## 0.21.0 (2026-12)
 
 ### 画面遷移図のインスペクタに、URL パスと余白を足した (yanqirenshi/iHub#339)

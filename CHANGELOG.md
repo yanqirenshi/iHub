@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.21.1 (2026-12)
+
+- `@yanqirenshi/ihub.core`: 図の上に出るエラーの知らせが、左のサイドメニューと右のインスペクタに隠れていたのを直した。(yanqirenshi/iHub#344) 画面遷移図・システム構成図・艦橋の Overview・ER 図・TM の図の 5 つ。インスペクタが開いている間は、知らせの「閉じる」ボタンを押せなかった。
+- `@yanqirenshi/ihub.core`: 雛形の版を `^0.21.1` にそろえた。
+- `@yanqirenshi/ihub.srv`: `@yanqirenshi/model.sitemap` の範囲を、`^0.1.0` から `^0.1.3` に上げた。(yanqirenshi/iHub#341) コードの変更は無い。(`ihub-srv check` の検査は変わらない)
+- データの形・設定の形・公開 API は変わらない。
+
 ## 0.21.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: 画面遷移図のインスペクタで、ノードの「URL パス」(`path`) と「余白」(`padding`) を変えられるようにした。(yanqirenshi/iHub#339) 項目を決める `@yanqirenshi/model.sitemap` を、0.1.3 に上げた。(`^0.1.1` → `^0.1.3`)

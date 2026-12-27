@@ -1,6 +1,5 @@
 import React from 'react';
 
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 
 import D3Sitemap, { Rectum } from '@yanqirenshi/d3.sitemap';
@@ -13,6 +12,7 @@ import { useConfig } from '../../../config.js';
 import { SITEMAP_COLLECTIONS, buildSitemapData } from '../../../manegers/sitemap.js';
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../../redux/api/dataApi.js';
 import DiagramBoundary from '../DiagramBoundary.js';
+import DiagramErrorAlert, { INSPECTOR_WIDTH } from '../DiagramErrorAlert.js';
 
 // 初めのズーム / パン
 // 左と上を空ける。(0 だと、左上の箱が、左のサイドメニュー (左から 8〜73px) の下になる。艦橋の Overview と同じ。#298)
@@ -113,16 +113,13 @@ export default function ScreenTransitionDiagram () {
           <ModelInspector target={current}
                           fields={fieldsOf}
                           title={titleOf}
-                          width={320}
+                          width={INSPECTOR_WIDTH}
                           onApply={onApply}
                           onClose={()=> setTarget(null)}
                           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
-          {error &&
-           <Alert severity="error" onClose={()=> setError(null)}
-                  sx={{ position: 'absolute', top: 8, left: 8, right: 8, whiteSpace: 'pre-wrap' }}>
-             {error}
-           </Alert>}
+          {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
+          <DiagramErrorAlert error={error} inspector={!!current} onClose={()=> setError(null)}/>
         </Box>
     );
 }

@@ -1,6 +1,5 @@
 import React from 'react';
 
-import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import AddIcon from '@mui/icons-material/Add';
 
@@ -17,6 +16,7 @@ import { useDockOperator } from '../../../assemblies/frames/dockOperators.js';
 
 import AddOverviewNode, { useAddOverviewNode } from './AddOverviewNode.js';
 import DiagramBoundary from '../../DiagramBoundary.js';
+import DiagramErrorAlert, { INSPECTOR_WIDTH } from '../../DiagramErrorAlert.js';
 
 // 初めのズーム / パン
 const INITIAL_VIEW = { k: 1.0, x: 120, y: 120 };
@@ -159,16 +159,13 @@ export default function Overview () {
                           fields={fieldsOf}
                           title={titleOf}
                           hide={['type']}
-                          width={320}
+                          width={INSPECTOR_WIDTH}
                           onApply={onApply}
                           onClose={()=> setTarget(null)}
                           style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
-          {error &&
-           <Alert severity="error" onClose={()=> setError(null)}
-                  sx={{ position: 'absolute', top: 8, left: 8, right: 8, whiteSpace: 'pre-wrap' }}>
-             {error}
-           </Alert>}
+          {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
+          <DiagramErrorAlert error={error} inspector={!!current} onClose={()=> setError(null)}/>
         </Box>
     );
 }
