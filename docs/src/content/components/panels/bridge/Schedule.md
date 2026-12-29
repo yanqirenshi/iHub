@@ -108,7 +108,8 @@ WBS とプロジェクトの行には、マイルストーンを △ で描け�
 | マイルストーンの △ と名前 | `master_schedule/milestones.json` | 名称・ID (読むだけ)・親の WBS・親のプロジェクト・日付・見た目 (0.10.0 以降) |
 
 - 親の WBS・親のプロジェクトは、読むだけです。(書いてあるときだけ出ます)
-- 0.21.3 以降は、どれも、見た目の前に「説明」(`description`) が出ます。説明を、段落ごとの文字列の配列で書いたレコードでは、出ません。
+- 説明 (`description`) は、インスペクタの「説明」タブで、Markdown で見たり書いたりします。(0.22.0 以降。0.21.3 では、「プロパティ」の、見た目の前に「説明」の欄が出ていました。[図の編集](#/diagrams) の「説明を Markdown で見る・書く (「説明」タブ)」)
+  説明を、段落ごとの文字列の配列で書いたレコードでは、「説明」タブは出ません。(「プロパティ」と「JSON」の 2 つです)
 - 見た目は、背景色・枠線の色・枠線の太さ・枠線の種類・文字の大きさ・文字の色です。
   書いていない項目には、図に描いている値 (d3.yabane の既定) が出ます。
 - 項目ごとの保存先と入れられる値は、[図の編集](#/diagrams) の「Schedule で名前・予定・見た目を変える」にあります。
@@ -130,7 +131,7 @@ WBS とプロジェクトの行には、マイルストーンを △ で描け�
 1. 親 (`parent`・`project`) の付け替え
 2. 並び順 (ファイルの配列の順です)
 3. レコードの追加と削除
-4. 説明 (`description`)
+4. 段落ごとの文字列の配列で書いた説明 (`description`)
 5. 行き先 (`wbs`・`url`)
 6. `result`・`progress`
 
@@ -194,7 +195,7 @@ const config = {
   4. 設定の `diagrams.schedule.grid` (グリッド線。既定では描きません。[カスタマイズ](#/customize) の「図のグリッド線」)
   5. API サーバーの `PATCH /api/master_schedule/{projects|wbs|workpackages|milestones}/{id}` (インスペクタの「適用」で書くため。0.9.0 以降。`milestones` は 0.10.0 以降)
 - `@yanqirenshi/ihub.srv` も、同じ版にしてください。(`master_schedule` の形の検査は、ihub.srv にあります)
-- インスペクタの項目・入力の検査・既定の見た目は、`@yanqirenshi/model.yabane` が決めます。(0.9.0 以降) インスペクタは、`@yanqirenshi/colonoscope` の `ModelInspector` です。
+- インスペクタの項目・入力の検査・既定の見た目は、`@yanqirenshi/model.yabane` が決めます。(0.9.0 以降) インスペクタは、iHub の中の部品 (公開していません) で、中で `@yanqirenshi/colonoscope` の `Colonoscope` を使います。(0.22.0 以降。0.21.x までは、colonoscope の `ModelInspector` でした)
 - 大きさは親の大きさ一杯 (`width: 100%`・`height: 100%`) です。
   親に高さを付けてください。
 - 図は 1 つだけです。
