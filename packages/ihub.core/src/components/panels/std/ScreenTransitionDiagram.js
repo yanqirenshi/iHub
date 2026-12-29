@@ -3,7 +3,6 @@ import React from 'react';
 import Box from '@mui/material/Box';
 
 import D3Sitemap, { Rectum } from '@yanqirenshi/d3.sitemap';
-import { ModelInspector } from '@yanqirenshi/colonoscope';
 import { ModelError, applyPatch, fieldsOf, findById, movePatch, titleOf, withDefaults } from '@yanqirenshi/model.sitemap';
 
 import { useDiagramData, useDiagramView } from '../../../manegers/diagram.js';
@@ -13,6 +12,7 @@ import { SITEMAP_COLLECTIONS, buildSitemapData } from '../../../manegers/sitemap
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../../redux/api/dataApi.js';
 import DiagramBoundary from '../DiagramBoundary.js';
 import DiagramErrorAlert from '../DiagramErrorAlert.js';
+import DiagramInspector from '../DiagramInspector.js';
 import { INSPECTOR_WIDTH, useInspectorWidth } from '../inspector.js';
 
 // 初めのズーム / パン
@@ -36,9 +36,10 @@ const collectionName = (collection)=> `sitemap/${collection}`;
 // 画面 (/screens) の画面遷移図タブ: d3.sitemap をコンテンツエリア一杯に表示する。
 // 図のデータは data/sitemap/ にあり、画面のノードをドラッグすると、動かした位置を sitemap/nodes に保存する。
 // ノードや線 (path と両端のポートの○) を Ctrl + クリック (Mac は ⌘ + クリック) すると、右端のインスペクタに出し、項目を書き換えられる。
+// インスペクタのタブは「プロパティ」「説明」「JSON」の 3 枚。説明は Markdown で見る・書く。(DiagramInspector。0.22.0 から)
 //
 // 図ごとの知識 (編集できる項目・検証・patch への変換・既定値) は @yanqirenshi/model.sitemap が持つ。
-// ここは view (d3.sitemap) と model (model.sitemap) とインスペクタ (colonoscope の ModelInspector) をつなぎ、
+// ここは view (d3.sitemap) と model (model.sitemap) とインスペクタ (DiagramInspector。中は colonoscope) をつなぎ、
 // model が返す { collection, id, patch } を PATCH /sitemap/{collection}/{id} で保存するだけ。
 export default function ScreenTransitionDiagram () {
     const { data, version, rebuild } = useDiagramData(SITEMAP_COLLECTIONS, buildSitemapData);
@@ -82,6 +83,7 @@ export default function ScreenTransitionDiagram () {
 
     // 適用: 変えた項目だけが patch に入る。不正な値は ModelError (利用者向けの日本語)。
     // 名称・色・サイズ・線の角度は、描き直さないと図に出ないので、保存したあとに図を作り直す。
+    // 保存できたら (変えた項目が無いときも) true、できなかったら false を返す。(「説明」タブは、false のとき書きかけを残す)
     const onApply = async (values)=> {
         setError(null);
 
@@ -89,7 +91,7 @@ export default function ScreenTransitionDiagram () {
             const change = applyPatch(record, values);
 
             if (Object.keys(change.patch).length===0)
-                return;
+                return true;
 
             rebuild();
 
@@ -100,8 +102,12 @@ export default function ScreenTransitionDiagram () {
                 rebuild(false);
                 throw e;
             }
+
+            return true;
         } catch (e) {
             setError(e instanceof ModelError ? e.message : errorMessage(e, '変更を保存できません。'));
+
+            return false;
         }
     };
 
@@ -112,15 +118,15 @@ export default function ScreenTransitionDiagram () {
             <Diagram key={version} data={data} onMove={onMove} onInspect={setTarget}/>
           </DiagramBoundary>
 
-          {/* 項目は model (fieldsOf) が決める。コンテンツエリアの右端に、上から下まで */}
-          <ModelInspector target={current}
-                          fields={fieldsOf}
-                          title={titleOf}
-                          width={INSPECTOR_WIDTH}
-                          onWidthChange={setInspectorWidth}
-                          onApply={onApply}
-                          onClose={()=> setTarget(null)}
-                          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
+          {/* 項目は model (fieldsOf) が決める。コンテンツエリアの右端に、上から下まで。説明は「説明」タブ */}
+          <DiagramInspector target={current}
+                            fields={fieldsOf}
+                            title={titleOf}
+                            width={INSPECTOR_WIDTH}
+                            onWidthChange={setInspectorWidth}
+                            onApply={onApply}
+                            onClose={()=> setTarget(null)}
+                            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
           <DiagramErrorAlert error={error} inspectorWidth={current ? inspectorWidth : 0} onClose={()=> setError(null)}/>

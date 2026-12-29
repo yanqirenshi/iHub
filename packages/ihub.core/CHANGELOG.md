@@ -4,6 +4,24 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.22.0 (2026-12)
+
+### 画面遷移図のインスペクタの「説明」タブ (yanqirenshi/iHub#360)
+
+- 画面遷移図のインスペクタのタブを、「プロパティ」「説明」「JSON」の 3 枚にした。ノードでも線でも出る。
+  - 「プロパティ」タブから「説明」の欄を外した。(ノードは 14 → 13 項目、線は 9 → 8 項目)
+  - 「説明」タブは、初めはプレビュー (`<markdown-viewer>`)。上の「編集」に切り替えると、エディタ (`<markdown-editor>`) で書ける。(`@yanqirenshi/markdown.sitter`。ihub.core が前から持っている) 左右に並べる表示 (`split`) は使わない。説明が空のときのプレビューは「説明はありません。」と出す。
+  - 下の「適用」は、保存されている説明と違うときだけ押せる。保存は「プロパティ」タブと同じ道 (`applyPatch(record, { description })` → `PATCH /sitemap/{collection}/{id}`) で、前後の空白を除く・空にすると消すのは model.sitemap のまま。保存できたらプレビューに戻し、できなかったら知らせ (`DiagramErrorAlert`) を出して、書きかけを残す。
+  - 書きかけの内容は、「プレビュー」と「編集」・ほかのタブを行き来しても消えない。別のノードや線を選ぶ・インスペクタを閉じると捨て、プレビューに戻す。
+  - 描画した HTML は、DOMPurify を通してから入れる。(`viewer.sanitize`。markdown.sitter の既定は素通しで、marked は生の HTML を通すため) リンクには `target="_blank"`・`rel="noopener noreferrer"` を付ける。フックは、この部品だけの DOMPurify に付ける。
+  - 文字の大きさと余白は、markdown.sitter の CSS 変数 (`--md-padding`・`--md-font-size` など) で、インスペクタの幅 (220〜640px) に合わせた。本文が長いときは、タブの中でスクロールし、「適用」は下に残る。
+- `dompurify` (`^3.5.2`) を `dependencies` に足した。
+- 図のインスペクタの共通の部品 `components/panels/DiagramInspector.js` を足した。(公開しない) colonoscope の `ModelInspector` と同じ props を受け、colonoscope が公開している `Colonoscope`・`resolveFields`・`plainJson` でタブを組む。colonoscope は変えていない。
+  - 「説明」タブを出すのは、項目の一覧に、編集できる `description` があり、値が文字列か未設定のとき。(値が配列などのときは出さず、「プロパティ」タブもいまのまま)
+  - 「説明」タブの「適用」は `onApply({ description })` を呼び、`onApply` が `false` を返したら、保存できなかったとして書きかけを残す。画面遷移図の `onApply` は、保存できたら (変えた項目が無いときも) `true`、できなかったら `false` を返すようにした。
+  - 今回切り替えたのは、画面遷移図だけ。ほかの図 (システム構成図・艦橋の Overview・艦橋の Schedule・ER 図・TM・クラス図) は、これまでどおり `ModelInspector`。
+- 雛形の版を `^0.22.0` にそろえた。
+
 ## 0.21.3 (2026-12)
 
 ### 説明と URL パスの位置 (yanqirenshi/iHub#354)
