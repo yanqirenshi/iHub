@@ -1,6 +1,6 @@
 {
   "name": "@yanqirenshi/ihub.core",
-  "version": "0.21.3",
+  "version": "0.22.0",
   "description": "iHub のコア (画面の部品)。設計データを、図や表で見て、編集する。",
   "keywords": [
     "ihub",
@@ -71,6 +71,7 @@
     "@yanqirenshi/react-masonry-component": "^7.0.0",
     "@yanqirenshi/table.wbs": "^0.0.22",
     "bulma": "^0.9.4",
+    "dompurify": "^3.5.2",
     "react-measure": "^2.5.2",
     "sogh": "^0.3.0",
     "tion": "^0.2.0"

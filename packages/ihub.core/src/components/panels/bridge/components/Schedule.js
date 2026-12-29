@@ -10,7 +10,6 @@ import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import D3Yabane, { Rectum, Pippala } from '@yanqirenshi/d3.yabane';
-import { ModelInspector } from '@yanqirenshi/colonoscope';
 import { ModelError, applyPatch, fieldsOf, titleOf, withDefaults } from '@yanqirenshi/model.yabane';
 
 import { useConfig } from '../../../../config.js';
@@ -24,6 +23,7 @@ import {
 import { inspectClick } from '../../../../manegers/inspectClick.js';
 import DiagramBoundary from '../../DiagramBoundary.js';
 import DiagramErrorAlert from '../../DiagramErrorAlert.js';
+import DiagramInspector from '../../DiagramInspector.js';
 import { INSPECTOR_WIDTH, useInspectorWidth } from '../../inspector.js';
 
 // 図のスタイル (d3.yabane のスタイル)。stage.w は、時間の目盛りの全体の幅。(表示する期間に比例させる)
@@ -68,7 +68,7 @@ const collectionName = (collection)=> `master_schedule/${collection}`;
 // 1 目盛りの幅は、その左の「−」「＋」で、段 (50%〜400%) を上り下りする。選んだものは、サイクルごとにブラウザに覚える。(初めは 100%。0.8.1 から)
 //
 // インスペクタの作りは、Overview タブと同じ。図ごとの知識 (編集できる項目・検証・patch への変換・d3.yabane の既定の見た目) は
-// @yanqirenshi/model.yabane が持つ。ここは view (d3.yabane) と model (model.yabane) とインスペクタ (colonoscope の ModelInspector) をつなぎ、
+// @yanqirenshi/model.yabane が持つ。ここは view (d3.yabane) と model (model.yabane) とインスペクタ (DiagramInspector。中は colonoscope) をつなぎ、
 // model が返す { collection, id, patch } を PATCH /api/master_schedule/{collection}/{id} で保存するだけ。
 // 並び順 (order) は出さない。(iHub は、プロジェクトと WBS を、ファイルの配列の順で並べる。buildScheduleData が order を振る)
 export default function Schedule () {
@@ -142,6 +142,7 @@ export default function Schedule () {
     };
 
     // 適用: 変えた項目だけが patch に入る。変更が無ければ、何もしない。不正な値は ModelError (利用者向けの日本語)。
+    // 保存できたら (変えた項目が無いときも) true、できなかったら false を返す。(「説明」タブは、false のとき書きかけを残す)
     const onApply = async (values)=> {
         setError(null);
 
@@ -149,11 +150,15 @@ export default function Schedule () {
             const change = applyPatch(record, values, target.collection);
 
             if (Object.keys(change.patch).length===0)
-                return;
+                return true;
 
             await saveAndRebuild(change);
+
+            return true;
         } catch (e) {
             setError(e instanceof ModelError ? e.message : errorMessage(e, '変更を保存できません。'));
+
+            return false;
         }
     };
 
@@ -232,15 +237,15 @@ export default function Schedule () {
           </Stack>
 
           {/* 項目は model (fieldsOf) が決める。コンテンツエリアの右端に、上から下まで。(Overview と同じ) */}
-          <ModelInspector target={current}
-                          fields={(t)=> fieldsOf(t, target.collection)}
-                          title={titleOf}
-                          hide={['order']}
-                          width={INSPECTOR_WIDTH}
-                          onWidthChange={setInspectorWidth}
-                          onApply={onApply}
-                          onClose={()=> setTarget(null)}
-                          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
+          <DiagramInspector target={current}
+                            fields={(t)=> fieldsOf(t, target.collection)}
+                            title={titleOf}
+                            hide={['order']}
+                            width={INSPECTOR_WIDTH}
+                            onWidthChange={setInspectorWidth}
+                            onApply={onApply}
+                            onClose={()=> setTarget(null)}
+                            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 右上のボタンにかからないように、その下に出す。左は、サイドメニューにかからないようにする。(予定が無いときの知らせと同じ) */}
           <DiagramErrorAlert error={error} top={56} inspectorWidth={current ? inspectorWidth : 0} onClose={()=> setError(null)}/>

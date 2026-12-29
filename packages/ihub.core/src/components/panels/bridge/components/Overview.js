@@ -4,7 +4,6 @@ import Box from '@mui/material/Box';
 import AddIcon from '@mui/icons-material/Add';
 
 import D3Unchi, { Rectum } from '@yanqirenshi/d3.unchi';
-import { ModelInspector } from '@yanqirenshi/colonoscope';
 import { ModelError, applyPatch, collectionOf, fieldsOf, mergePatch, movePatch, titleOf, withDefaults } from '@yanqirenshi/model.unchi';
 
 import { findRecord, useDiagramData, useDiagramView } from '../../../../manegers/diagram.js';
@@ -17,6 +16,7 @@ import { useDockOperator } from '../../../assemblies/frames/dockOperators.js';
 import AddOverviewNode, { useAddOverviewNode } from './AddOverviewNode.js';
 import DiagramBoundary from '../../DiagramBoundary.js';
 import DiagramErrorAlert from '../../DiagramErrorAlert.js';
+import DiagramInspector from '../../DiagramInspector.js';
 import { INSPECTOR_WIDTH, useInspectorWidth } from '../../inspector.js';
 
 // 初めのズーム / パン
@@ -35,7 +35,7 @@ const isLiveEdgePatch = (change)=> change.collection==='edges' && Object.keys(ch
 // ノードや線を Ctrl + クリック (Mac は ⌘ + クリック) すると、右端にインスペクタを出し、項目を書き換えられる。
 //
 // 図ごとの知識 (編集できる項目・検証・patch への変換・d3.unchi の既定値) は @yanqirenshi/model.unchi が持つ。
-// ここは view (d3.unchi) と model (model.unchi) とインスペクタ (colonoscope の ModelInspector) をつなぎ、
+// ここは view (d3.unchi) と model (model.unchi) とインスペクタ (DiagramInspector。中は colonoscope) をつなぎ、
 // model が返す { collection, id, patch } を PATCH /overview/{collection}/{id} で保存するだけ。
 //
 // このタブを開いている間だけ、ドックの右端に「要素の追加」の丸を出す。(0.12.0 から。yanqirenshi/iHub#242)
@@ -122,6 +122,7 @@ export default function Overview () {
     const onInspect = (core)=> setTarget({ collection: collectionOf(core), id: core.id });
 
     // 適用: 変えた項目だけが patch に入る。不正な値は ModelError (利用者向けの日本語)。
+    // 保存できたら (変えた項目が無いときも) true、できなかったら false を返す。(「説明」タブは、false のとき書きかけを残す)
     const onApply = async (values)=> {
         setError(null);
 
@@ -129,11 +130,11 @@ export default function Overview () {
             const change = applyPatch(record, values);
 
             if (Object.keys(change.patch).length===0)
-                return;
+                return true;
 
             if (!isLiveEdgePatch(change)) {
                 await saveAndRebuild(change);
-                return;
+                return true;
             }
 
             await save(change);
@@ -145,8 +146,12 @@ export default function Overview () {
 
             if (label)
                 rectum.current?.setEdgeLabel(change.id, mergePatch(record, change.patch).label);
+
+            return true;
         } catch (e) {
             setError(e instanceof ModelError ? e.message : errorMessage(e, '変更を保存できません。'));
+
+            return false;
         }
     };
 
@@ -158,15 +163,15 @@ export default function Overview () {
           </DiagramBoundary>
 
           {/* 項目は model (fieldsOf) が決める。コンテンツエリアの右端に、上から下まで */}
-          <ModelInspector target={current}
-                          fields={fieldsOf}
-                          title={titleOf}
-                          hide={['type']}
-                          width={INSPECTOR_WIDTH}
-                          onWidthChange={setInspectorWidth}
-                          onApply={onApply}
-                          onClose={()=> setTarget(null)}
-                          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
+          <DiagramInspector target={current}
+                            fields={fieldsOf}
+                            title={titleOf}
+                            hide={['type']}
+                            width={INSPECTOR_WIDTH}
+                            onWidthChange={setInspectorWidth}
+                            onApply={onApply}
+                            onClose={()=> setTarget(null)}
+                            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
           <DiagramErrorAlert error={error} inspectorWidth={current ? inspectorWidth : 0} onClose={()=> setError(null)}/>

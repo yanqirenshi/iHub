@@ -10,6 +10,13 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.22.0 (2026-12)
+
+- `@yanqirenshi/ihub.core`: 図のインスペクタに「説明」タブを足した。(yanqirenshi/iHub#360) 画面遷移図・システム構成図・艦橋の Overview・艦橋の Schedule・ER 図・TM・クラス図の 7 つで、説明 (`description`) の欄を持つ要素のタブは「プロパティ」「説明」「JSON」の 3 枚になり、説明は Markdown で見る (プレビュー)・書く (編集) ようになった。説明の中の HTML は DOMPurify を通してから描き、リンクは新しいタブで開く。`dompurify` (`^3.5.2`) を `dependencies` に足した。艦橋の Schedule で説明を配列で書いたレコードは、これまでどおり 2 枚。
+- `@yanqirenshi/ihub.core`: 雛形の版を `^0.22.0` にそろえた。
+- `@yanqirenshi/ihub.srv`: ihub.core 0.22.0 と、版をそろえる。コードとスキーマの変更は無い。
+- 画面の機能が増えたので、minor を上げた。データの形・設定の形・公開 API・`ihub-srv` の API と検査は変わらない。
+
 ## 0.21.3 (2026-12)
 
 - `@yanqirenshi/ihub.core`: インスペクタに「説明」の欄が増えた。(画面遷移図のノードと線・システム構成図の線・艦橋の Overview の線・艦橋の Schedule) 画面遷移図のノードには、「URL パスの位置 X・Y」の欄も増え、URL パスの文字を動かせる。(yanqirenshi/iHub#354) 次の 5 つを上げた。

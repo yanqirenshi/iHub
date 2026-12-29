@@ -3,7 +3,6 @@ import React from 'react';
 import Box from '@mui/material/Box';
 
 import { ClassDiagram } from '@yanqirenshi/d3.classes';
-import { ModelInspector } from '@yanqirenshi/colonoscope';
 import { ModelError, applyPatch, fieldsOf, findById, movePatch, titleOf, withDefaults } from '@yanqirenshi/model.classes';
 
 import { useConfig } from '../../config.js';
@@ -13,6 +12,7 @@ import { CLASSES_COLLECTIONS, buildClassesData } from '../../manegers/classes.js
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../redux/api/dataApi.js';
 import DiagramBoundary from './DiagramBoundary.js';
 import DiagramErrorAlert from './DiagramErrorAlert.js';
+import DiagramInspector from './DiagramInspector.js';
 import { INSPECTOR_WIDTH, useInspectorWidth } from './inspector.js';
 
 // 'classes' / 'relationships' を、data/ のコレクション名にする。
@@ -23,7 +23,7 @@ const collectionName = (collection)=> `classes/${collection}`;
 // 箱を Ctrl + クリック (Mac は ⌘ + クリック) するとクラス、線を同じく押すと関係を、右端のインスペクタに出し、項目を書き換えられる。
 //
 // 図の知識 (編集できる項目・patch への変換) は @yanqirenshi/model.classes が持つ。(図に渡す形は manegers/classes.js)
-// ここは view (d3.classes) と model (model.classes) とインスペクタ (colonoscope の ModelInspector) をつなぎ、
+// ここは view (d3.classes) と model (model.classes) とインスペクタ (DiagramInspector。中は colonoscope) をつなぎ、
 // model が返す { collection, id, patch } を PATCH /classes/{collection}/{id} で保存するだけ。(TM と同じ流儀)
 export default function Classes () {
     const { diagrams } = useConfig();
@@ -72,6 +72,7 @@ export default function Classes () {
 
     // 適用: 変えた項目だけが patch に入る。不正な値は ModelError (利用者向けの日本語)。
     // 名前・位置・線の位置などは、描き直さないと図に出ないので、保存したあとに図を作り直す。
+    // 保存できたら (変えた項目が無いときも) true、できなかったら false を返す。(「説明」タブは、false のとき書きかけを残す)
     const onApply = async (values)=> {
         setError(null);
 
@@ -79,7 +80,7 @@ export default function Classes () {
             const change = applyPatch(record, values);
 
             if (Object.keys(change.patch).length===0)
-                return;
+                return true;
 
             rebuild();
 
@@ -90,8 +91,12 @@ export default function Classes () {
                 rebuild(false);
                 throw e;
             }
+
+            return true;
         } catch (e) {
             setError(e instanceof ModelError ? e.message : errorMessage(e, '変更を保存できません。'));
+
+            return false;
         }
     };
 
@@ -110,14 +115,14 @@ export default function Classes () {
              クラスがありません。data/classes/classes.json に書くと、ここに描きます。
            </Box>}
 
-          <ModelInspector target={current}
-                          fields={fieldsOf}
-                          title={titleOf}
-                          width={INSPECTOR_WIDTH}
-                          onWidthChange={setInspectorWidth}
-                          onApply={onApply}
-                          onClose={()=> setTarget(null)}
-                          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
+          <DiagramInspector target={current}
+                            fields={fieldsOf}
+                            title={titleOf}
+                            width={INSPECTOR_WIDTH}
+                            onWidthChange={setInspectorWidth}
+                            onApply={onApply}
+                            onClose={()=> setTarget(null)}
+                            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#350) */}
           <DiagramErrorAlert error={error || skipped}

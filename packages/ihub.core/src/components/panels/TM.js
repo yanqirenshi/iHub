@@ -3,7 +3,6 @@ import React from 'react';
 import Box from '@mui/material/Box';
 
 import D3Ter, { Rectum } from '@yanqirenshi/d3.ter';
-import { ModelInspector } from '@yanqirenshi/colonoscope';
 import { ModelError, applyPatch, fieldsOf, findById, titleOf, withDefaults } from '@yanqirenshi/model.tm';
 
 import { useConfig } from '../../config.js';
@@ -13,6 +12,7 @@ import { TM_COLLECTIONS, buildTmData, entityMovePatch } from '../../manegers/tm.
 import { errorMessage, useCollections, usePatchRecordMutation } from '../../redux/api/dataApi.js';
 import DiagramBoundary from './DiagramBoundary.js';
 import DiagramErrorAlert from './DiagramErrorAlert.js';
+import DiagramInspector from './DiagramInspector.js';
 import { INSPECTOR_WIDTH, useInspectorWidth } from './inspector.js';
 
 // 初めのズーム / パン
@@ -27,7 +27,7 @@ const collectionName = (collection)=> `tm/${collection}`;
 // 結線 (線とラベル) を同じく押すとリレーションシップを、右端のインスペクタに出し、項目を書き換えられる。
 //
 // 図ごとの知識 (編集できる項目・検証・patch への変換・既定値) は @yanqirenshi/model.tm が持つ。
-// ここは view (d3.ter) と model (model.tm) とインスペクタ (colonoscope の ModelInspector) をつなぎ、
+// ここは view (d3.ter) と model (model.tm) とインスペクタ (DiagramInspector。中は colonoscope) をつなぎ、
 // model が返す { collection, id, patch } を PATCH /tm/{collection}/{id} で保存するだけ。
 export default function TM () {
     const { data, version, rebuild } = useDiagramData(TM_COLLECTIONS, buildTmData);
@@ -71,6 +71,7 @@ export default function TM () {
 
     // 適用: 変えた項目だけが patch に入る。不正な値は ModelError (利用者向けの日本語)。
     // 名前・種別・角度・記号は、描き直さないと図に出ないので、保存したあとに図を作り直す。
+    // 保存できたら (変えた項目が無いときも) true、できなかったら false を返す。(「説明」タブは、false のとき書きかけを残す)
     const onApply = async (values)=> {
         setError(null);
 
@@ -78,7 +79,7 @@ export default function TM () {
             const change = applyPatch(record, values, target.collection);
 
             if (Object.keys(change.patch).length===0)
-                return;
+                return true;
 
             rebuild();
 
@@ -89,8 +90,12 @@ export default function TM () {
                 rebuild(false);
                 throw e;
             }
+
+            return true;
         } catch (e) {
             setError(e instanceof ModelError ? e.message : errorMessage(e, '変更を保存できません。'));
+
+            return false;
         }
     };
 
@@ -103,14 +108,14 @@ export default function TM () {
 
           {/* 項目は model (fieldsOf) が決める。マスタは collection を添える。コンテンツエリアの右端に、上から下まで */}
           {/* エンティティの「NOT NULL: 属性の名前」の欄の名前に、マスタの名前を出すため、属性のマスタの一覧も渡す。(yanqirenshi/iHub#246) */}
-          <ModelInspector target={current}
-                          fields={(t)=> fieldsOf(t, target?.collection, { attributes: collections['tm/attributes'] ?? [] })}
-                          title={titleOf}
-                          width={INSPECTOR_WIDTH}
-                          onWidthChange={setInspectorWidth}
-                          onApply={onApply}
-                          onClose={()=> setTarget(null)}
-                          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
+          <DiagramInspector target={current}
+                            fields={(t)=> fieldsOf(t, target?.collection, { attributes: collections['tm/attributes'] ?? [] })}
+                            title={titleOf}
+                            width={INSPECTOR_WIDTH}
+                            onWidthChange={setInspectorWidth}
+                            onApply={onApply}
+                            onClose={()=> setTarget(null)}
+                            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, zIndex: 5 }}/>
 
           {/* 左はサイドメニュー、右は開いているインスペクタにかからない所に出す (#344) */}
           <DiagramErrorAlert error={error} inspectorWidth={current ? inspectorWidth : 0} onClose={()=> setError(null)}/>

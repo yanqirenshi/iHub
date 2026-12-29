@@ -4,6 +4,37 @@
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマットを変えるときに、minor を上げます。
 (リポジトリ全体の更新履歴は、[ルートの CHANGELOG.md](https://github.com/yanqirenshi/iHub/blob/main/CHANGELOG.md) にあります)
 
+## 0.22.0 (2026-12)
+
+### 図のインスペクタの「説明」タブ (yanqirenshi/iHub#360)
+
+- d3.* で描く 7 つの図のインスペクタに、「説明」タブを足した。説明 (`description`) の欄を持つ要素では、タブが「プロパティ」「説明」「JSON」の 3 枚になる。
+  - 画面遷移図のノードと線
+  - システム構成図のノードと線
+  - 艦橋の Overview のノードと線
+  - 艦橋の Schedule のプロジェクト・WBS・作業・マイルストーン
+  - ER 図のテーブルと、カラム (識別子・属性)
+  - TM のエンティティ・結線と、識別子・属性
+  - クラス図のクラスと関係
+- 「プロパティ」タブから「説明」の欄を外した。ほかの欄の数と並びは変えていない。(画面遷移図のノードは 14 → 13 項目、線は 9 → 8 項目、など)
+- 「説明」タブの動き。
+  - 初めはプレビュー (`<markdown-viewer>`)。上の「編集」に切り替えると、エディタ (`<markdown-editor>`) で書ける。(`@yanqirenshi/markdown.sitter`。ihub.core が前から持っている) 左右に並べる表示 (`split`) は使わない。説明が空のときのプレビューは「説明はありません。」と出す。
+  - 下の「適用」は、保存されている説明と違うときだけ押せる。保存は「プロパティ」タブと同じ道 (各図の `applyPatch(record, { description })` → これまでと同じ `PATCH`) で、前後の空白を除く・空にすると消すのは、各 model.* のまま。保存できたらプレビューに戻し、できなかったら知らせ (`DiagramErrorAlert`) を出して、書きかけを残す。
+  - 書きかけの内容は、「プレビュー」と「編集」・ほかのタブを行き来しても消えない。別の要素を選ぶ・インスペクタを閉じると捨て、プレビューに戻す。
+  - 描画した HTML は、DOMPurify を通してから入れる。(`viewer.sanitize`。markdown.sitter の既定は素通しで、marked は生の HTML を通すため) リンクには `target="_blank"`・`rel="noopener noreferrer"` を付ける。フックは、この部品だけの DOMPurify に付ける。
+  - 文字の大きさと余白は、markdown.sitter の CSS 変数 (`--md-padding`・`--md-font-size` など) で、インスペクタの幅 (220〜640px) に合わせた。本文が長いときは、タブの中でスクロールし、「適用」は下に残る。
+- 説明の形は、図ごとの model.* のまま。
+  - クラス図のクラスと関係は、説明を 1 行 1 要素の配列で持つ。(model.classes) タブには改行でつないで出し、保存すると配列に戻す。空行は `""` の要素で残る。行末の空白と、終わりの空行は切り落とされる。(model.core の `toLines`) 見た目は変わらない。(markdown.sitter は 1 つの改行でも改行して描くので、行末の空白 2 つの改行が無くなっても同じ)
+  - ほかの図の説明は、文字列。(ER 図・TM の識別子・属性で配列なのは「データ型の説明」(`data_type.description`) で、「プロパティ」タブに残る)
+  - 艦橋の Schedule で、説明を段落ごとの配列で書いたレコードには、「説明」タブを出さない。(これまでどおり「プロパティ」「JSON」の 2 枚) ほかの項目を変えて適用しても、配列は、そのまま残る。
+- 艦橋の Overview とシステム構成図のノードの、ポインタを乗せたときに出る説明 (SVG の `<title>`) は、これまでどおり。Markdown としては描かず、書いた文字をそのまま出す。
+- `dompurify` (`^3.5.2`) を `dependencies` に足した。
+- 図のインスペクタの共通の部品 `components/panels/DiagramInspector.js` を足した。(公開しない) colonoscope の `ModelInspector` と同じ props を受け、colonoscope が公開している `Colonoscope`・`resolveFields`・`plainJson` でタブを組む。colonoscope は変えていない。7 つの図は、`ModelInspector` から、この部品に切り替えた。
+  - 「説明」タブを出すのは、項目の一覧に、編集できる `description` があり、値が文字列か未設定のとき。(値が配列などのときは出さず、「プロパティ」タブもいまのまま)
+  - `fields` は、`ModelInspector` と同じく、配列か、対象を受け取って配列を返す関数。(ER 図・TM・艦橋の Schedule は、関数を渡す)
+  - 「説明」タブの「適用」は `onApply({ description })` を呼び、`onApply` が `false` を返したら、保存できなかったとして書きかけを残す。7 つの図の `onApply` は、保存できたら (変えた項目が無いときも) `true`、できなかったら `false` を返すようにした。
+- 雛形の版を `^0.22.0` にそろえた。
+
 ## 0.21.3 (2026-12)
 
 ### 説明と URL パスの位置 (yanqirenshi/iHub#354)
