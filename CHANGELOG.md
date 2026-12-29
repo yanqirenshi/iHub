@@ -12,7 +12,7 @@
 
 ## 0.22.0 (2026-12)
 
-- `@yanqirenshi/ihub.core`: 画面遷移図のインスペクタに「説明」タブを足した。(yanqirenshi/iHub#360) タブは「プロパティ」「説明」「JSON」の 3 枚になり、説明 (`description`) は Markdown で見る (プレビュー)・書く (編集) ようになった。ノードでも線でも出る。説明の中の HTML は DOMPurify を通してから描き、リンクは新しいタブで開く。`dompurify` (`^3.5.2`) を `dependencies` に足した。ほかの図のインスペクタは変わらない。
+- `@yanqirenshi/ihub.core`: 図のインスペクタに「説明」タブを足した。(yanqirenshi/iHub#360) 画面遷移図・システム構成図・艦橋の Overview・艦橋の Schedule・ER 図・TM・クラス図の 7 つで、説明 (`description`) の欄を持つ要素のタブは「プロパティ」「説明」「JSON」の 3 枚になり、説明は Markdown で見る (プレビュー)・書く (編集) ようになった。説明の中の HTML は DOMPurify を通してから描き、リンクは新しいタブで開く。`dompurify` (`^3.5.2`) を `dependencies` に足した。艦橋の Schedule で説明を配列で書いたレコードは、これまでどおり 2 枚。
 - `@yanqirenshi/ihub.core`: 雛形の版を `^0.22.0` にそろえた。
 - `@yanqirenshi/ihub.srv`: ihub.core 0.22.0 と、版をそろえる。コードとスキーマの変更は無い。
 - 画面の機能が増えたので、minor を上げた。データの形・設定の形・公開 API・`ihub-srv` の API と検査は変わらない。

@@ -19,7 +19,11 @@ import {
 //   - JSON       … ModelInspector と同じ。(_ で始まる項目を除いたレコード)
 //
 // 「説明」タブを出すのは、項目の一覧に、編集できる description があり、値が文字列か未設定のとき。(markdownDescription.js)
+// 説明の無い要素 (説明の項目が無い・値が配列など) では、これまでどおり「プロパティ」「JSON」の 2 枚。
 // colonoscope は変えず、公開している Colonoscope・resolveFields・plainJson で、タブを組む。
+//
+// d3.* で描く 7 つの図 (画面遷移図・システム構成図・艦橋の Overview・艦橋の Schedule・ER 図・TM・クラス図) が使う。
+// fields は、ModelInspector と同じく、配列か、対象を受け取って配列を返す関数。(ER 図・TM・Schedule は、collection などを足して呼ぶ関数を渡す)
 //
 //   <DiagramInspector target={withDefaults(record)} fields={fieldsOf} title={titleOf}
 //                     onApply={async (values)=> …保存… /* 失敗したら false を返す */}
