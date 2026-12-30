@@ -10,6 +10,11 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.22.3 (2026-12)
+
+- `@yanqirenshi/ihub.core`: ER 図の関係を、端の記号のまわり (縦の棒の端の横・三叉の先の横・白い丸の外側) でも、Ctrl + クリック (Mac は ⌘ + クリック) で開けるようにした。(yanqirenshi/iHub#372) 記号のまわりから始めたドラッグは、テーブルを動かす。`@yanqirenshi/d3.er` の範囲を `^0.7.2` に上げた。(`ER.js` のコードは変えていない)
+- `@yanqirenshi/ihub.srv`: 版をそろえた。(コードとスキーマの変更は無い)
+
 ## 0.22.2 (2026-12)
 
 - `@yanqirenshi/ihub.core`: ER 図の関係の線を、テーブルから記号までの短い線と三叉の中心でも、Ctrl + クリック (Mac は ⌘ + クリック) で開けるようにした。(yanqirenshi/iHub#368) `@yanqirenshi/d3.er` の範囲を `^0.7.1` に上げた。(`ER.js` のコードは変えていない)
