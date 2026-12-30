@@ -732,3 +732,15 @@ test('ER: data_type は、オブジェクト・null・文字列 (0.2.1 までの
     const bad = er(data=> { data['er/attributes'][0].data_type = 10; });
     assert.ok(bad.some(e=> e.startsWith('er/attributes/0/data_type')), bad.join('\n'));
 });
+
+// ER 図の関係の線は、0.22.1 から、インスペクタで開いて、説明 (description) を書ける。(model.er 0.2.3 のスキーマ。#364)
+test('ER: 関係のレコードに description (文字列) を書ける。文字列でないときは見つける', ()=> {
+    const base = loadDataDir(join(ROOT, 'packages/ihub.core/examples/data'));
+    const er = (fn)=> { const data = structuredClone(base); fn(data); return validateData(data); };
+
+    assert.ok(base['er/relationships'].length > 0);
+    assert.deepEqual(er(data=> { data['er/relationships'][0].description = '外部キー。**Table A** から Table B へ。'; }), []);
+
+    const bad = er(data=> { data['er/relationships'][0].description = ['配列']; });
+    assert.ok(bad.some(e=> e.startsWith('er/relationships/0/description')), bad.join('\n'));
+});

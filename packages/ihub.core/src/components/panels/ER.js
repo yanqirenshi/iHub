@@ -23,8 +23,8 @@ const collectionName = (collection)=> `er/${collection}`;
 
 // データ (/data) の ER 図タブ: d3.er をコンテンツエリア一杯に表示する。
 // 図のデータは data/er/ にあり (階層形式。TM と同じ)、テーブルをドラッグすると、動かした位置を er/entities に保存する。
-// テーブルの見出しを Ctrl + クリック (Mac は ⌘ + クリック) するとエンティティ、カラムを同じく押すとそのカラムが参照する識別子 / 属性のマスタを、
-// 右端のインスペクタに出し、項目を書き換えられる。
+// テーブルの見出しを Ctrl + クリック (Mac は ⌘ + クリック) するとエンティティ、カラムを同じく押すとそのカラムが参照する識別子 / 属性のマスタ、
+// 関係の線を同じく押すとその関係 (er/relationships。0.22.1 から) を、右端のインスペクタに出し、項目を書き換えられる。
 //
 // 図ごとの知識 (編集できる項目・検証・patch への変換・既定値) は @yanqirenshi/model.er が持つ。
 // ここは view (d3.er) と model (model.er) とインスペクタ (DiagramInspector。中は colonoscope) をつなぎ、
@@ -34,7 +34,7 @@ export default function ER () {
     const collections = useCollections();
     const [patchRecord] = usePatchRecordMutation();
 
-    // Ctrl + クリック (Mac は ⌘ + クリック) した要素。{ collection: 'entities' | 'identifiers' | 'attributes', id }
+    // Ctrl + クリック (Mac は ⌘ + クリック) した要素。{ collection: 'entities' | 'identifiers' | 'attributes' | 'relationships', id }
     const [target, setTarget] = React.useState(null);
     const [error, setError] = React.useState(null);
     // インスペクタのいまの幅。(ドラッグで 220〜640px に変わる。知らせなどを、その左へずらす。#350)
@@ -69,7 +69,7 @@ export default function ER () {
     };
 
     // 適用: 変えた項目だけが patch に入る。不正な値は ModelError (利用者向けの日本語)。
-    // 名前や幅は、描き直さないと図に出ないので、保存したあとに図を作り直す。
+    // 名前や幅、関係の位置・カーディナリティ・オプショナリティは、描き直さないと図に出ないので、保存したあとに図を作り直す。
     // 保存できたら (変えた項目が無いときも) true、できなかったら false を返す。(「説明」タブは、false のとき書きかけを残す)
     const onApply = async (values)=> {
         setError(null);
@@ -164,6 +164,10 @@ function Diagram (props) {
                     // ドラッグの終わり (動いたときだけ)。core はエンティティ
                     dragend: (core, _table, move)=> onMove.current(core, move),
                 },
+                // 関係の線: _core は関係のレコード。(d3.er 0.7.0 から。渡したときだけ、透明な当たりの線が増える)
+                // 端の記号 (カーディナリティ・オプショナリティ) の上のクリックも、その関係のクリックとして届く。
+                // 線の両端の約 37px (テーブルから記号までの短い線) には、当たりが無い。(d3.er の側の作り)
+                relationship: { click: inspectClick((d)=> onInspect.current({ collection: 'relationships', id: d._core.id })) },
             },
         });
 
