@@ -1,6 +1,6 @@
 {
   "name": "@yanqirenshi/ihub.core",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "description": "iHub のコア (画面の部品)。設計データを、図や表で見て、編集する。",
   "keywords": [
     "ihub",
@@ -52,7 +52,7 @@
     "@yanqirenshi/colonoscope": "^0.5.1",
     "@yanqirenshi/d3.classes": "^0.14.2",
     "@yanqirenshi/d3.deployment": "^0.11.6",
-    "@yanqirenshi/d3.er": "^0.6.9",
+    "@yanqirenshi/d3.er": "^0.7.0",
     "@yanqirenshi/d3.sitemap": "^0.9.7",
     "@yanqirenshi/d3.ter": "^0.5.3",
     "@yanqirenshi/d3.unchi": "^0.10.5",

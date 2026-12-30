@@ -10,6 +10,11 @@
 
 版は [semver](https://semver.org/lang/ja/) で付けます。0.x の間は、設定の形・公開する部品・データのフォーマット・API・CLI を変えるときに、minor を上げます。
 
+## 0.22.1 (2026-12)
+
+- `@yanqirenshi/ihub.core`: ER 図の関係の線を、Ctrl + クリック (Mac は ⌘ + クリック) で、インスペクタに出すようにした。(yanqirenshi/iHub#364) 位置・カーディナリティ・オプショナリティ・種類・説明を書き換えられる。`@yanqirenshi/d3.er` の範囲を `^0.7.0` に上げた。
+- `@yanqirenshi/ihub.srv`: 版をそろえた。(コードとスキーマの変更は無い)
+
 ## 0.22.0 (2026-12)
 
 - `@yanqirenshi/ihub.core`: 図のインスペクタに「説明」タブを足した。(yanqirenshi/iHub#360) 画面遷移図・システム構成図・艦橋の Overview・艦橋の Schedule・ER 図・TM・クラス図の 7 つで、説明 (`description`) の欄を持つ要素のタブは「プロパティ」「説明」「JSON」の 3 枚になり、説明は Markdown で見る (プレビュー)・書く (編集) ようになった。説明の中の HTML は DOMPurify を通してから描き、リンクは新しいタブで開く。`dompurify` (`^3.5.2`) を `dependencies` に足した。艦橋の Schedule で説明を配列で書いたレコードは、これまでどおり 2 枚。
